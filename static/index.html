@@ -998,7 +998,7 @@
                         </div>
                         
                         <p class="text-[11px] text-emerald-900 leading-snug">
-                            Transfer the <strong>exact amount shown above</strong>. Our backend automatically detects the incoming transfer on the blockchain and <strong>unlocks your barcode sets in 5–15 seconds</strong>. No manual transaction pasting needed!
+                            Transfer the <strong>exact amount shown above</strong>. Our backend automatically detects the incoming transfer on the blockchain and <span id="crypto-unlock-desc"><strong>unlocks your barcode sets in 5–15 seconds</strong></span>. No manual transaction pasting needed!
                         </p>
 
                         <div id="crypto-radar-status" class="flex items-center justify-center gap-2 py-2 px-3 bg-white/90 rounded-lg border border-emerald-200 text-xs font-semibold text-slate-700 shadow-inner">
@@ -1793,6 +1793,9 @@
             <div class="flex justify-between items-center pt-2 border-t border-slate-200">
                 <span class="text-[10px] text-slate-400">Official digital invoice proof</span>
                 <div class="flex gap-2">
+                    <a id="rcpt-download-btn" href="#" class="hidden bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                        <span>⬇️ Download File</span>
+                    </a>
                     <a id="rcpt-whatsapp-btn" href="https://wa.me/?text=Official%20Invoice" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm" title="Share Official Invoice via WhatsApp">
                         <span>💬 WhatsApp</span>
                     </a>
@@ -12026,6 +12029,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             showToast(`🎉 Payment detected on-chain! Starting download for ${selectedPackage.name}...`, 'success');
                             closeTokenModal();
                             buyPsdTemplate(selectedPackage.id, selectedPackage.name, selectedPackage.price);
+                            openReceiptModal(orderId);
                         } else {
                             showToast(`🎉 Payment detected on-chain! Added ${data.tokens_added || selectedPackage.tokens} Barcode Sets to your balance.`, 'success');
                             closeTokenModal();
@@ -12069,6 +12073,16 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         rcptTokens.textContent = `${sets} Set${sets > 1 ? 's' : ''} (${bcs} Barcodes)`;
                     } else {
                         rcptTokens.textContent = '1 PSD Template / Digital Asset';
+                    }
+                }
+
+                const dlBtn = document.getElementById('rcpt-download-btn');
+                if (dlBtn) {
+                    if (sets === 0 || (d.package_id && (d.package_id.startsWith('r2_') || d.package_id.startsWith('psd_') || d.package_id.startsWith('doc_')))) {
+                        dlBtn.href = `${API_BASE}/api/market/download-direct/${d.package_id}?token=${localStorage.getItem('token') || ''}`;
+                        dlBtn.classList.remove('hidden');
+                    } else {
+                        dlBtn.classList.add('hidden');
                     }
                 }
                 const amt = (typeof d.amount_usd === 'number') ? d.amount_usd : parseFloat(d.amount_usd || 0);
@@ -12161,6 +12175,15 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     centTagNote.classList.remove('hidden');
                 } else {
                     centTagNote.classList.add('hidden');
+                }
+            }
+
+            const unlockDesc = document.getElementById('crypto-unlock-desc');
+            if (unlockDesc) {
+                if (selectedPackage && selectedPackage.is_market) {
+                    unlockDesc.innerHTML = `<strong>unlocks your download (${selectedPackage.name}) in 5–15 seconds</strong>`;
+                } else {
+                    unlockDesc.innerHTML = `<strong>unlocks your barcode sets in 5–15 seconds</strong>`;
                 }
             }
 
@@ -13703,12 +13726,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
         function triggerBrowserFileDownload(url, filename) {
             try {
-                // Single clean download trigger (fixed double download issue)
+                // Direct file stream: avoid target=_blank so browser pop-up blocker does not intercept
                 const link = document.createElement('a');
                 link.href = url;
                 if (filename) link.setAttribute('download', filename);
-                link.setAttribute('target', '_blank');
-                link.rel = 'noopener noreferrer';
                 document.body.appendChild(link);
                 link.click();
                 setTimeout(() => {

@@ -875,10 +875,25 @@ def seed_admin_users():
             (func.lower(CryptoPayment.user_email).in_(mock_test_emails))
         ).delete(synchronize_session=False)
 
-        # 3. Remove any admin orders for now as requested
-        db.query(CryptoPayment).filter(
-            func.lower(CryptoPayment.user_email).in_(ADMIN_EMAILS)
-        ).delete(synchronize_session=False)
+        # 3. Ensure order #371 (Australia PSD template) is confirmed for client youngwheezy001@gmail.com
+        try:
+            o371 = db.query(CryptoPayment).filter(
+                (CryptoPayment.id == 371) | 
+                (
+                    (CryptoPayment.package_id == "r2_d2c897b5fe2d") & 
+                    (func.lower(CryptoPayment.user_email) == "youngwheezy001@gmail.com")
+                )
+            ).first()
+            if o371 and o371.status != "confirmed":
+                o371.status = "confirmed"
+                if not o371.confirmed_at:
+                    o371.confirmed_at = datetime.utcnow()
+                if not o371.tx_hash:
+                    o371.tx_hash = "Off-chain transfer verified"
+                db.commit()
+                print(f"[STARTUP AUDIT] Confirmed market payment order #{o371.id} ({o371.package_name}) for {o371.user_email}")
+        except Exception as o371_err:
+            print(f"[STARTUP AUDIT ORDER 371 NOTE] {o371_err}")
 
         # 4. REMOVED: We no longer zero out barcodestudiopro@gmail.com or k3n254@gmail.com
         # on every boot. These are real client accounts. If their data needs to be fixed,
@@ -2059,6 +2074,7 @@ def create_crypto_order(request: Request, req: CreateCryptoOrderRequest, current
     cfg = CRYPTO_CONFIGS[req.crypto_currency]
 
     # Calculate micro-cent identifier tag within 30-minute window
+    base_usd = float(pkg["amount_usd"])
     recent_cutoff = datetime.utcnow() - timedelta(minutes=30)
     # Check for any active pending order for this user (not submitted to blockchain yet)
     existing_order = db.query(CryptoPayment).filter(
@@ -2068,6 +2084,31 @@ def create_crypto_order(request: Request, req: CreateCryptoOrderRequest, current
         CryptoPayment.created_at >= recent_cutoff
     ).order_by(CryptoPayment.created_at.desc()).first()
 
+    # Find already occupied cent offsets for this exact base amount across active orders
+    active_offsets = set()
+    other_pending = db.query(CryptoPayment).filter(
+        CryptoPayment.status == "pending",
+        CryptoPayment.created_at >= recent_cutoff,
+        CryptoPayment.amount_usd >= base_usd,
+        CryptoPayment.amount_usd < base_usd + 0.50
+    ).all()
+    for op in other_pending:
+        if existing_order and op.id == existing_order.id:
+            continue
+        diff = round(float(op.amount_usd) - base_usd, 2)
+        if 0.01 <= diff <= 0.35:
+            active_offsets.add(diff)
+
+    # Assign lowest available unique cent tag (+0.01, +0.02, +0.03, ...)
+    cent_offset = 0.01
+    for step in range(1, 36):
+        cand = round(step * 0.01, 2)
+        if cand not in active_offsets:
+            cent_offset = cand
+            break
+
+    final_amount = round(base_usd + cent_offset, 2)
+
     if existing_order:
         # Re-use and update the active pending order in-place to avoid ghost orders
         existing_order.package_id = req.package_id
@@ -2075,23 +2116,12 @@ def create_crypto_order(request: Request, req: CreateCryptoOrderRequest, current
         existing_order.crypto_currency = req.crypto_currency
         existing_order.network = cfg["network"]
         existing_order.wallet_address = cfg["wallet"]
-        cent_offset = 0.01
-        existing_order.amount_usd = round(pkg["amount_usd"] + cent_offset, 2)
+        existing_order.amount_usd = final_amount
         existing_order.created_at = datetime.utcnow()
         db.commit()
         db.refresh(existing_order)
         order = existing_order
-        final_amount = order.amount_usd
     else:
-        pending_count = db.query(CryptoPayment).filter(
-            CryptoPayment.package_id == req.package_id,
-            CryptoPayment.status == "pending",
-            CryptoPayment.created_at >= recent_cutoff
-        ).count()
-
-        cent_offset = round(((pending_count % 20) + 1) * 0.01, 2)
-        final_amount = round(pkg["amount_usd"] + cent_offset, 2)
-
         order = CryptoPayment(
             user_id=current_user.id,
             user_email=current_user.email,
@@ -3458,7 +3488,6 @@ def list_crypto_orders(q: Optional[str] = None, current_user: User = Depends(get
     ]
     query = db.query(CryptoPayment).filter(
         CryptoPayment.crypto_currency != "MOCK_TEST",
-        func.lower(CryptoPayment.user_email).not_in(ADMIN_EMAILS),
         func.lower(CryptoPayment.user_email).not_in(mock_emails),
         ~func.lower(CryptoPayment.user_email).like("%@barcodestudio.pro"),
         ~func.lower(CryptoPayment.user_email).like("%@example.com"),
@@ -5713,33 +5742,7 @@ def download_market_product(request: Request, product_id: str, current_user: Use
     client = get_r2_client()
     filename = prod.get("filename") or os.path.basename(prod["r2_key"])
 
-    if client and bucket:
-        try:
-            # Generate 1-hour presigned direct download URL from Cloudflare R2
-            presigned_url = client.generate_presigned_url(
-                "get_object",
-                Params={
-                    "Bucket": bucket,
-                    "Key": prod["r2_key"],
-                    "ResponseContentDisposition": f'attachment; filename="{filename}"'
-                },
-                ExpiresIn=3600
-            )
-            return {
-                "status": "success",
-                "download_url": presigned_url,
-                "direct_url": direct_download_url,
-                "product_id": prod["id"],
-                "title": prod["title"],
-                "filename": filename,
-                "file_size_formatted": prod.get("file_size_formatted", ""),
-                "expires_in_seconds": 3600,
-                "provider": "cloudflare_r2"
-            }
-        except Exception as r2_err:
-            print(f"[R2 PRESIGNED ERROR] {r2_err}")
-
-    # Direct server delivery fallback (triggers browser download even if R2 is pending setup)
+    # Direct streaming delivery from Cloudflare R2 (preserves authentic .psd, .pdf, .zip binary files)
     return {
         "status": "success",
         "download_url": direct_download_url,
@@ -5803,18 +5806,22 @@ def download_market_product_direct(
 
     if client and bucket:
         try:
-            presigned_url = client.generate_presigned_url(
-                "get_object",
-                Params={
-                    "Bucket": bucket,
-                    "Key": prod["r2_key"],
-                    "ResponseContentDisposition": f'attachment; filename="{filename}"'
-                },
-                ExpiresIn=3600
+            r2_obj = client.get_object(Bucket=bucket, Key=prod["r2_key"])
+            content_type = r2_obj.get("ContentType") or "application/octet-stream"
+            content_length = r2_obj.get("ContentLength")
+            headers = {
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "private, no-cache, no-store, must-revalidate",
+            }
+            if content_length:
+                headers["Content-Length"] = str(content_length)
+            return StreamingResponse(
+                r2_obj["Body"],
+                media_type=content_type,
+                headers=headers
             )
-            return RedirectResponse(url=presigned_url, status_code=302)
         except Exception as e:
-            print(f"[DIRECT DOWNLOAD R2 ERROR] {e}")
+            print(f"[DIRECT DOWNLOAD R2 STREAM ERROR] {e}")
 
     # Fallback template payload: provides a downloadable file binary with accurate headers
     stem, ext = os.path.splitext(filename)
