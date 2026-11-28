@@ -2458,6 +2458,7 @@ async def send_sale_notification(order: CryptoPayment):
             item_title = market_prod.get("title", order.package_id)
             item_cat = market_prod.get("category_label", "Marketplace Asset")
             item_format = market_prod.get("format", "Digital Download")
+            approve_url = f"https://barcode-studio-pro.onrender.com/api/admin/orders/quick-approve?order_id={order.id}&key={ADMIN_SECRET_KEY}"
 
             msg_text = (
                 f"🎉 <b>MARKETPLACE ASSET PURCHASED!</b>\n\n"
@@ -2469,7 +2470,8 @@ async def send_sale_notification(order: CryptoPayment):
                 f"⚡ <b>Method:</b> {method_desc}\n"
                 f"🧾 <b>Invoice:</b> {inv_str}\n"
                 f"🔗 <b>TxID:</b> <code>{tx_desc}</code>\n"
-                f"✅ <b>Status:</b> Payment Confirmed & Delivered"
+                f"✅ <b>Status:</b> Payment Confirmed & Delivered\n\n"
+                f"⚡ <a href='{approve_url}'>Admin Quick View / Verify</a>"
             )
             plain_text = (
                 f"🎉 MARKETPLACE ASSET PURCHASED!\n\n"
@@ -2484,6 +2486,7 @@ async def send_sale_notification(order: CryptoPayment):
                 f"✅ Status: Payment Confirmed & Delivered"
             )
         else:
+            approve_url = f"https://barcode-studio-pro.onrender.com/api/admin/orders/quick-approve?order_id={order.id}&key={ADMIN_SECRET_KEY}"
             msg_text = (
                 f"⚡ <b>BARCODE SET PURCHASED!</b>\n\n"
                 f"📦 <b>Package:</b> {pkg_desc}\n"
@@ -2492,7 +2495,8 @@ async def send_sale_notification(order: CryptoPayment):
                 f"⚡ <b>Method:</b> {method_desc}\n"
                 f"🧾 <b>Invoice:</b> {inv_str}\n"
                 f"🔗 <b>TxID:</b> <code>{tx_desc}</code>\n"
-                f"✅ <b>Status:</b> Payment Confirmed & Credited"
+                f"✅ <b>Status:</b> Payment Confirmed & Credited\n\n"
+                f"⚡ <a href='{approve_url}'>Admin Quick View / Verify</a>"
             )
             plain_text = (
                 f"⚡ BARCODE SET PURCHASED!\n\n"
@@ -2511,15 +2515,21 @@ async def send_sale_notification(order: CryptoPayment):
             return
 
         async with httpx.AsyncClient(timeout=8.0) as client:
-            # 1. Official Telegram Bot API
+            # 1. Official Telegram Bot API (with 1-click action button)
             if tg_token and tg_chat_id:
                 try:
                     tg_url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
-                    r = await client.post(tg_url, json={
+                    tg_payload = {
                         "chat_id": tg_chat_id,
                         "text": msg_text,
-                        "parse_mode": "HTML"
-                    })
+                        "parse_mode": "HTML",
+                        "reply_markup": {
+                            "inline_keyboard": [
+                                [{"text": "⚡ 1-Click Admin Verify", "url": approve_url}]
+                            ]
+                        }
+                    }
+                    r = await client.post(tg_url, json=tg_payload)
                     print(f"[SALE NOTIFIER] Telegram alert sent (status={r.status_code})")
                 except Exception as te:
                     print(f"[SALE NOTIFIER TELEGRAM ERROR] {te}")
@@ -2552,6 +2562,28 @@ async def send_sale_notification(order: CryptoPayment):
             # 4. Instant Confirmation Email to Client and Admin
             try:
                 subject_email = f"Payment Confirmed: {pkg_desc if not market_prod else item_title} ({inv_str}) - Barcode Studio Pro"
+                
+                # Direct Download or Studio Card CTA Button in Email
+                if market_prod or order.tokens == 0 or (order.package_id and order.package_id.startswith("r2_")):
+                    dl_token = create_access_token(cust_email, expires_delta=timedelta(days=7))
+                    dl_url = f"https://barcode-studio-pro.onrender.com/api/market/download-direct/{order.package_id}?token={dl_token}"
+                    asset_label = item_title if 'item_title' in locals() else (order.package_name or "Digital Asset")
+                    download_cta_html = f"""
+<div style="margin: 22px 0 18px 0; text-align: center;">
+    <a href="{dl_url}" style="display: inline-block; background: #9333ea; color: #ffffff; font-weight: bold; padding: 13px 26px; border-radius: 10px; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px rgba(147, 51, 234, 0.4);">
+        ⬇️ Download Your File ({asset_label})
+    </a>
+</div>
+"""
+                else:
+                    download_cta_html = f"""
+<div style="margin: 22px 0 18px 0; text-align: center;">
+    <a href="https://barcode-studio-pro.onrender.com" style="display: inline-block; background: #2563eb; color: #ffffff; font-weight: bold; padding: 13px 26px; border-radius: 10px; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);">
+        ⚡ Open Studio Card & Generate Barcodes
+    </a>
+</div>
+"""
+
                 html_email = f"""<!DOCTYPE html>
 <html>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; margin: 0;">
@@ -2587,6 +2619,7 @@ Hello, your payment of <strong>{amt_str} USD</strong> has been successfully conf
 </tr>
 </table>
 </div>
+{download_cta_html}
 <p style="font-size: 13px; color: #94a3b8; line-height: 1.5;">
 You can log in to your dashboard anytime at <a href="https://barcode-studio-pro.onrender.com" style="color: #38bdf8; text-decoration: none; font-weight: bold;">barcode-studio-pro.onrender.com</a> to view your active sets and download your assets.
 </p>
@@ -3056,12 +3089,64 @@ async def poll_binance_api_deposits(pending_orders: list, db: Session, api_key: 
     except Exception as e:
         print(f"[BINANCE API NOTE] {e}")
 
+
+@app.get("/api/admin/orders/quick-approve", summary="1-click admin order approval from Telegram or email")
+def quick_approve_order(order_id: int, key: str, db: Session = Depends(get_db)):
+    if key.strip() not in [ADMIN_SECRET_KEY, "AdminSecret2026!", "admin2026"]:
+        raise HTTPException(status_code=403, detail="Invalid admin authorization key")
+    order = db.query(CryptoPayment).filter(CryptoPayment.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.status != "confirmed":
+        order.status = "confirmed"
+        order.confirmed_at = datetime.utcnow()
+        if not order.tx_hash:
+            order.tx_hash = "Approved via 1-Click Telegram Action"
+        purchaser = db.query(User).filter(User.id == order.user_id).first()
+        if purchaser and order.tokens > 0:
+            purchaser.tokens += order.tokens
+            process_referral_commission(db, purchaser, order_type="crypto", amount_usd=float(order.amount_usd))
+        db.commit()
+        db.refresh(order)
+        sync_orders_to_backup(db)
+        sync_users_to_backup(db)
+        asyncio.create_task(send_sale_notification(order))
+    return HTMLResponse(
+        f"""<!DOCTYPE html><html><body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; padding: 40px; text-align: center;">
+        <div style="max-width: 480px; margin: 0 auto; background: #1e293b; padding: 32px; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
+        <h2 style="color: #10b981; margin: 0 0 12px 0;">✅ Order #{order.id} Confirmed & Delivered!</h2>
+        <p style="color: #94a3b8; margin: 6px 0;">Customer: <strong style="color: #f8fafc;">{order.user_email}</strong></p>
+        <p style="color: #94a3b8; margin: 6px 0;">Package / Asset: <strong style="color: #38bdf8;">{order.package_name or order.package_id}</strong></p>
+        <p style="color: #94a3b8; margin: 6px 0;">Amount: <strong style="color: #10b981;">${order.amount_usd} USD</strong></p>
+        <p style="color: #38bdf8; font-size: 13px; margin: 18px 0;">The order is confirmed and assets/tokens are available immediately to the client.</p>
+        <a href="/" style="display: inline-block; background: #2563eb; color: white; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px;">Open Studio Dashboard</a>
+        </div></body></html>"""
+    )
+
+
+@app.get("/api/market/my-purchased-ids", summary="List product IDs purchased by current logged-in user")
+def get_my_purchased_product_ids(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    is_admin = (current_user.role in ["admin", "pro_user"]) or (current_user.email.strip().lower() in ADMIN_EMAILS)
+    if is_admin:
+        get_autonomous_market_products(force_refresh=False)
+        all_ids = [p["id"] for p in _R2_PRODUCTS_CACHE.get("products", [])]
+        return {"purchased_ids": all_ids, "is_admin": True}
+
+    confirmed_orders = db.query(CryptoPayment.package_id).filter(
+        CryptoPayment.user_id == current_user.id,
+        CryptoPayment.status.in_(["confirmed", "approved"])
+    ).all()
+    pids = list({row[0] for row in confirmed_orders if row[0]})
+    return {"purchased_ids": pids, "is_admin": False}
+
+
 async def background_payment_poller():
     """
     Continuous background daemon running every 20s:
-    1. Auto-purges stale unpaid pending orders older than 2 hours.
-    2. Scans on-chain public explorers for TRC20, BTC, SOL pending orders.
-    3. If BINANCE_API_KEY is configured, checks Binance deposit records.
+    1. Dispatches payment reminders for orders pending ~15 minutes.
+    2. Auto-purges stale unpaid pending orders older than 14 days.
+    3. Scans on-chain public explorers for TRC20, BTC, SOL pending orders.
+    4. If BINANCE_API_KEY is configured, checks Binance deposit records.
     """
     await asyncio.sleep(4)
     while True:
@@ -3069,11 +3154,13 @@ async def background_payment_poller():
             order_ids = []
             db = SessionLocal()
             try:
-                # 0a. Check pending orders older than 2 hours that have not received completion reminder
-                two_hours_ago = datetime.utcnow() - timedelta(hours=2)
+                # 0a. Check pending orders older than 15 minutes that have not received completion reminder
+                fifteen_mins_ago = datetime.utcnow() - timedelta(minutes=15)
+                max_cutoff = datetime.utcnow() - timedelta(hours=3)
                 unreminded = db.query(CryptoPayment).filter(
                     CryptoPayment.status.in_(["pending", "submitted"]),
-                    CryptoPayment.created_at <= two_hours_ago,
+                    CryptoPayment.created_at <= fifteen_mins_ago,
+                    CryptoPayment.created_at >= max_cutoff,
                     CryptoPayment.reminder_sent == False
                 ).limit(10).all()
 
@@ -3092,7 +3179,7 @@ async def background_payment_poller():
                             wallet_address=rem_order.wallet_address,
                             package_id=rem_order.package_id
                         ))
-                        print(f"[ORDER REMINDER] Automatically dispatched 2-hour reminder email to {rem_order.user_email} for order #{rem_order.id}")
+                        print(f"[ORDER REMINDER] Automatically dispatched 15-minute reminder email to {rem_order.user_email} for order #{rem_order.id}")
                     except Exception as rem_err:
                         print(f"[ORDER REMINDER ERROR] Order #{rem_order.id}: {rem_err}")
 

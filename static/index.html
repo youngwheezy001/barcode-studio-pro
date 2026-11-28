@@ -481,6 +481,7 @@
                         <button type="button" onclick="filterPsdCategory('ai_training')" id="psd-filter-ai_training" class="psd-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">🧠 AI Training Answers</button>
                         <button type="button" onclick="filterPsdCategory('templates')" id="psd-filter-templates" class="psd-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">🎨 Templates &amp; PSDs</button>
                         <button type="button" onclick="filterPsdCategory('bundles')" id="psd-filter-bundles" class="psd-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">📦 Bundles &amp; Archives</button>
+                        <button type="button" onclick="filterPsdCategory('purchased')" id="psd-filter-purchased" class="psd-filter-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold transition whitespace-nowrap">📥 My Purchases</button>
                     </div>
                     <button type="button" onclick="loadAutonomousMarketProducts(true)" title="Force Refresh from Cloudflare R2" class="self-end sm:self-auto px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition flex items-center gap-1 cursor-pointer text-xs font-medium">🔄 Sync</button>
                 </div>
@@ -12026,6 +12027,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         }
                         updateAuthUI();
                         if (selectedPackage && selectedPackage.is_market) {
+                            if (selectedPackage.id) userPurchasedProductIds.add(selectedPackage.id);
                             showToast(`🎉 Payment detected on-chain! Starting download for ${selectedPackage.name}...`, 'success');
                             closeTokenModal();
                             buyPsdTemplate(selectedPackage.id, selectedPackage.name, selectedPackage.price);
@@ -13301,6 +13303,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         let activeContinentFilter = 'all';
         let activeRegionFilter = 'all';
         let cachedMarketProducts = null;
+        let userPurchasedProductIds = new Set();
 
         // Comprehensive alias & keyword dictionary for instantaneous search
         const GEO_SEARCH_ALIASES = {
@@ -13402,6 +13405,20 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const grid = document.getElementById('psd-templates-grid');
             const badge = document.getElementById('psd-market-status-badge');
             const banner = document.getElementById('psd-market-banner-text');
+
+            if (currentUser) {
+                try {
+                    const purRes = await fetch(`${API_BASE}/api/market/my-purchased-ids`, { headers: { ...getAuthHeader() } });
+                    if (purRes.ok) {
+                        const purData = await purRes.json();
+                        userPurchasedProductIds = new Set(purData.purchased_ids || []);
+                    }
+                } catch (pe) {
+                    console.warn('[PURCHASED IDS LOAD]', pe);
+                }
+            } else {
+                userPurchasedProductIds = new Set();
+            }
 
             // 0ms instant display from memory if already loaded
             if (!forceRefresh && cachedMarketProducts && cachedMarketProducts.length > 0) {
@@ -13516,8 +13533,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const geoAliases = getProductGeoAliases(`${p.title} ${p.description || ''} ${tags.join(' ')} ${geoState} ${geoCountry}`);
                 const searchData = safeMarketText(`${p.title} ${p.description || ''} ${tags.join(' ')} ${geoState} ${geoCountry} ${geoContinent} ${geoAliases.join(' ')}`).toLowerCase();
 
+                const isPurchased = Boolean(userPurchasedProductIds && userPurchasedProductIds.has(p.id));
+                const btnColor = isPurchased ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-purple-600 hover:bg-purple-700';
+                const btnText = isPurchased ? '<span>⬇️ Download (Purchased)</span>' : '<span>⚡ Download / Buy</span>';
+
                 return `
                 <div class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-300 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md"
+                     data-product-id="${p.id}"
                      data-category="${category}"
                      data-title="${safeTitle}"
                      data-continent="${safeMarketText(geoContinent)}"
@@ -13543,8 +13565,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             <span class="text-base font-extrabold text-slate-900">$${priceUsd}</span>
                             <span class="text-[10px] text-slate-500 block">${priceKes}</span>
                         </div>
-                        <button type="button" onclick="buyPsdTemplate('${p.id}', '${safeTitle.replace(/'/g, "\'")}', ${priceUsd})" class="text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1 cursor-pointer">
-                            <span>⚡ Download / Buy</span>
+                        <button type="button" onclick="buyPsdTemplate('${p.id}', '${safeTitle.replace(/'/g, "\'")}', ${priceUsd})" class="text-xs font-bold ${btnColor} text-white px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1 cursor-pointer">
+                            ${btnText}
                         </button>
                     </div>
                 </div>
@@ -13556,6 +13578,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         }
 
         function filterPsdCategory(cat) {
+            if (cat === 'purchased' && !currentUser) {
+                showToast('Please sign in to view your purchased templates.', 'info');
+                openAuthModal();
+                return;
+            }
             activePsdCategory = cat || 'all';
             const btns = document.querySelectorAll('.psd-filter-btn');
             btns.forEach(b => {
@@ -13563,7 +13590,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             });
             const activeBtn = document.getElementById(`psd-filter-${cat}`);
             if (activeBtn) {
-                activeBtn.className = 'psd-filter-btn px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold transition shadow-xs whitespace-nowrap';
+                if (cat === 'purchased') {
+                    activeBtn.className = 'psd-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold transition shadow-xs whitespace-nowrap';
+                } else {
+                    activeBtn.className = 'psd-filter-btn px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold transition shadow-xs whitespace-nowrap';
+                }
             }
             searchPsdTemplates();
         }
@@ -13631,7 +13662,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const cardContinent = (c.getAttribute('data-continent') || '').toLowerCase();
 
                 // 1. Category check
-                const categoryMatch = (activePsdCategory === 'all' || !activePsdCategory || cardCat === activePsdCategory);
+                let categoryMatch = false;
+                if (activePsdCategory === 'purchased') {
+                    const pid = c.getAttribute('data-product-id') || '';
+                    categoryMatch = Boolean(userPurchasedProductIds && userPurchasedProductIds.has(pid));
+                } else {
+                    categoryMatch = (activePsdCategory === 'all' || !activePsdCategory || cardCat === activePsdCategory);
+                }
                 if (!categoryMatch) {
                     c.style.display = 'none';
                     return;
@@ -16699,7 +16736,7 @@ PHYSICAL DIMENSION LABELS & PRINT SPECIFICATIONS:
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(6.5);
             doc.text('Attested by Barcode Studio Pro Autonomous Quality Control Division.', 16, sealY + 13);
-            doc.text('Verification Portal: https://barcode-studio-pro.netlify.app', 16, sealY + 17);
+            doc.text('Verification Portal: https://barcode-studio-pro.onrender.com', 16, sealY + 17);
 
             // Official Gold Medal Seal
             doc.setDrawColor(217, 119, 6);
