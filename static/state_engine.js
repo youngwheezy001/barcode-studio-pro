@@ -13237,15 +13237,29 @@ function QC_calculate_ICN() {
             path = path.replace('_back.webp', '_front.webp');
         }
         // In-memory browser image cache pre-decode for instant 0ms painting
-        if (typeof window !== 'undefined' && typeof Image !== 'undefined' && !_templateCache.has(path)) {
-            try {
-                const img = new Image();
-                img.src = path;
-                if (typeof img.decode === 'function') {
-                    img.decode().catch(function() {});
-                }
-                _templateCache.set(path, img);
-            } catch (e) {}
+        if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+            if (!_templateCache.has(path)) {
+                try {
+                    const img = new Image();
+                    img.src = path;
+                    if (typeof img.decode === 'function') {
+                        img.decode().catch(function() {});
+                    }
+                    _templateCache.set(path, img);
+                } catch (e) {}
+            }
+            // Pre-decode opposite side in background so card flipping (front/back) is 0ms instant
+            const oppPath = (side === 'front') ? path.replace('_front.webp', '_back.webp') : path.replace('_back.webp', '_front.webp');
+            if (oppPath && !_templateCache.has(oppPath)) {
+                try {
+                    const oppImg = new Image();
+                    oppImg.src = oppPath;
+                    if (typeof oppImg.decode === 'function') {
+                        oppImg.decode().catch(function() {});
+                    }
+                    _templateCache.set(oppPath, oppImg);
+                } catch (e) {}
+            }
         }
         return path;
     }

@@ -13380,6 +13380,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const badge = document.getElementById('psd-market-status-badge');
             const banner = document.getElementById('psd-market-banner-text');
 
+            // 0ms instant display from memory if already loaded
+            if (!forceRefresh && cachedMarketProducts && cachedMarketProducts.length > 0) {
+                renderMarketProductsGrid(cachedMarketProducts);
+            }
+
             if (forceRefresh) {
                 showToast('Synchronizing with Cloudflare R2 bucket...', 'info');
             }

@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from pydantic import BaseModel, EmailStr
 import io
+import gzip
 import zipfile
 import httpx
 import json
@@ -1107,9 +1108,9 @@ class SecurityHeadersMiddleware:
                     headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
                     headers["Pragma"] = "no-cache"
                     headers["Expires"] = "0"
-                elif any(path.endswith(ext) for ext in [".js", ".css", ".png", ".svg", ".jpg", ".ico", ".woff2"]):
+                elif any(path.endswith(ext) for ext in [".js", ".css", ".png", ".svg", ".jpg", ".jpeg", ".webp", ".ico", ".woff2", ".woff", ".ttf"]):
                     if "cache-control" not in headers:
-                        headers["Cache-Control"] = "public, max-age=86400"
+                        headers["Cache-Control"] = "public, max-age=2592000, stale-while-revalidate=86400"
             await send(message)
 
         await self.app(scope, receive, send_wrapper)
@@ -1130,6 +1131,12 @@ async def on_app_startup():
         print("[SERVER] Autonomous Binance & Blockchain payment listener worker started.")
     except Exception as exc:
         print(f"[SERVER NOTICE] Could not start background payment poller: {exc}")
+    try:
+        # Pre-warm autonomous market products from Cloudflare R2 into memory on boot
+        asyncio.create_task(asyncio.to_thread(get_autonomous_market_products, False))
+        print("[SERVER] Pre-warming Cloudflare R2 autonomous market cache in background...")
+    except Exception as exc:
+        print(f"[SERVER NOTICE] Could not pre-warm R2 market cache: {exc}")
 
 # ============================================================
 # Core Health Checks & Cloud Deploy Readiness Probes (Render, K8s, Docker)
@@ -1153,41 +1160,57 @@ def health_check():
     }
 
 _INDEX_CACHE_BYTES = None
+_INDEX_CACHE_GZIP = None
 _INDEX_CACHE_ETAG = None
 _INDEX_CACHE_MTIME = 0
 
 def _get_cached_index():
-    global _INDEX_CACHE_BYTES, _INDEX_CACHE_ETAG, _INDEX_CACHE_MTIME
+    global _INDEX_CACHE_BYTES, _INDEX_CACHE_GZIP, _INDEX_CACHE_ETAG, _INDEX_CACHE_MTIME
     index_file = BASE_DIR / "static" / "index.html"
     if not index_file.exists():
-        return None, None
+        return None, None, None
     mtime = index_file.stat().st_mtime
     if _INDEX_CACHE_BYTES is None or mtime != _INDEX_CACHE_MTIME:
         content = index_file.read_bytes()
         etag = hashlib.md5(content).hexdigest()
         _INDEX_CACHE_BYTES = content
+        _INDEX_CACHE_GZIP = gzip.compress(content, compresslevel=6)
         _INDEX_CACHE_ETAG = f'"{etag}"'
         _INDEX_CACHE_MTIME = mtime
-    return _INDEX_CACHE_BYTES, _INDEX_CACHE_ETAG
+    return _INDEX_CACHE_BYTES, _INDEX_CACHE_GZIP, _INDEX_CACHE_ETAG
 
 @app.get("/", include_in_schema=False)
 def get_root(request: Request):
     """Serves the primary Single Page Application interface with instant in-memory delivery and ETag revalidation."""
-    content, etag = _get_cached_index()
-    if content is None:
+    raw_content, gzip_content, etag = _get_cached_index()
+    if raw_content is None:
         return Response(content="Barcode Studio Pro", media_type="text/plain")
 
     if_none_match = request.headers.get("if-none-match")
     if if_none_match and etag and if_none_match.strip() == etag:
         return Response(status_code=304, headers={"ETag": etag, "Cache-Control": "no-cache"})
 
+    ae = request.headers.get("accept-encoding", "")
+    if "gzip" in ae and gzip_content:
+        return Response(
+            content=gzip_content,
+            media_type="text/html; charset=utf-8",
+            headers={
+                "Content-Encoding": "gzip",
+                "ETag": etag,
+                "Cache-Control": "no-cache",
+                "Content-Length": str(len(gzip_content)),
+                "Vary": "Accept-Encoding"
+            }
+        )
+
     return Response(
-        content=content,
+        content=raw_content,
         media_type="text/html; charset=utf-8",
         headers={
             "ETag": etag,
             "Cache-Control": "no-cache",
-            "Content-Length": str(len(content)),
+            "Content-Length": str(len(raw_content)),
             "Vary": "Accept-Encoding"
         }
     )
@@ -5377,7 +5400,7 @@ def get_autonomous_market_products(force_refresh: bool = False):
     now = time.time()
 
     with _R2_CACHE_LOCK:
-        if not force_refresh and (now - _R2_PRODUCTS_CACHE["timestamp"] < 60.0) and _R2_PRODUCTS_CACHE["products"]:
+        if not force_refresh and (now - _R2_PRODUCTS_CACHE["timestamp"] < 3600.0) and _R2_PRODUCTS_CACHE["products"]:
             return _R2_PRODUCTS_CACHE["products"], _R2_PRODUCTS_CACHE["is_live_r2"], _R2_PRODUCTS_CACHE["error"]
 
     bucket = (os.getenv("R2_BUCKET_NAME") or os.getenv("AWS_BUCKET_NAME") or os.getenv("R2_BUCKET") or "").strip()
