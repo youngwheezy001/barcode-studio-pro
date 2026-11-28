@@ -2483,70 +2483,117 @@ async def send_sale_notification(order: CryptoPayment):
         async with httpx.AsyncClient(timeout=8.0) as client:
             # 1. Official Telegram Bot API
             if tg_token and tg_chat_id:
-                tg_url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
-                r = await client.post(tg_url, json={
-                    "chat_id": tg_chat_id,
-                    "text": msg_text,
-                    "parse_mode": "HTML"
-                })
-                print(f"[SALE NOTIFIER] Telegram alert sent (status={r.status_code})")
+                try:
+                    tg_url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
+                    r = await client.post(tg_url, json={
+                        "chat_id": tg_chat_id,
+                        "text": msg_text,
+                        "parse_mode": "HTML"
+                    })
+                    print(f"[SALE NOTIFIER] Telegram alert sent (status={r.status_code})")
+                except Exception as te:
+                    print(f"[SALE NOTIFIER TELEGRAM ERROR] {te}")
 
             # 2. WhatsApp Direct (Free via CallMeBot)
             if wa_phone and wa_apikey:
-                encoded_msg = urllib.parse.quote(plain_text)
-                wa_callme_url = f"https://api.callmebot.com/whatsapp.php?phone={wa_phone}&text={encoded_msg}&apikey={wa_apikey}"
-                await client.get(wa_callme_url)
+                try:
+                    encoded_msg = urllib.parse.quote(plain_text)
+                    wa_callme_url = f"https://api.callmebot.com/whatsapp.php?phone={wa_phone}&text={encoded_msg}&apikey={wa_apikey}"
+                    await client.get(wa_callme_url)
+                except Exception as we:
+                    print(f"[SALE NOTIFIER WHATSAPP ERROR] {we}")
 
             # 3. WhatsApp or Custom Webhook Relay (Make / Zapier / Twilio)
             if wa_webhook:
-                await client.post(wa_webhook, json={
-                    "event": "payment_confirmed",
-                    "amount_usd": order.amount_usd,
-                    "customer_email": cust_email,
-                    "tokens": order.tokens,
-                    "package_id": order.package_id,
-                    "invoice_number": inv_str,
-                    "tx_hash": order.tx_hash,
-                    "message": plain_text
-                })
-        print(f"[SALE NOTIFIER] Mobile alert successfully dispatched for order #{order.id} ({amt_str})")
+                try:
+                    await client.post(wa_webhook, json={
+                        "event": "payment_confirmed",
+                        "amount_usd": order.amount_usd,
+                        "customer_email": cust_email,
+                        "tokens": order.tokens,
+                        "package_id": order.package_id,
+                        "invoice_number": inv_str,
+                        "tx_hash": order.tx_hash,
+                        "message": plain_text
+                    })
+                except Exception as wbe:
+                    print(f"[SALE NOTIFIER WEBHOOK ERROR] {wbe}")
+
+            # 4. Instant Confirmation Email to Client and Admin
+            try:
+                subject_email = f"Payment Confirmed: {pkg_desc if not market_prod else item_title} ({inv_str}) - Barcode Studio Pro"
+                html_email = f"""<!DOCTYPE html>
+<html>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; margin: 0;">
+<div style="max-width: 560px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
+<div style="margin-bottom: 24px;">
+<h2 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 20px;">Barcode Studio Pro</h2>
+<p style="color: #10b981; font-weight: bold; font-size: 14px; margin: 0;">✅ Payment Confirmed & Delivered</p>
+</div>
+<p style="font-size: 14px; line-height: 1.6; color: #e2e8f0; margin-bottom: 16px;">
+Hello, your payment of <strong>{amt_str} USD</strong> has been successfully confirmed. Your account balance has been updated.
+</p>
+<div style="background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin: 20px 0;">
+<table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+<tr>
+<td style="color: #94a3b8; padding: 6px 0;">Invoice Number:</td>
+<td style="color: #f8fafc; font-family: monospace; font-weight: bold; text-align: right; padding: 6px 0;">{inv_str}</td>
+</tr>
+<tr>
+<td style="color: #94a3b8; padding: 6px 0;">Item / Package:</td>
+<td style="color: #38bdf8; font-weight: bold; text-align: right; padding: 6px 0;">{pkg_desc if not market_prod else item_title}</td>
+</tr>
+<tr>
+<td style="color: #94a3b8; padding: 6px 0;">Amount Paid:</td>
+<td style="color: #10b981; font-weight: 900; font-size: 15px; text-align: right; padding: 6px 0;">{amt_str} USD</td>
+</tr>
+<tr>
+<td style="color: #94a3b8; padding: 6px 0;">Method:</td>
+<td style="color: #e2e8f0; font-weight: bold; text-align: right; padding: 6px 0;">{method_desc}</td>
+</tr>
+<tr>
+<td style="color: #94a3b8; padding: 6px 0;">Transaction Hash:</td>
+<td style="color: #94a3b8; font-family: monospace; font-size: 11px; text-align: right; padding: 6px 0; word-break: break-all;">{tx_desc}</td>
+</tr>
+</table>
+</div>
+<p style="font-size: 13px; color: #94a3b8; line-height: 1.5;">
+You can log in to your dashboard anytime at <a href="https://barcode-studio-pro.onrender.com" style="color: #38bdf8; text-decoration: none; font-weight: bold;">barcode-studio-pro.onrender.com</a> to view your active sets and download your assets.
+</p>
+<hr style="border: 0; border-top: 1px solid #334155; margin: 24px 0;">
+<p style="font-size: 11px; color: #64748b; margin: 0;">Barcode Studio Pro • ISO/IEC 15438 Compliant Barcode & Digital Asset Platform</p>
+</div>
+</body>
+</html>"""
+
+                gmail_relay = (os.getenv("GMAIL_RELAY_URL") or os.getenv("GOOGLE_WEBHOOK_URL") or "").strip().strip("'\"")
+                resend_key = (os.getenv("RESEND_API_KEY") or os.getenv("RESEND_KEY") or "").strip().strip("'\"")
+                targets = []
+                if cust_email and "@" in cust_email and not cust_email.startswith("guest"):
+                    targets.append(cust_email)
+                for adm in ADMIN_EMAILS:
+                    if adm and "@" in adm and adm not in targets:
+                        targets.append(adm)
+
+                for target in targets:
+                    if gmail_relay:
+                        try:
+                            await client.post(gmail_relay, json={"to": target, "subject": subject_email, "html": html_email, "text": plain_text}, timeout=8.0)
+                        except Exception as me:
+                            print(f"[SALE EMAIL GMAIL ERROR] {target}: {me}")
+                    elif resend_key:
+                        try:
+                            cand_from = get_resend_from_address()
+                            await client.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"}, json={"from": cand_from, "to": [target], "subject": subject_email, "html": html_email}, timeout=8.0)
+                        except Exception as re_err:
+                            print(f"[SALE EMAIL RESEND ERROR] {target}: {re_err}")
+            except Exception as mail_err:
+                print(f"[SALE EMAIL NOTICE] {mail_err}")
+        print(f"[SALE NOTIFIER] Sale alerts successfully dispatched for order #{order.id} ({amt_str})")
     except Exception as e:
         print(f"[SALE NOTIFIER] Dispatch note: {e}")
 
-def _confirm_crypto_order_atomic(order_id: int, tx_id: str, note_prefix: str) -> tuple[bool, str, str]:
-    """Atomically records and confirms a payment in an isolated, short-lived database transaction to prevent pool saturation."""
-    with SessionLocal() as s:
-        try:
-            target_order = s.query(CryptoPayment).filter(CryptoPayment.id == order_id).first()
-            if not target_order:
-                return False, "", "Order not found"
-            if target_order.status == "confirmed":
-                return True, target_order.tx_hash or "", "Order is already confirmed."
-            exists = s.query(CryptoPayment).filter(
-                CryptoPayment.tx_hash == tx_id,
-                CryptoPayment.status == "confirmed",
-                CryptoPayment.id != order_id
-            ).first()
-            if exists:
-                return False, "", "Transaction ID already credited"
-            target_order.tx_hash = tx_id
-            target_order.status = "confirmed"
-            target_order.confirmed_at = datetime.utcnow()
-            purchaser = s.query(User).filter(User.id == target_order.user_id).first()
-            if purchaser:
-                purchaser.tokens += target_order.tokens
-                process_referral_commission(s, purchaser, order_type="crypto", amount_usd=float(target_order.amount_usd))
-            s.commit()
-            sync_users_to_backup(s)
-            sync_orders_to_backup(s)
-            asyncio.create_task(send_sale_notification(target_order))
-            return True, tx_id, f"{note_prefix} ({tx_id[:12]}...) on-chain! Added {target_order.tokens} tokens."
-        except Exception as e:
-            s.rollback()
-            print(f"[CRYPTO CONFIRM ERROR] {e}")
-            return False, "", str(e)
-
-async def auto_detect_blockchain_payment(order: CryptoPayment, db: Optional[Session] = None) -> tuple[bool, str, str]:
+async def auto_detect_blockchain_payment(order: CryptoPayment, db: Session) -> tuple[bool, str, str]:
     """
     Scans public blockchain explorer/RPC nodes for incoming transfers to order.wallet_address
     matching order.amount_usd within the 30-minute order window.
@@ -2587,9 +2634,25 @@ async def auto_detect_blockchain_payment(order: CryptoPayment, db: Optional[Sess
 
                         if is_usdt and to_addr == active_wallet.lower() and block_ts >= order_ts_ms:
                             if abs(amt - expected_usd) <= 0.01:
-                                res_ok, res_tx, res_msg = _confirm_crypto_order_atomic(order.id, tx_id, "Auto-detected TRON USDT payment")
-                                if res_ok:
-                                    return True, res_tx, res_msg
+                                exists = db.query(CryptoPayment).filter(
+                                    CryptoPayment.tx_hash == tx_id,
+                                    CryptoPayment.status == "confirmed",
+                                    CryptoPayment.id != order.id
+                                ).first()
+                                if not exists:
+                                    order.tx_hash = tx_id
+                                    order.status = "confirmed"
+                                    order.confirmed_at = datetime.utcnow()
+                                    purchaser = db.query(User).filter(User.id == order.user_id).first()
+                                    if purchaser:
+                                        purchaser.tokens += order.tokens
+                                        process_referral_commission(db, purchaser, order_type="crypto", amount_usd=float(order.amount_usd))
+                                    db.commit()
+                                    db.refresh(order)
+                                    sync_users_to_backup(db)
+                                    sync_orders_to_backup(db)
+                                    asyncio.create_task(send_sale_notification(order))
+                                    return True, tx_id, f"Auto-detected TRON USDT payment ({tx_id[:12]}...) on-chain! Added {order.tokens} tokens."
         except Exception as e:
             print(f"Tronscan auto-detect polling note: {e}")
 
@@ -2616,9 +2679,25 @@ async def auto_detect_blockchain_payment(order: CryptoPayment, db: Optional[Sess
 
                         if is_usdt and to_addr == active_wallet.lower() and block_ts >= order_ts_ms:
                             if abs(amt - expected_usd) <= 0.01:
-                                res_ok, res_tx, res_msg = _confirm_crypto_order_atomic(order.id, tx_id, "Auto-detected TRC-20 USDT payment")
-                                if res_ok:
-                                    return True, res_tx, res_msg
+                                exists = db.query(CryptoPayment).filter(
+                                    CryptoPayment.tx_hash == tx_id,
+                                    CryptoPayment.status == "confirmed",
+                                    CryptoPayment.id != order.id
+                                ).first()
+                                if not exists:
+                                    order.tx_hash = tx_id
+                                    order.status = "confirmed"
+                                    order.confirmed_at = datetime.utcnow()
+                                    purchaser = db.query(User).filter(User.id == order.user_id).first()
+                                    if purchaser:
+                                        purchaser.tokens += order.tokens
+                                        process_referral_commission(db, purchaser, order_type="crypto", amount_usd=float(order.amount_usd))
+                                    db.commit()
+                                    db.refresh(order)
+                                    sync_users_to_backup(db)
+                                    sync_orders_to_backup(db)
+                                    asyncio.create_task(send_sale_notification(order))
+                                    return True, tx_id, f"Auto-detected TRC-20 USDT payment ({tx_id[:12]}...) on-chain! Added {order.tokens} tokens."
         except Exception as e:
             print(f"TronGrid auto-detect polling note: {e}")
 
@@ -2727,7 +2806,7 @@ async def poll_crypto_order(order_id: int, current_user: User = Depends(get_curr
         }
 
     # 1. Attempt automatic blockchain detection
-    confirmed, tx_id, msg = await auto_detect_blockchain_payment(order)
+    confirmed, tx_id, msg = await auto_detect_blockchain_payment(order, db)
     if confirmed:
         db.refresh(current_user)
         return {
@@ -2744,7 +2823,7 @@ async def poll_crypto_order(order_id: int, current_user: User = Depends(get_curr
     b_key = (os.getenv("BINANCE_API_KEY") or "").strip()
     b_sec = (os.getenv("BINANCE_API_SECRET") or "").strip()
     if b_key and b_sec and order.status in ["pending", "submitted"]:
-        await poll_binance_api_deposits([order], b_key, b_sec)
+        await poll_binance_api_deposits([order], db, b_key, b_sec)
         db.refresh(order)
         if order.status == "confirmed":
             db.refresh(current_user)
@@ -2877,7 +2956,7 @@ def extract_amount_from_text(text: str) -> Optional[float]:
                 continue
     return None
 
-async def poll_binance_api_deposits(pending_orders: list, api_key: str, api_secret: str, db: Optional[Session] = None):
+async def poll_binance_api_deposits(pending_orders: list, db: Session, api_key: str, api_secret: str):
     """
     Checks official Binance Spot Deposit History API for recent successful incoming deposits.
     Matches incoming deposits (on-chain and internal) against pending customer orders autonomously.
@@ -3006,16 +3085,18 @@ async def background_payment_poller():
                 db.close()
 
             if order_ids:
-                # 1. Check blockchain nodes with lightweight single-order checks
+                # 1. Check blockchain nodes with individual scoped sessions per order
                 for oid in order_ids:
                     try:
-                        order_obj = None
-                        with SessionLocal() as s:
-                            order_obj = s.query(CryptoPayment).filter(CryptoPayment.id == oid).first()
-                        if order_obj and order_obj.status in ["pending", "submitted"]:
-                            confirmed, tx_id, msg = await auto_detect_blockchain_payment(order_obj)
-                            if confirmed:
-                                print(f"[AUTONOMOUS CONFIRMATION] Order #{order_obj.id} ({order_obj.user_email}) confirmed: {msg}")
+                        poll_db = SessionLocal()
+                        try:
+                            order = poll_db.query(CryptoPayment).filter(CryptoPayment.id == oid).first()
+                            if order and order.status in ["pending", "submitted"]:
+                                confirmed, tx_id, msg = await auto_detect_blockchain_payment(order, poll_db)
+                                if confirmed:
+                                    print(f"[AUTONOMOUS CONFIRMATION] Order #{order.id} ({order.user_email}) confirmed: {msg}")
+                        finally:
+                            poll_db.close()
                     except Exception as o_err:
                         pass
 
@@ -3023,21 +3104,21 @@ async def background_payment_poller():
                 b_key = (os.getenv("BINANCE_API_KEY") or "").strip()
                 b_sec = (os.getenv("BINANCE_API_SECRET") or "").strip()
                 if b_key and b_sec:
+                    binance_db = SessionLocal()
                     try:
-                        active_orders = []
-                        with SessionLocal() as s:
-                            active_orders = s.query(CryptoPayment).filter(
-                                CryptoPayment.id.in_(order_ids),
-                                CryptoPayment.status.in_(["pending", "submitted"])
-                            ).all()
+                        active_orders = binance_db.query(CryptoPayment).filter(
+                            CryptoPayment.id.in_(order_ids),
+                            CryptoPayment.status.in_(["pending", "submitted"])
+                        ).all()
                         if active_orders:
-                            await poll_binance_api_deposits(active_orders, b_key, b_sec)
-                    except Exception as b_err:
-                        pass
+                            await poll_binance_api_deposits(active_orders, binance_db, b_key, b_sec)
+                    finally:
+                        binance_db.close()
         except Exception as e:
             print(f"[PAYMENT POLLER WORKER] Cycle note: {e}")
 
         await asyncio.sleep(25)
+
 
 @app.post("/api/webhooks/binance-deposit", summary="Autonomous Binance deposit confirmation webhook")
 @app.post("/api/webhooks/binance-email", summary="Autonomous Binance email confirmation ingestion")
