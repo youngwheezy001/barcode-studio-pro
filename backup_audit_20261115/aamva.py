@@ -102,7 +102,7 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "Indiana", "state_code": "IN", "iin": "636037",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2021, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "1 letter + 9 digits or 10 digits", "dl_regex": r"^([A-Z][0-9]{9}|[0-9]{10})$"
+        "dl_desc": "1 letter + 9 digits or 10 digits", "dl_regex": r"^([A-Z][0-9]{9}|[0-9]{10}|[0-9]{4}-[0-9]{2}-[0-9]{4})$"
     },
     "IA": {
         "issuer_name": "Iowa", "state_code": "IA", "iin": "636018",
@@ -114,7 +114,7 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "Kansas", "state_code": "KS", "iin": "636022",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2022, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "1 letter + 8 digits or 9 digits", "dl_regex": r"^([A-Z][0-9]{8}|[0-9]{9})$"
+        "dl_desc": "1 letter + 8 digits or 9 digits", "dl_regex": r"^([A-Z][0-9]{2}-?[0-9]{2}-?[0-9]{4}|[0-9]{9})$"
     },
     "KY": {
         "issuer_name": "Kentucky", "state_code": "KY", "iin": "636046",
@@ -138,7 +138,7 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "Maryland", "state_code": "MD", "iin": "636003",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2021, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^[A-Z][0-9]{12}$"
+        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^([A-Z]-?[0-9]{3}-?[0-9]{3}-?[0-9]{3}-?[0-9]{3}|MD-[0-9]{11})$"
     },
     "MA": {
         "issuer_name": "Massachusetts", "state_code": "MA", "iin": "636002",
@@ -150,13 +150,13 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "Michigan", "state_code": "MI", "iin": "636032",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2021, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^[A-Z][0-9]{12}$"
+        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^[A-Z](\s?[0-9]{3}){4}$"
     },
     "MI_2024": {
         "issuer_name": "Michigan (2024)", "state_code": "MI", "iin": "636032",
         "aamva_version": "09", "data_format": "11", "jurver": "00",
         "v9_effective_year": 2024, "uses_offsets": True, "drop_empty_tags": True,
-        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^[A-Z][0-9]{12}$"
+        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^[A-Z](\s?[0-9]{3}){4}$"
     },
     "MN": {
         "issuer_name": "Minnesota", "state_code": "MN", "iin": "636038",
@@ -180,7 +180,7 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "Montana", "state_code": "MT", "iin": "636008",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2022, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "1 letter + 8 digits or 9 digits", "dl_regex": r"^([A-Z][0-9]{8}|[0-9]{9})$"
+        "dl_desc": "13 digits or 9 digits", "dl_regex": r"^([0-9]{13}|[A-Z][0-9]{8}|[0-9]{9})$"
     },
     "NE": {
         "issuer_name": "Nebraska", "state_code": "NE", "iin": "636054",
@@ -198,7 +198,7 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "New Hampshire", "state_code": "NH", "iin": "636039",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2022, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "2 digits + 3 letters + 5 digits", "dl_regex": r"^[0-9]{2}[A-Z]{3}[0-9]{5}$"
+        "dl_desc": "NHL + 8 digits or 2 digits + 3 letters + 5 digits", "dl_regex": r"^(NHL[0-9]{8}|[0-9]{2}[A-Z]{3}[0-9]{5})$"
     },
     "NJ": {
         "issuer_name": "New Jersey", "state_code": "NJ", "iin": "636036",
@@ -318,19 +318,193 @@ STATE_AAMVA_PROFILES: Dict[str, Dict[str, Any]] = {
         "issuer_name": "West Virginia", "state_code": "WV", "iin": "636061",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2022, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "7 digits", "dl_regex": r"^[0-9]{7}$"
+        "dl_desc": "1 letter + 6 digits or 7 digits", "dl_regex": r"^([A-Z][0-9]{6}|[0-9]{7})$"
     },
     "WI": {
         "issuer_name": "Wisconsin", "state_code": "WI", "iin": "636031",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2021, "uses_offsets": False, "drop_empty_tags": False,
-        "dl_desc": "1 letter + 13 digits", "dl_regex": r"^[A-Z][0-9]{13}$"
+        "dl_desc": "1 letter + 13 digits", "dl_regex": r"^[A-Z][0-9]{3}-?[0-9]{4}-?[0-9]{4}-?[0-9]{2}$"
     },
     "WY": {
         "issuer_name": "Wyoming", "state_code": "WY", "iin": "636060",
         "aamva_version": "08", "data_format": "16", "jurver": "00",
         "v9_effective_year": 2022, "uses_offsets": False, "drop_empty_tags": False,
         "dl_desc": "9 or 10 digits", "dl_regex": r"^[0-9]{9,10}$"
+    },
+    "TX_2016": {
+        "issuer_name": "Texas (2016)", "state_code": "TX", "iin": "636015",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "8 digits", "dl_regex": r"^[0-9]{8}$"
+    },
+    "TX_2020": {
+        "issuer_name": "Texas (2020)", "state_code": "TX", "iin": "636015",
+        "aamva_version": "09", "data_format": "11", "jurver": "00",
+        "v9_effective_year": 2020, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "8 digits", "dl_regex": r"^[0-9]{8}$"
+    },
+    "TX_2025": {
+        "issuer_name": "Texas (2025)", "state_code": "TX", "iin": "636015",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2020, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "8 digits", "dl_regex": r"^[0-9]{8}$"
+    },
+    "GA_2021": {
+        "issuer_name": "Georgia (2021)", "state_code": "GA", "iin": "636055",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "9 digits", "dl_regex": r"^[0-9]{9}$"
+    },
+    "NJ_2023": {
+        "issuer_name": "New Jersey (2023)", "state_code": "NJ", "iin": "636036",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "1 letter + 14 digits", "dl_regex": r"^[A-Z][0-9]{14}$"
+    },
+    "IL_2024": {
+        "issuer_name": "Illinois (2024)", "state_code": "IL", "iin": "636035",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "1 letter + 11 or 12 digits", "dl_regex": r"^[A-Z][0-9]{11,12}$"
+    },
+    "NC_2024": {
+        "issuer_name": "North Carolina (2024)", "state_code": "NC", "iin": "636004",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "8 to 12 digits", "dl_regex": r"^[0-9]{8,12}$"
+    },
+    "CT_2023": {
+        "issuer_name": "Connecticut (2023)", "state_code": "CT", "iin": "636006",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2020, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "9 digits", "dl_regex": r"^[0-9]{9}$"
+    },
+    "FL_2021": {
+        "issuer_name": "Florida (2021)", "state_code": "FL", "iin": "636010",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2020, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "1 letter + 12 digits", "dl_regex": r"^[A-Z][0-9]{12}$"
+    },
+    "OH_2021": {
+        "issuer_name": "Ohio (2021)", "state_code": "OH", "iin": "636023",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "2 letters + 6 digits", "dl_regex": r"^[A-Z]{2}[0-9]{6}$"
+    },
+    "PA_2024": {
+        "issuer_name": "Pennsylvania (2024)", "state_code": "PA", "iin": "636025",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "8 digits", "dl_regex": r"^[0-9]{8}$"
+    },
+    "VA_2023": {
+        "issuer_name": "Virginia (2023)", "state_code": "VA", "iin": "636000",
+        "aamva_version": "10", "data_format": "10", "jurver": "00",
+        "v9_effective_year": 2021, "uses_offsets": True, "drop_empty_tags": True,
+        "dl_desc": "1 letter + 8-9 digits", "dl_regex": r"^([A-Z][0-9]{8}|[0-9]{9})$"
+    },
+    "AB": {
+        "issuer_name": "Alberta", "state_code": "AB", "iin": "604432", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "6 digits + '-' + 3 digits (9 digits)", "dl_regex": r"^[0-9]{6}-?[0-9]{3}$"
+    },
+    "BC": {
+        "issuer_name": "British Columbia", "state_code": "BC", "iin": "636028", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "7 or 8 digits", "dl_regex": r"^[0-9]{7,8}$"
+    },
+    "MB": {
+        "issuer_name": "Manitoba", "state_code": "MB", "iin": "636048", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "MB hyphenated licence number (XX-XX-XX-XXXXXX)", "dl_regex": r"^([A-Z]{2}-[A-Z]{2}-[A-Z]{2}-[A-Z0-9]{5,6}|[A-Z0-9]{9,12})$"
+    },
+    "NB": {
+        "issuer_name": "New Brunswick", "state_code": "NB", "iin": "636017", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "5 to 7 digits", "dl_regex": r"^[0-9]{5,7}$"
+    },
+    "NL": {
+        "issuer_name": "Newfoundland and Labrador", "state_code": "NL", "iin": "636016", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "1 letter + 9 digits", "dl_regex": r"^[A-Z][0-9]{9}$"
+    },
+    "NS": {
+        "issuer_name": "Nova Scotia", "state_code": "NS", "iin": "636013", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "5 surname letters + 9 digits", "dl_regex": r"^[A-Z]{5}[0-9]{9}$"
+    },
+    "NT": {
+        "issuer_name": "Northwest Territories", "state_code": "NT", "iin": "604434", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "6 digits", "dl_regex": r"^[0-9]{6}$"
+    },
+    "NU": {
+        "issuer_name": "Nunavut", "state_code": "NU", "iin": "604433", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "6 digits", "dl_regex": r"^[0-9]{6}$"
+    },
+    "ON": {
+        "issuer_name": "Ontario", "state_code": "ON", "iin": "636012", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "1 letter + 14 digits (AXXXX-XXXXX-XXXXX)", "dl_regex": r"^[A-Z][0-9]{4}-?[0-9]{5}-?[0-9]{5}$"
+    },
+    "PE": {
+        "issuer_name": "Prince Edward Island", "state_code": "PE", "iin": "604426", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "6 digits", "dl_regex": r"^[0-9]{6}$"
+    },
+    "QC": {
+        "issuer_name": "Quebec", "state_code": "QC", "iin": "604428", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "1 letter + 12 digits (AXXXX-XXXXXX-XX)", "dl_regex": r"^[A-Z][0-9]{4}-?[0-9]{6}-?[0-9]{2}$"
+    },
+    "SK": {
+        "issuer_name": "Saskatchewan", "state_code": "SK", "iin": "636044", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "8 digits", "dl_regex": r"^[0-9]{8}$"
+    },
+    "YT": {
+        "issuer_name": "The Yukon", "state_code": "YT", "iin": "604429", "country": "CAN",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "6 digits", "dl_regex": r"^[0-9]{6}$"
+    },
+    "UK_ENG": {
+        "issuer_name": "England", "state_code": "UK_ENG", "iin": "636090", "country": "USA",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "16/18 chars (DVLA)", "dl_regex": r"^[A-Z9]{5}[0-9]{6}[A-Z9]{2}[0-9A-Z]{3}([0-9]{2})?$"
+    },
+    "UK_SCO": {
+        "issuer_name": "Scotland", "state_code": "UK_SCO", "iin": "636091", "country": "USA",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "16/18 chars (DVLA)", "dl_regex": r"^[A-Z9]{5}[0-9]{6}[A-Z9]{2}[0-9A-Z]{3}([0-9]{2})?$"
+    },
+    "UK_WAL": {
+        "issuer_name": "Wales", "state_code": "UK_WAL", "iin": "636092", "country": "USA",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "16/18 chars (DVLA)", "dl_regex": r"^[A-Z9]{5}[0-9]{6}[A-Z9]{2}[0-9A-Z]{3}([0-9]{2})?$"
+    },
+    "UK_NIR": {
+        "issuer_name": "Northern Ireland", "state_code": "UK_NIR", "iin": "636093", "country": "USA",
+        "aamva_version": "08", "data_format": "16", "jurver": "00",
+        "v9_effective_year": None, "uses_offsets": False, "drop_empty_tags": False,
+        "dl_desc": "8 digits (DVA format)", "dl_regex": r"^[0-9]{8}$"
     },
     "GENERIC": {
         "issuer_name": "Generic Standard", "state_code": "GENERIC", "iin": "636000",
@@ -605,6 +779,19 @@ STATE_IDENTIFIER_METADATA: Dict[str, Dict[str, Any]] = {
         "sample_audit": "",
         "sample_dl": "089007583"
     },
+    "GA_2021": {
+        "label": "Georgia (2021)",
+        "uses_icn": True,
+        "uses_dd": True,
+        "uses_audit": False,
+        "dd_label": "Document Discriminator (DD)",
+        "icn_label": "Inventory Control Number (ICN)",
+        "audit_label": "Audit Information",
+        "sample_icn": "10001308391",
+        "sample_dd": "026568004260034885",
+        "sample_audit": "",
+        "sample_dl": "089007583"
+    },
     "HI": {
         "label": "Hawaii",
         "uses_icn": True,
@@ -842,26 +1029,26 @@ STATE_IDENTIFIER_METADATA: Dict[str, Dict[str, Any]] = {
     "MI": {
         "label": "Michigan (2011, 2021)",
         "uses_icn": True,
-        "uses_dd": False,
+        "uses_dd": True,
         "uses_audit": False,
         "dd_label": "Document Discriminator (DD)",
         "icn_label": "Inventory Control Number (ICN)",
         "audit_label": "Audit Information",
         "sample_icn": "D000429497042197001152024",
-        "sample_dd": "",
+        "sample_dd": "1059385019257",
         "sample_audit": "",
         "sample_dl": "D 000 429 497 042"
     },
     "MI_2024": {
         "label": "Michigan (2024)",
         "uses_icn": True,
-        "uses_dd": False,
+        "uses_dd": True,
         "uses_audit": False,
         "dd_label": "Document Discriminator (DD)",
         "icn_label": "Inventory Control Number (ICN)",
         "audit_label": "Audit Information",
         "sample_icn": "D000429497042197001152024",
-        "sample_dd": "",
+        "sample_dd": "1200100000123",
         "sample_audit": "",
         "sample_dl": "D 000 429 497 042"
     },
@@ -1099,6 +1286,19 @@ STATE_IDENTIFIER_METADATA: Dict[str, Dict[str, Any]] = {
         "sample_audit": "",
         "sample_dl": "D26229134787273"
     },
+    "NJ_2023": {
+        "label": "New Jersey (2023)",
+        "uses_icn": True,
+        "uses_dd": True,
+        "uses_audit": False,
+        "dd_label": "Document Discriminator (DD)",
+        "icn_label": "Inventory Control Number (ICN)",
+        "audit_label": "Audit Information",
+        "sample_icn": "DWCDQP3F98YNLD8M01",
+        "sample_dd": "WV202323900007318",
+        "sample_audit": "",
+        "sample_dl": "D26229134787273"
+    },
     "NL": {
         "label": "Newfoundland and Labrador",
         "uses_icn": False,
@@ -1138,18 +1338,31 @@ STATE_IDENTIFIER_METADATA: Dict[str, Dict[str, Any]] = {
         "sample_audit": "",
         "sample_dl": ""
     },
+    "NT": {
+        "label": "Northwest Territories",
+        "uses_icn": False,
+        "uses_dd": True,
+        "uses_audit": False,
+        "dd_label": "Document Discriminator (DD)",
+        "icn_label": "ICN (Not used in Northwest Territories - Omitted)",
+        "audit_label": "Audit Information",
+        "sample_icn": "",
+        "sample_dd": "10482910",
+        "sample_audit": "",
+        "sample_dl": "123456"
+    },
     "NU": {
         "label": "Nunavut",
         "uses_icn": False,
-        "uses_dd": False,
+        "uses_dd": True,
         "uses_audit": False,
         "dd_label": "Document Discriminator (DD)",
         "icn_label": "ICN (Not used in Nunavut - Omitted)",
         "audit_label": "Audit Information",
         "sample_icn": "",
-        "sample_dd": "",
+        "sample_dd": "10482910",
         "sample_audit": "",
-        "sample_dl": ""
+        "sample_dl": "123456"
     },
     "NV": {
         "label": "Nevada (2008)",
@@ -1450,6 +1663,19 @@ STATE_IDENTIFIER_METADATA: Dict[str, Dict[str, Any]] = {
         "sample_audit": "",
         "sample_dl": "24253231"
     },
+    "TX_2025": {
+        "label": "Texas (2025)",
+        "uses_icn": True,
+        "uses_dd": True,
+        "uses_audit": True,
+        "dd_label": "Document Discriminator (DD)",
+        "icn_label": "Inventory Control Number (ICN)",
+        "audit_label": "Audit Number",
+        "sample_icn": "10002194812",
+        "sample_dd": "25081814422001889410",
+        "sample_audit": "2508181442200188",
+        "sample_dl": "28491024"
+    },
     "UT": {
         "label": "Utah (2016)",
         "uses_icn": True,
@@ -1633,6 +1859,30 @@ for _st_code, _st_prof in STATE_AAMVA_PROFILES.items():
     _st_prof["sample_audit"] = _meta.get("sample_audit", "")
 
 
+STATE_DEFAULT_REV_DATES: Dict[str, str] = {
+    "AL": "11012014", "AL_2022": "04262022", "AK": "11012018", "AZ": "03012014", "AZ_2023": "06012023",
+    "AR": "03012018", "CA": "08292017", "CA_2024": "01022024", "CO_2015": "10302015", "CO_2022": "02282022",
+    "CT": "02102017", "CT_2023": "05012023", "DE": "08022017", "DC": "08012018", "FL": "03162017",
+    "FL_2021": "05012021", "GA_2015": "07012015", "GA_2019": "01022019", "GA_2021": "03152021",
+    "HI": "11122019", "ID": "09052016", "ID_2023": "01312023", "IL": "09172015", "IL_2024": "01012024",
+    "IN": "07242018", "IA_2011": "07252011", "IA_2017": "06292017", "KS": "02242017", "KY_2012": "03162012",
+    "KY_2018": "08312018", "LA": "02102015", "ME": "01042019", "MD": "06202016", "MD_2021": "12052021",
+    "MA": "02222016", "MI": "01212011", "MI_2024": "01022024", "MN": "10232017", "MS": "02222016",
+    "MS_2023": "09152023", "MO_2012": "12102012", "MO_2020": "01272020", "MT": "10072015", "NE_2017": "02282017",
+    "NE_2021": "04052021", "NV_2008": "10102008", "NV_2021": "05242021", "NH": "06092016", "NH_2024": "08302024",
+    "NJ_2020": "01082020", "NJ_2023": "06012023", "NM": "08232019", "NY_2017": "09282017", "NY_2022": "03072022",
+    "NC": "10242014", "NC_2024": "05012024", "ND": "01082014", "ND_2023": "03102023", "OH": "07012018",
+    "OH_2021": "07022021", "OK": "01132020", "OR": "07092018", "PA": "06072016", "PA_2022": "03252022",
+    "PA_2024": "01012024", "RI": "01262016", "RI_2022": "03012022", "SC": "01012018", "SD": "06292017",
+    "TN": "12022011", "TX_2016": "05012016", "TX_2020": "02232020", "TX_2025": "08182025", "UT_2016": "01012016",
+    "UT_2021": "01012021", "VT": "10162018", "VA": "12102008", "VA_2023": "09012023", "WA": "11122019",
+    "WA_2025": "02182025", "WV": "06042019", "WI": "09012015", "WI_2023": "06012023", "WY": "11142018",
+    "AB": "01012018", "BC": "01012020", "MB": "01012017", "NB": "01012017", "NL": "01012017",
+    "NS": "01012017", "NT": "01012017", "NU": "01012017", "ON": "01012018", "PE": "06012017",
+    "QC": "08012015", "SK": "01012016", "YT": "01012017"
+}
+
+
 def resolve_state_identifiers(
     state_code: str,
     user_data: Dict[str, Any],
@@ -1649,10 +1899,14 @@ def resolve_state_identifiers(
     if dcf_val is not None and str(dcf_val).strip() and str(dcf_val).strip().upper() != "NONE":
         dcf = str(dcf_val).strip().upper()
     elif not uses_dd:
-        dcf = ""  # Omitted per state specification (e.g. MI, MI_2024, Canadian provinces with no DD)
+        dcf = ""  # Omitted per state specification (e.g. Canadian provinces with no DD)
     else:
         sample_dd = meta.get("sample_dd", "")
-        if clean_st == "TX":
+        if clean_st in ("MI", "MI_2011"):
+            dcf = "1059385019257"
+        elif clean_st == "MI_2024":
+            dcf = "1200100000123"
+        elif clean_st == "TX":
             dcf = "2407261442200188"
         elif clean_st == "CA":
             dcf = "08/25/202165508/AAFD/26"
@@ -1684,7 +1938,7 @@ def resolve_state_identifiers(
         sample_icn = meta.get("sample_icn", "")
         if clean_st == "CT":
             dck = f"{dl_id}CTBRRL01" if dl_id else "188892143CTBRRL01"
-        elif clean_st in ("NJ", "NJ_2020"):
+        elif clean_st in ("NJ", "NJ_2020", "NJ_2023"):
             dck = "DWCDQP3F98YNLD8M01"
         elif clean_st == "NM":
             dck = f"{dl_id}01" if dl_id else "01234567801"
@@ -1695,7 +1949,7 @@ def resolve_state_identifiers(
             dck = f"{clean_id}198001152801"
         elif clean_st == "SD":
             dck = "0420001234567890"
-        elif clean_st in ("TX", "TX_2020"):
+        elif clean_st in ("TX", "TX_2020", "TX_2025"):
             dck = "10001846127"
         elif clean_st == "TX_2016":
             dck = f"{dl_id}  20180228" if dl_id else "94116090  20180228"
@@ -1796,6 +2050,7 @@ def resolve_state_profile(
         base["sample_audit"] = meta.get("sample_audit", base.get("sample_audit", ""))
     
     format_map = {
+        "10": "10",
         "09": "11",
         "08": "16",
         "07": "15",
@@ -1809,12 +2064,20 @@ def resolve_state_profile(
     if req_upper != "AUTO":
         ver = req_upper.zfill(2)
         base["aamva_version"] = ver
-        base["data_format"] = format_map.get(ver, "11" if ver == "09" else "16")
-        base["uses_offsets"] = (ver == "09")
-        base["drop_empty_tags"] = (ver == "09")
+        base["data_format"] = format_map.get(ver, "10" if ver == "10" else ("11" if ver == "09" else "16"))
+        base["uses_offsets"] = (ver in ["09", "10"])
+        base["drop_empty_tags"] = (ver in ["09", "10"])
         base["resolved_by"] = "manual"
         return base
         
+    # Explicit AAMVA v10 revision profiles keep v10 / Format 10
+    if base.get("aamva_version") == "10":
+        base["data_format"] = "10"
+        base["uses_offsets"] = True
+        base["drop_empty_tags"] = True
+        base["resolved_by"] = "auto_v10"
+        return base
+
     # Automatic Date-Range & State Standard Resolution
     issue_year = parse_issue_year(issue_date)
     v9_year = base.get("v9_effective_year")
@@ -1981,11 +2244,14 @@ def generate_aamva_payload(
     if state: dl_elements.append(f"DAJ{state}")
     if zip_code: dl_elements.append(f"DAK{zip_code}")
     if dcf: dl_elements.append(f"DCF{dcf}")
-    dl_elements.append("DCGUSA")
+    country_code = profile.get("country") or ("CAN" if str(state_code).strip().upper().split('_')[0] in {"AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"} else "USA")
+    dl_elements.append(f"DCG{country_code}")
     if audit: dl_elements.append(f"DCJ{audit}")
     if dck: dl_elements.append(f"DCK{dck}")
     dl_elements.append("DDAF")
-    rev_date = str(user_data.get("revision_date") or user_data.get("ddb") or user_data.get("card_revision_date") or "02102017").strip()
+    clean_jur = str(user_data.get("jurisdiction") or state_code).strip().upper()
+    fallback_rev = STATE_DEFAULT_REV_DATES.get(clean_jur) or STATE_DEFAULT_REV_DATES.get(clean_jur.split('_')[0]) or STATE_DEFAULT_REV_DATES.get(state) or "02102017"
+    rev_date = str(user_data.get("revision_date") or user_data.get("ddb") or user_data.get("card_revision_date") or fallback_rev).strip()
     dl_elements.append(f"DDB{rev_date}")
     dl_elements.append(f"DDK{donor}")
     veteran = str(user_data.get("veteran", "No")).strip()
@@ -2126,7 +2392,7 @@ def generate_scanner_xml(
         f"    <city e=\"DAI\">{to_title(city)}</city>\n"
         f"    <state e=\"DAJ\">{state}</state>\n"
         f"    <postal e=\"DAK\">{zip_code}</postal>\n"
-        "    <country e=\"DCG\">USA</country>\n"
+        f"    <country e=\"DCG\">{profile.get('country') or ('CAN' if str(state_code).strip().upper().split('_')[0] in {'AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT'} else 'USA')}</country>\n"
         f"    <id e=\"DAQ\">{dl_id}</id>\n"
         f"    <issued e=\"DBD\">{fmt_iso(issued)}</issued>\n"
         f"    <expires e=\"DBA\">{fmt_iso(exp)}</expires>\n"
@@ -2177,11 +2443,14 @@ def generate_scanner_xml(
     if state: dl_elements.append(f"DAJ{state.upper()}")
     if zip_code: dl_elements.append(f"DAK{zip_code}")
     if dcf: dl_elements.append(f"DCF{dcf}")
-    dl_elements.append("DCGUSA")
+    country_code = profile.get("country") or ("CAN" if str(state_code).strip().upper().split('_')[0] in {"AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT"} else "USA")
+    dl_elements.append(f"DCG{country_code}")
     if audit: dl_elements.append(f"DCJ{audit}")
     if dck: dl_elements.append(f"DCK{dck}")
     dl_elements.append("DDAF")
-    rev_date = str(user_data.get("revision_date") or user_data.get("ddb") or user_data.get("card_revision_date") or "02102017").strip()
+    clean_jur = str(user_data.get("jurisdiction") or state_code).strip().upper()
+    fallback_rev = STATE_DEFAULT_REV_DATES.get(clean_jur) or STATE_DEFAULT_REV_DATES.get(clean_jur.split('_')[0]) or STATE_DEFAULT_REV_DATES.get(state) or "02102017"
+    rev_date = str(user_data.get("revision_date") or user_data.get("ddb") or user_data.get("card_revision_date") or fallback_rev).strip()
     dl_elements.append(f"DDB{rev_date}")
     dl_elements.append(f"DDK{donor}")
     veteran = str(user_data.get("veteran", "No")).strip()
@@ -2234,11 +2503,11 @@ def generate_scanner_xml(
         + f"    <element id=\"DAJ\" name=\"Address - Jurisdiction Code\">{state.upper()}</element>\n"
         + f"    <element id=\"DAK\" name=\"Address - Postal Code\">{zip_code}</element>\n"
         + (f"    <element id=\"DCF\" name=\"{profile.get('dd_label', 'Document Discriminator')}\">{dcf}</element>\n" if dcf else "")
-        + "    <element id=\"DCG\" name=\"Country Identification\">USA</element>\n"
+        + f"    <element id=\"DCG\" name=\"Country Identification\">{country_code}</element>\n"
         + (f"    <element id=\"DCJ\" name=\"{profile.get('audit_label', 'Audit Information')}\">{audit}</element>\n" if audit else "")
         + (f"    <element id=\"DCK\" name=\"{profile.get('icn_label', 'Inventory control number')}\">{dck}</element>\n" if dck else "") +
         "    <element id=\"DDA\" name=\"Compliance Type\">F</element>\n"
-        "    <element id=\"DDB\" name=\"Card Revision Date\">02102017</element>\n"
+        f"    <element id=\"DDB\" name=\"Card Revision Date\">{rev_date}</element>\n"
         + (f"    <element id=\"DDK\" name=\"Organ Donor\">{donor}</element>\n" if str(donor).strip() == "1" else "")
         + (f"    <element id=\"DDL\" name=\"Veteran\">1</element>\n" if veteran in ["Yes", "Y", "1"] else "") +
         "  </subfile>\n"

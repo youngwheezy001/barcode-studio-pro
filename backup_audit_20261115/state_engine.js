@@ -37,7 +37,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AL_2022",
         "label": "Alabama (2022)",
-        "rev_header": "Rev. 26/04/2022 (0403)",
+        "rev_header": "Rev. 04/26/2022 (0403)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -96,7 +96,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AZ",
         "label": "Arizona (2014)",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 03/01/2014",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -118,7 +118,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AZ_2023",
         "label": "Arizona (2023)",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 06/01/2023 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -301,6 +301,30 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_suffix": false,
         "is_new": false
+      },
+      {
+        "slug": "CT_2023",
+        "label": "Connecticut (2023) [NEW]",
+        "rev_header": "Rev. 05/2023 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 6,
+        "has_icn": true,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "has_race": false,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_suffix": false,
+        "is_new": true
       }
     ]
   },
@@ -369,6 +393,31 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_suffix": false,
         "is_new": false
+      },
+      {
+        "slug": "FL_2021",
+        "label": "Florida (2021) [NEW]",
+        "rev_header": "Rev. 05/2021 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 8,
+        "has_icn": true,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "has_race": false,
+        "has_safe_driver": true,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_suffix": false,
+        "is_new": true
       }
     ]
   },
@@ -424,6 +473,31 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false
+      },
+      {
+        "slug": "GA_2021",
+        "label": "Georgia (2021) [NEW]",
+        "rev_header": "Rev. 03/15/2021 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "is_new": true,
+        "term_years": 8,
+        "has_icn": true,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "has_race": false,
+        "has_country": true,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_suffix": false
       }
     ]
   },
@@ -435,18 +509,19 @@ const STATE_HIERARCHY = {
       {
         "slug": "HI",
         "label": "Hawaii",
-        "rev_header": "Rev. 11/12/2019)",
+        "rev_header": "Rev. 11/12/2019",
         "scanners": [
           "Scandit",
           "Show-Me ID",
           "FIDScan",
           "Veriscan"
         ],
-        "has_icn": false,
+        "has_icn": true,
         "has_dd": true,
         "has_weight_range": false,
-        "has_audit": true,
-        "sample_audit": "20200902_053001_2_690",
+        "has_audit": false,
+        "sample_icn": "20200902_053001_2_690",
+        "sample_audit": "",
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
@@ -534,6 +609,29 @@ const STATE_HIERARCHY = {
         "has_suffix": true,
         "verified": true,
         "is_new": false
+      },
+      {
+        "slug": "IL_2024",
+        "label": "Illinois (2024) [NEW]",
+        "rev_header": "Rev. 01/2024 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "has_icn": true,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_race": false,
+        "has_suffix": true,
+        "verified": true,
+        "is_new": true
       }
     ]
   },
@@ -596,7 +694,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "IA_2017",
         "label": "Iowa (2017)",
-        "rev_header": "Rev. 29/06/2017 (0900)",
+        "rev_header": "Rev. 06/29/2017 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -625,7 +723,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "KS",
         "label": "Kansas",
-        "rev_header": "Rev. 02/24/2017)",
+        "rev_header": "Rev. 02/24/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -646,15 +744,15 @@ const STATE_HIERARCHY = {
       }
     ]
   },
-  "Kentucy": {
+  "Kentucky": {
     "is_canada": false,
-    "parent_name": "Kentucy",
+    "parent_name": "Kentucky",
     "base_code": "KY",
     "revisions": [
       {
         "slug": "KY_2012",
-        "label": "Kentucy (2012)",
-        "rev_header": "Rev. 03/16/2012)",
+        "label": "Kentucky (2012)",
+        "rev_header": "Rev. 03/16/2012",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -675,7 +773,7 @@ const STATE_HIERARCHY = {
       },
       {
         "slug": "KY_2018",
-        "label": "Kentucy (2018)",
+        "label": "Kentucky (2018)",
         "rev_header": "Rev. 08/31/2018 (0900)",
         "scanners": [
           "Scandit",
@@ -765,7 +863,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "MD",
         "label": "Maryland (2016 & 2019)",
-        "rev_header": "Rev. 06/20/2016 & 08/26/2019)",
+        "rev_header": "Rev. 06/20/2016 & 08/26/2019",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -861,7 +959,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": true,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "has_rev_date": true,
@@ -870,7 +968,8 @@ const STATE_HIERARCHY = {
           {"value": "08162021", "label": "08/16/2021"}
         ],
         "sample_icn": "D000429497042197001152024",
-        "default_dd": "",
+        "sample_dd": "1059385019257",
+        "default_dd": "1059385019257",
         "has_real_id": true,
         "has_address2": false,
         "has_race": false,
@@ -889,7 +988,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": true,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "has_rev_date": true,
@@ -897,7 +996,8 @@ const STATE_HIERARCHY = {
           {"value": "01022024", "label": "01/02/2024"}
         ],
         "sample_icn": "D000429497042197001152024",
-        "default_dd": "",
+        "sample_dd": "1200100000123",
+        "default_dd": "1200100000123",
         "has_real_id": true,
         "has_address2": false,
         "has_race": false,
@@ -1265,6 +1365,31 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "is_new": false
+      },
+      {
+        "slug": "NJ_2023",
+        "label": "New Jersey (2023) [NEW]",
+        "rev_header": "Rev. 06/2023 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 4,
+        "has_icn": true,
+        "has_dd": true,
+        "has_nj_options": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "WV202323900007318",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_race": false,
+        "has_suffix": false,
+        "is_new": true
       }
     ]
   },
@@ -1377,6 +1502,30 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_suffix": false,
         "is_new": false
+      },
+      {
+        "slug": "NC_2024",
+        "label": "North Carolina (2024) [NEW]",
+        "rev_header": "Rev. 05/2024 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 8,
+        "has_icn": true,
+        "has_dd": true,
+        "has_race": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_suffix": false,
+        "is_new": true
       }
     ]
   },
@@ -1463,6 +1612,31 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "is_new": false
+      },
+      {
+        "slug": "OH_2021",
+        "label": "Ohio (2021) [NEW]",
+        "rev_header": "Rev. 07/02/2021 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 4,
+        "has_icn": true,
+        "has_dd": true,
+        "has_pob": true,
+        "has_suffix": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_race": false,
+        "is_new": true
       }
     ]
   },
@@ -1578,6 +1752,31 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "is_new": false
+      },
+      {
+        "slug": "PA_2024",
+        "label": "Pennsylvania (2024) [NEW]",
+        "rev_header": "Rev. 01/2024 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 4,
+        "has_icn": true,
+        "has_dd": true,
+        "has_real_id": true,
+        "has_dups": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_address2": true,
+        "has_race": false,
+        "has_suffix": false,
+        "is_new": true
       }
     ]
   },
@@ -1755,7 +1954,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "TX_2020",
         "label": "Texas (2020)",
-        "rev_header": "Rev. 2020 (0900)",
+        "rev_header": "Rev. 02/23/2020 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1774,6 +1973,30 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "is_new": false
+      },
+      {
+        "slug": "TX_2025",
+        "label": "Texas (2025) [NEW]",
+        "rev_header": "Rev. 08/18/2025 (1001)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 8,
+        "has_icn": true,
+        "has_dd": true,
+        "has_race": true,
+        "has_suffix": true,
+        "has_weight_range": false,
+        "has_audit": true,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "is_new": true
       }
     ]
   },
@@ -1882,6 +2105,30 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "is_new": false
+      },
+      {
+        "slug": "VA_2023",
+        "label": "Virginia (2023) [NEW]",
+        "rev_header": "Rev. 09/2023 (1000)",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan",
+          "Regula"
+        ],
+        "verified": true,
+        "term_years": 8,
+        "has_icn": true,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_real_id": true,
+        "has_address2": false,
+        "has_race": false,
+        "has_suffix": false,
+        "is_new": true
       }
     ]
   },
@@ -2062,7 +2309,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AB",
         "label": "Alberta",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2018",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2092,7 +2339,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "BC",
         "label": "British Columbia",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2020",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2100,7 +2347,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2108,7 +2355,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2122,7 +2369,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "MB",
         "label": "Manitoba",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2152,7 +2399,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NB",
         "label": "New Brunswick",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2160,7 +2407,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2168,7 +2415,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2182,7 +2429,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NL",
         "label": "Newfoundland and Labrador",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2190,7 +2437,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2198,7 +2445,37 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
+        "verified": false,
+        "is_new": false
+      }
+    ]
+  },
+  "Northwest Territories": {
+    "is_canada": true,
+    "parent_name": "Northwest Territories",
+    "base_code": "NT",
+    "revisions": [
+      {
+        "slug": "NT",
+        "label": "Northwest Territories",
+        "rev_header": "Rev. 2017",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan"
+        ],
+        "has_icn": false,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_real_id": false,
+        "has_address2": false,
+        "has_race": false,
+        "has_suffix": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2212,7 +2489,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NS",
         "label": "Nova Scotia",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2220,7 +2497,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2228,7 +2505,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2242,7 +2519,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NU",
         "label": "Nunavut",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2250,7 +2527,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2258,7 +2535,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2272,7 +2549,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "ON",
         "label": "Ontario",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2018",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2302,7 +2579,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "PE",
         "label": "Prince Edward Island",
-        "rev_header": "Rev. ???)",
+        "rev_header": "Rev. 06/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2318,7 +2595,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2362,7 +2639,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "SK",
         "label": "Saskatchewan",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2016",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2392,7 +2669,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "YT",
         "label": "The Yukon",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2422,7 +2699,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "DC",
         "label": "Washington, District of Columbia",
-        "rev_header": "",
+        "rev_header": "Rev. 08/01/2018",
         "scanners": [],
         "verified": false,
         "term_years": 8,
@@ -2437,6 +2714,118 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "is_new": false
+      }
+    ]
+  },
+  "England": {
+    "is_canada": false,
+    "is_uk": true,
+    "country": "UK",
+    "parent_name": "England",
+    "base_code": "UK_ENG",
+    "revisions": [
+      {
+        "slug": "UK_ENG",
+        "label": "England (DVLA Great Britain)",
+        "rev_header": "UK DVLA Great Britain",
+        "scanners": ["Scandit", "Veriscan", "FIDScan"],
+        "verified": true,
+        "term_years": 10,
+        "has_icn": false,
+        "has_dd": false,
+        "has_audit": false,
+        "has_suffix": false,
+        "has_weight": false,
+        "has_weight_range": false,
+        "default_dd": "",
+        "has_real_id": false,
+        "has_address2": true,
+        "has_race": false,
+        "is_new": true
+      }
+    ]
+  },
+  "Scotland": {
+    "is_canada": false,
+    "is_uk": true,
+    "country": "UK",
+    "parent_name": "Scotland",
+    "base_code": "UK_SCO",
+    "revisions": [
+      {
+        "slug": "UK_SCO",
+        "label": "Scotland (DVLA Great Britain)",
+        "rev_header": "UK DVLA Great Britain",
+        "scanners": ["Scandit", "Veriscan", "FIDScan"],
+        "verified": true,
+        "term_years": 10,
+        "has_icn": false,
+        "has_dd": false,
+        "has_audit": false,
+        "has_suffix": false,
+        "has_weight": false,
+        "has_weight_range": false,
+        "default_dd": "",
+        "has_real_id": false,
+        "has_address2": true,
+        "has_race": false,
+        "is_new": true
+      }
+    ]
+  },
+  "Wales": {
+    "is_canada": false,
+    "is_uk": true,
+    "country": "UK",
+    "parent_name": "Wales",
+    "base_code": "UK_WAL",
+    "revisions": [
+      {
+        "slug": "UK_WAL",
+        "label": "Wales / Cymru (DVLA Great Britain)",
+        "rev_header": "UK DVLA Great Britain",
+        "scanners": ["Scandit", "Veriscan", "FIDScan"],
+        "verified": true,
+        "term_years": 10,
+        "has_icn": false,
+        "has_dd": false,
+        "has_audit": false,
+        "has_suffix": false,
+        "has_weight": false,
+        "has_weight_range": false,
+        "default_dd": "",
+        "has_real_id": false,
+        "has_address2": true,
+        "has_race": false,
+        "is_new": true
+      }
+    ]
+  },
+  "Northern Ireland": {
+    "is_canada": false,
+    "is_uk": true,
+    "country": "UK",
+    "parent_name": "Northern Ireland",
+    "base_code": "UK_NIR",
+    "revisions": [
+      {
+        "slug": "UK_NIR",
+        "label": "Northern Ireland (DVA)",
+        "rev_header": "UK DVA Northern Ireland",
+        "scanners": ["Scandit", "Veriscan"],
+        "verified": true,
+        "term_years": 10,
+        "has_icn": false,
+        "has_dd": false,
+        "has_audit": false,
+        "has_suffix": false,
+        "has_weight": false,
+        "has_weight_range": false,
+        "default_dd": "",
+        "has_real_id": false,
+        "has_address2": true,
+        "has_race": false,
+        "is_new": true
       }
     ]
   }
@@ -2531,6 +2920,10 @@ const STATE_HIERARCHY = {
                     }
                     const val = target[prop];
                     return typeof val === 'function' ? val.bind(target) : val;
+                },
+                set(target, prop, val) {
+                    target[prop] = val;
+                    return true;
                 }
             });
         }
@@ -5472,8 +5865,87 @@ function NV_calculate_DD() {
     }
 }
 
+function UK_calculate_documentNumber() {
+    var lastEl = getTargetElement('inputLastName');
+    var firstEl = getTargetElement('inputFirstName');
+    var midEl = getTargetElement('inputMiddleName');
+    var dobEl = getTargetElement('inputBrithDate');
+    var sexEl = getTargetElement('selectSex');
+
+    var last = ((lastEl && lastEl.value) || 'SMITH').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    var first = ((firstEl && firstEl.value) || 'JOHN').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    var mid = ((midEl && midEl.value) || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    var dob = ((dobEl && dobEl.value) || '05251985').trim().replace(/[^0-9]/g, '');
+    var sex = (sexEl && sexEl.value) || '1';
+
+    var s5 = (last + '99999').substring(0, 5);
+
+    var month = 5, day = 25, year = 1985;
+    if (dob.length === 8) {
+        month = parseInt(dob.substring(0, 2), 10) || 1;
+        day = parseInt(dob.substring(2, 4), 10) || 1;
+        year = parseInt(dob.substring(4, 8), 10) || 1985;
+    }
+
+    var yearStr = String(year).padStart(4, '0');
+    var char6 = yearStr.charAt(2);
+
+    var mStr = String(month).padStart(2, '0');
+    if (sex === '2' || sex === 'F') {
+        mStr = String(parseInt(mStr.charAt(0), 10) + 5) + mStr.charAt(1);
+    }
+
+    var dStr = String(day).padStart(2, '0');
+    var char11 = yearStr.charAt(3);
+
+    var init1 = first.charAt(0) || '9';
+    var init2 = mid.charAt(0) || '9';
+    var initials = init1 + init2;
+
+    var char14 = '9';
+    var letters = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+    var char15 = String(Math.floor(Math.random() * 9) + 1);
+    var char16 = letters.charAt(Math.floor(Math.random() * letters.length));
+    var char17_18 = '01';
+
+    var ukDl = s5 + char6 + mStr + dStr + char11 + initials + char14 + char15 + char16 + char17_18;
+    var target = getTargetElement('inputDocumentNumber');
+    if (target) target.value = ukDl;
+    return ukDl;
+}
+
+function UK_ENG_calculate_documentNumber() { return UK_calculate_documentNumber(); }
+function UK_SCO_calculate_documentNumber() { return UK_calculate_documentNumber(); }
+function UK_WAL_calculate_documentNumber() { return UK_calculate_documentNumber(); }
+function UK_NIR_calculate_documentNumber() {
+    var target = getTargetElement('inputDocumentNumber');
+    var val = getRandomNumericString(8);
+    if (target) target.value = val;
+    return val;
+}
+
+function UK_calculate_ICN() {
+    var target = getTargetElement('inputInventoryControlNumber') || document.getElementById('aamva-dck');
+    var prefixes = ['FB', 'WQ', 'PA', 'KL', 'NW', 'TR', 'MB', 'GD', 'HR', 'VK'];
+    var pfx = prefixes[Math.floor(Math.random() * prefixes.length)];
+    var num = getRandomNumericString(8);
+    var val = pfx + num;
+    if (target) target.value = val;
+    return val;
+}
+function UK_ENG_calculate_ICN() { return UK_calculate_ICN(); }
+function UK_SCO_calculate_ICN() { return UK_calculate_ICN(); }
+function UK_WAL_calculate_ICN() { return UK_calculate_ICN(); }
+function UK_NIR_calculate_ICN() { return UK_calculate_ICN(); }
+
+
 
     // Expose all functions to window
+    try { if (typeof UK_calculate_ICN === 'function') window.UK_calculate_ICN = UK_calculate_ICN; } catch(e) {}
+    try { if (typeof UK_ENG_calculate_ICN === 'function') window.UK_ENG_calculate_ICN = UK_ENG_calculate_ICN; } catch(e) {}
+    try { if (typeof UK_SCO_calculate_ICN === 'function') window.UK_SCO_calculate_ICN = UK_SCO_calculate_ICN; } catch(e) {}
+    try { if (typeof UK_WAL_calculate_ICN === 'function') window.UK_WAL_calculate_ICN = UK_WAL_calculate_ICN; } catch(e) {}
+    try { if (typeof UK_NIR_calculate_ICN === 'function') window.UK_NIR_calculate_ICN = UK_NIR_calculate_ICN; } catch(e) {}
     try { if (typeof AB_calculate_DD === 'function') window.AB_calculate_DD = AB_calculate_DD; } catch(e) {}
     try { if (typeof AB_calculate_documentNumber === 'function') window.AB_calculate_documentNumber = AB_calculate_documentNumber; } catch(e) {}
     try { if (typeof AK_calculate_DD === 'function') window.AK_calculate_DD = AK_calculate_DD; } catch(e) {}
@@ -5644,6 +6116,7 @@ function NV_calculate_DD() {
     try { if (typeof TN_calculate_documentNumber === 'function') window.TN_calculate_documentNumber = TN_calculate_documentNumber; } catch(e) {}
     try { if (typeof TX_2016_calculate_ICN === 'function') window.TX_2016_calculate_ICN = TX_2016_calculate_ICN; } catch(e) {}
     try { if (typeof TX_2020_calculate_ICN === 'function') window.TX_2020_calculate_ICN = TX_2020_calculate_ICN; } catch(e) {}
+    try { if (typeof TX_2020_calculate_ICN === 'function') window.TX_2025_calculate_ICN = TX_2020_calculate_ICN; } catch(e) {}
     try { if (typeof TX_calculate_DD === 'function') window.TX_calculate_DD = TX_calculate_DD; } catch(e) {}
     try { if (typeof TX_calculate_DD_improved === 'function') window.TX_calculate_DD_improved = TX_calculate_DD_improved; } catch(e) {}
     try { if (typeof TX_calculate_documentNumber === 'function') window.TX_calculate_documentNumber = TX_calculate_documentNumber; } catch(e) {}
@@ -8378,13 +8851,11 @@ function runStateCalculation(field, stateSlug) {
             'SC',
             'VT',
             'WA', 'WA_2019', 'WA_2025',
-            'AB', 'BC', 'NB', 'NL', 'NS', 'NU', 'PE', 'YT'
+            'AB', 'BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'PE', 'YT'
         ]);
 
         const NO_DD_SET = new Set([
-            'MI', 'MI_2024',
-            'NM',
-            'BC', 'NB', 'NL', 'NS', 'NU'
+            'NM', 'LA'
         ]);
 
         if (field === 'icn' || field === 'dck') {
@@ -8848,6 +9319,66 @@ function runStateCalculation(field, stateSlug) {
                     if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(6);
                     return true;
                 }
+            } else if (slugClean === 'TX_2025') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2025);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(8);
+                    return true;
+                }
+            } else if (slugClean === 'NC_2024') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2024);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(8);
+                    return true;
+                }
+            } else if (slugClean === 'FL_2021') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2021);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(8);
+                    return true;
+                }
+            } else if (slugClean === 'GA_2021') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2021);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(8);
+                    return true;
+                }
+            } else if (slugClean === 'OH_2021') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2021);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(4);
+                    return true;
+                }
+            } else if (slugClean === 'NJ_2023') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2023);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(4);
+                    return true;
+                }
+            } else if (slugClean === 'VA_2023') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2023);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(8);
+                    return true;
+                }
+            } else if (slugClean === 'PA_2024') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2024);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(4);
+                    return true;
+                }
+            } else if (slugClean === 'CT_2023') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2023);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(6);
+                    return true;
+                }
+            } else if (slugClean === 'IL_2024') {
+                if (typeof window.makeRandomDOI === 'function') {
+                    window.makeRandomDOI(2024);
+                    if (typeof window.makeRandomDOE === 'function') window.makeRandomDOE(4);
+                    return true;
+                }
             } else if (slugClean === 'UT_2016') {
                 if (typeof window.makeRandomDOI === 'function') {
                     window.makeRandomDOI(2019);
@@ -9198,10 +9729,12 @@ function runStateCalculation(field, stateSlug) {
             window.TX_calculate_DD = TX_calculate_DD_improved;
             window.TX_2016_calculate_DD = TX_calculate_DD_improved;
             window.TX_2020_calculate_DD = TX_calculate_DD_improved;
+            window.TX_2025_calculate_DD = TX_calculate_DD_improved;
         }
         if (typeof TX_calculate_documentNumber === 'function') {
             window.TX_2016_calculate_documentNumber = TX_calculate_documentNumber;
             window.TX_2020_calculate_documentNumber = TX_calculate_documentNumber;
+            window.TX_2025_calculate_documentNumber = TX_calculate_documentNumber;
         }
         if (typeof UT_calculate_documentNumber === 'function') {
             window.UT_2016_calculate_documentNumber = UT_calculate_documentNumber;
@@ -9239,6 +9772,90 @@ function runStateCalculation(field, stateSlug) {
         window.DC_calculate_ICN = function() { var el = getTargetElement('inputICN'); if (el) el.value = ''; };
         window.MI_2024_calculate_documentNumber = MI_calculate_documentNumber;
         window.MI_2024_calculate_ICN = MI_calculate_ICN;
+        window.MI_calculate_DD = function() {
+            var ddEl = getTargetElement("inputDD");
+            if (ddEl) ddEl.value = "10" + getRandomNumericString(11);
+        };
+        window.MI_2024_calculate_DD = function() {
+            var ddEl = getTargetElement("inputDD");
+            if (ddEl) ddEl.value = "12" + getRandomNumericString(11);
+        };
+        window.TX_2025_calculate_documentNumber = TX_calculate_documentNumber;
+        window.TX_2025_calculate_DD = TX_calculate_DD_improved;
+        window.TX_2025_calculate_ICN = function() {
+            var icnEl = getTargetElement("inputICN");
+            if (icnEl) icnEl.value = "1000" + getRandomNumericString(7);
+        };
+        window.TX_2025_calculate_AUDIT = function() {
+            var issueEl = getTargetElement("inputIssueDate");
+            var issueDate = (issueEl && issueEl.value.trim().length === 8) ? issueEl.value.trim() : "08182025";
+            var auditEl = getTargetElement("inputAudit");
+            if (auditEl) auditEl.value = issueDate.slice(-2) + issueDate.slice(0, 2) + issueDate.slice(2, 4) + "144220" + getRandomNumericString(4);
+        };
+        window.GA_2021_calculate_documentNumber = window.GA_calculate_documentNumber;
+        window.GA_2021_calculate_ICN = window.GA_calculate_ICN;
+        window.GA_2021_calculate_DD = window.GA_calculate_DD;
+        window.NJ_2023_calculate_documentNumber = window.NJ_2020_calculate_documentNumber;
+        window.NJ_2023_calculate_ICN = window.NJ_2020_calculate_ICN;
+        window.NJ_2023_calculate_DD = window.NJ_2020_calculate_DD;
+        window.BC_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(7);
+        };
+        window.BC_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.NB_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(7);
+        };
+        window.NB_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(9);
+        };
+        window.NL_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomLetter() + getRandomNumericString(9);
+        };
+        window.NL_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(10);
+        };
+        window.NS_calculate_documentNumber = function() {
+            var lastEl = getTargetElement("inputLastName");
+            var ln = ((lastEl ? lastEl.value : "") || "SMITH").toUpperCase().replace(/[^A-Z]/g, "").padEnd(5, "X").slice(0, 5);
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = ln + getRandomNumericString(9);
+        };
+        window.NS_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.NT_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(6);
+        };
+        window.NT_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.NU_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(6);
+        };
+        window.NU_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.PE_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(6);
+        };
+        window.PE_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = "0" + getRandomNumericString(8);
+        };
 
         
     // =========================================================================
@@ -9534,6 +10151,25 @@ function runStateCalculation(field, stateSlug) {
     "has_dd": true,
     "has_audit": false
   },
+  "GA_2021": {
+    "street": "5485 Copperfield Ct NW",
+    "city": "Lilburn",
+    "zip": "30047-5809",
+    "class": "C",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "69",
+    "weight": "169",
+    "sex": "M",
+    "eyes": "BRO",
+    "sample_dl": "089007583",
+    "sample_icn": "10001308391",
+    "sample_dd": "026568004260034885",
+    "sample_audit": "",
+    "has_icn": true,
+    "has_dd": true,
+    "has_audit": false
+  },
   "HI": {
     "street": "1413 Hoohulu St",
     "city": "Pearl City",
@@ -9569,6 +10205,27 @@ function runStateCalculation(field, stateSlug) {
     "sample_dl": "D83877907578",
     "sample_icn": "D83877907578ILO9TL01",
     "sample_dd": "20210826494MG4931",
+    "sample_audit": "",
+    "has_icn": true,
+    "has_dd": true,
+    "has_audit": false
+  },
+  "IL_2024": {
+    "street": "5620 Pebblebeach Dr",
+    "city": "Hanover Park",
+    "zip": "60133",
+    "class": "D",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "69",
+    "weight": "169",
+    "sex": "M",
+    "eyes": "BRO",
+    "hair": "BRO",
+    "realid": "F",
+    "sample_dl": "D83877907578",
+    "sample_icn": "D83877907578ILO9TL01",
+    "sample_dd": "24210826494MG4931",
     "sample_audit": "",
     "has_icn": true,
     "has_dd": true,
@@ -9622,10 +10279,10 @@ function runStateCalculation(field, stateSlug) {
     "realid": "F",
     "sample_dl": "D 000 429 497 042",
     "sample_icn": "D000429497042197001152024",
-    "sample_dd": "",
+    "sample_dd": "1059385019257",
     "sample_audit": "",
     "has_icn": true,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "MI_2024": {
@@ -9637,10 +10294,10 @@ function runStateCalculation(field, stateSlug) {
     "realid": "F",
     "sample_dl": "D 000 429 497 042",
     "sample_icn": "D000429497042197001152024",
-    "sample_dd": "",
+    "sample_dd": "1200100000123",
     "sample_audit": "",
     "has_icn": true,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "NJ_2020": {
@@ -9664,6 +10321,27 @@ function runStateCalculation(field, stateSlug) {
     "has_dd": true,
     "has_audit": false
   },
+  "NJ_2023": {
+    "street": "5 Willow Spring Dr",
+    "city": "Morristown",
+    "zip": "079602832",
+    "class": "D",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "69",
+    "sex": "M",
+    "eyes": "BRO",
+    "opt1": "WV",
+    "opt2": "REN",
+    "opt3": "24.00",
+    "sample_dl": "D26229134787273",
+    "sample_icn": "DWCDQP3F98YNLD8M01",
+    "sample_dd": "WV202323900007318",
+    "sample_audit": "",
+    "has_icn": true,
+    "has_dd": true,
+    "has_audit": false
+  },
   "NM": {
     "street": "10801 Hagen Rd NE",
     "city": "Albuquerque",
@@ -9681,6 +10359,27 @@ function runStateCalculation(field, stateSlug) {
     "sample_audit": "",
     "has_icn": true,
     "has_dd": false,
+    "has_audit": false
+  },
+  "NC_2024": {
+    "street": "104 River Birch Dr",
+    "city": "Chapel Hill",
+    "zip": "275178901",
+    "class": "C",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "70",
+    "weight": "175",
+    "sex": "M",
+    "eyes": "BRO",
+    "hair": "BRO",
+    "realid": "F",
+    "sample_dl": "000004819284",
+    "sample_icn": "10002194812",
+    "sample_dd": "2405181442200188",
+    "sample_audit": "",
+    "has_icn": true,
+    "has_dd": true,
     "has_audit": false
   },
   "NY_2017": {
@@ -9837,6 +10536,26 @@ function runStateCalculation(field, stateSlug) {
     "has_icn": true,
     "has_dd": true,
     "has_audit": false
+  },
+  "TX_2025": {
+    "street": "1801 N Congress Ave",
+    "city": "Austin",
+    "zip": "787011436",
+    "class": "C",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "70",
+    "weight": "175",
+    "sex": "M",
+    "eyes": "BRO",
+    "hair": "BRO",
+    "sample_dl": "28491024",
+    "sample_icn": "10002194812",
+    "sample_dd": "25081814422001889410",
+    "sample_audit": "2508181442200188",
+    "has_icn": true,
+    "has_dd": true,
+    "has_audit": true
   },
   "WA": {
     "street": "29810 224th Ave SE",
@@ -10062,10 +10781,10 @@ function runStateCalculation(field, stateSlug) {
     "eyes": "BRO",
     "sample_dl": "007343439",
     "sample_icn": "0070031972215065",
-    "sample_dd": "4372782319947690",
+    "sample_dd": "",
     "sample_audit": "4174",
     "has_icn": true,
-    "has_dd": true,
+    "has_dd": false,
     "has_audit": true
   },
   "ME": {
@@ -10783,6 +11502,26 @@ function runStateCalculation(field, stateSlug) {
     "has_dd": false,
     "has_audit": false
   },
+  "NT": {
+    "street": "4920 52 St",
+    "city": "Yellowknife",
+    "zip": "X1A 3T1",
+    "class": "5",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "175",
+    "weight": "169",
+    "sex": "M",
+    "eyes": "BRO",
+    "hair": "BRO",
+    "sample_dl": "123456",
+    "sample_icn": "",
+    "sample_dd": "10482910",
+    "sample_audit": "",
+    "has_icn": false,
+    "has_dd": true,
+    "has_audit": false
+  },
   "NU": {
     "street": "922 Mivvik St",
     "city": "Iqaluit",
@@ -10895,6 +11634,90 @@ function runStateCalculation(field, stateSlug) {
     "has_icn": false,
     "has_dd": true,
     "has_audit": false
+  },
+  "UK_ENG": {
+    "street": "10 DOWNING STREET",
+    "city": "London",
+    "zip": "SW1A 2AA",
+    "class": "B",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "178",
+    "weight": "165",
+    "sex": "M",
+    "eyes": "BLU",
+    "hair": "BRO",
+    "realid": "F",
+    "sample_dl": "SMITH805255JR91A01",
+    "sample_icn": "",
+    "sample_dd": "",
+    "sample_audit": "",
+    "has_icn": false,
+    "has_dd": false,
+    "has_audit": false
+  },
+  "UK_SCO": {
+    "street": "1 HIGH STREET",
+    "city": "Edinburgh",
+    "zip": "EH1 1YZ",
+    "class": "B",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "178",
+    "weight": "165",
+    "sex": "M",
+    "eyes": "BLU",
+    "hair": "BRO",
+    "realid": "F",
+    "sample_dl": "CAMPB805255JA91A01",
+    "sample_icn": "",
+    "sample_dd": "",
+    "sample_audit": "",
+    "has_icn": false,
+    "has_dd": false,
+    "has_audit": false
+  },
+  "UK_WAL": {
+    "street": "1 QUEEN STREET",
+    "city": "Cardiff",
+    "zip": "CF10 2AQ",
+    "class": "B",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "178",
+    "weight": "165",
+    "sex": "M",
+    "eyes": "BRO",
+    "hair": "BRO",
+    "realid": "F",
+    "sample_dl": "JONES805255DR91A01",
+    "sample_icn": "",
+    "sample_dd": "",
+    "sample_audit": "",
+    "has_icn": false,
+    "has_dd": false,
+    "has_audit": false
+  },
+  "UK_NIR": {
+    "street": "1 CHICHESTER STREET",
+    "city": "Belfast",
+    "zip": "BT1 4JH",
+    "class": "B",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "178",
+    "weight": "165",
+    "sex": "M",
+    "eyes": "BLU",
+    "hair": "BRO",
+    "realid": "F",
+    "sample_dl": "48192044",
+    "sample_icn": "",
+    "sample_dd": "",
+    "sample_audit": "",
+    "has_icn": false,
+    "has_dd": false,
+    "has_audit": false
   }
 };
 
@@ -10912,6 +11735,33 @@ function runStateCalculation(field, stateSlug) {
     window.STATE_DEMOGRAPHIC_DEFAULTS = STATE_DEMOGRAPHIC_DEFAULTS;
     window.getStateDemographicDefaults = getStateDemographicDefaults;
 
+    function getStateRevisionDefaultDate(slug) {
+        if (!slug) return '02102017';
+        if (window.STATE_HIERARCHY) {
+            for (const [groupName, group] of Object.entries(window.STATE_HIERARCHY)) {
+                for (const rev of group.revisions) {
+                    if (rev.slug === slug || rev.slug === slug.toUpperCase()) {
+                        if (rev.rev_header) {
+                            const isoM = rev.rev_header.match(/(\d{4})-(\d{2})-(\d{2})/);
+                            if (isoM) return `${isoM[2]}${isoM[3]}${isoM[1]}`;
+                            const m = rev.rev_header.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+                            if (m) return `${m[1]}${m[2]}${m[3]}`;
+                            const moYrM = rev.rev_header.match(/(\d{2})\/(\d{4})/);
+                            if (moYrM) return `${moYrM[1]}01${moYrM[2]}`;
+                            if (rev.rev_header.includes('2024')) return '01022024';
+                            if (rev.rev_header.includes('2021')) return '01012021';
+                            if (rev.rev_header.includes('2020')) return '02232020';
+                            if (rev.rev_header.includes('2016')) return '01012016';
+                            if (rev.rev_header.includes('2015-08-01')) return '08012015';
+                        }
+                    }
+                }
+            }
+        }
+        return '02102017';
+    }
+    window.getStateRevisionDefaultDate = getStateRevisionDefaultDate;
+
             
         window.QC_calculate_ICN = QC_calculate_ICN;
         if (typeof KY_2012_calculate_ICN === 'function') {
@@ -10920,6 +11770,7 @@ function runStateCalculation(field, stateSlug) {
         }
 window.TX_calculate_ICN = TX_2020_calculate_ICN;
         window.TX_2020_calculate_ICN = TX_2020_calculate_ICN;
+        window.TX_2025_calculate_ICN = TX_2020_calculate_ICN;
         window.TX_2016_calculate_ICN = TX_2016_calculate_ICN;
         if (typeof AL_2024_calculate_ICN === 'function') {
             window.AL_2022_calculate_ICN = AL_2024_calculate_ICN;
@@ -10944,7 +11795,7 @@ function QC_calculate_ICN() {
         "donor": "ORGAN DONOR",
         "layout": "alabama_custom",
         "watermark": "ALABAMA",
-        "rev": "Rev 11-01-2018",
+        "rev": "Rev 11-01-2014",
         "archetype": "alabama_custom",
         "has_magstripe": true,
         "watermark_style": "seal",
@@ -11115,6 +11966,132 @@ function QC_calculate_ICN() {
         "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f9fbfb 50%, #f1f5f6 100%)",
         "security_tint": "#d0dce0"
     },
+    "CT_2023": {
+        "name": "Connecticut",
+        "agency": "Connecticut Department of Motor Vehicles",
+        "url": "portal.ct.gov/dmv",
+        "class_label": "CLASS D-Any non commercial motor",
+        "disclaimer": "Property of State of Connecticut • CGS § 14-36 • Must be carried when operating motor vehicle • Return if found to DMV Wethersfield CT 06161",
+        "donor": "ORGAN DONOR",
+        "layout": "type_b",
+        "watermark": "CONNECTICUT",
+        "rev": "Rev 05/2023",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f9fbfb 50%, #f1f5f6 100%)",
+        "security_tint": "#d0dce0"
+    },
+    "FL_2021": {
+        "name": "Florida",
+        "agency": "Florida Department of Highway Safety and Motor Vehicles",
+        "url": "www.flhsmv.gov",
+        "class_label": "CLASS: E",
+        "disclaimer": "Operation of a motor vehicle constitutes consent to any sobriety test required by law. State of Florida • Return to Tallahassee FL 32399",
+        "donor": "ORGAN DONOR",
+        "layout": "type_b",
+        "watermark": "FLORIDA",
+        "rev": "Rev 05/2021",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "none",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #fbfbfb 50%, #f5f4f2 100%)",
+        "security_tint": "#d6d2cb"
+    },
+    "GA_2021": {
+        "name": "Georgia",
+        "agency": "Georgia Department of Driver Services",
+        "url": "dds.georgia.gov",
+        "class_label": "CLASS: C",
+        "disclaimer": "State of Georgia • Return to DDS, PO Box 80447, Conyers, GA 30013",
+        "donor": "DONATE LIFE",
+        "layout": "type_b",
+        "watermark": "GEORGIA",
+        "rev": "Rev 03/15/2021",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "top_right",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7fafc 50%, #edf2f7 100%)",
+        "security_tint": "#cbd5e0"
+    },
+    "NJ_2023": {
+        "name": "New Jersey",
+        "agency": "New Jersey Motor Vehicle Commission",
+        "url": "www.state.nj.us/mvc",
+        "class_label": "CLASS: D",
+        "disclaimer": "State of New Jersey • Return to MVC, PO Box 160, Trenton NJ 08666",
+        "donor": "ORGAN DONOR",
+        "layout": "type_b",
+        "watermark": "NEW JERSEY",
+        "rev": "Rev 06/2023",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "bottom",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #fafafa 50%, #f4f4f4 100%)",
+        "security_tint": "#e2e8f0"
+    },
+    "OH_2021": {
+        "name": "Ohio",
+        "agency": "Ohio Bureau of Motor Vehicles",
+        "url": "bmv.ohio.gov",
+        "class_label": "CLASS: D",
+        "disclaimer": "State of Ohio • Return to BMV, PO Box 16520, Columbus OH 43216",
+        "donor": "DONATE LIFE OHIO",
+        "layout": "type_b",
+        "watermark": "OHIO",
+        "rev": "Rev 07/02/2021",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7fafc 50%, #edf2f7 100%)",
+        "security_tint": "#cbd5e0"
+    },
+    "PA_2024": {
+        "name": "Pennsylvania",
+        "agency": "Pennsylvania Department of Transportation",
+        "url": "www.dmv.pa.gov",
+        "class_label": "CLASS: C-Single/Comb < 26,001 END: None RESTR: None",
+        "disclaimer": "Property of Commonwealth of Pennsylvania • Pa. Vehicle Code (Title 75) • Address change required within 15 days • Return to Harrisburg PA 17106",
+        "donor": "ORGAN DONOR",
+        "layout": "type_b",
+        "watermark": "PENNSYLVANIA",
+        "rev": "Rev 01/2024",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "top",
+        "bg_color": "#f6f7f8",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f6f7f9 50%, #edf0f3 100%)",
+        "security_tint": "#ccd3dc"
+    },
+    "VA_2023": {
+        "name": "Virginia",
+        "agency": "Commonwealth of Virginia Department of Motor Vehicles",
+        "url": "www.dmv.virginia.gov",
+        "class_label": "CLASS: D",
+        "disclaimer": "Property of Commonwealth of Virginia • Return to DMV, PO Box 27412, Richmond VA 23269",
+        "donor": "ORGAN DONOR",
+        "layout": "type_b",
+        "watermark": "VIRGINIA",
+        "rev": "Rev 09/2023",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "bottom",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #fafafa 50%, #f4f4f4 100%)",
+        "security_tint": "#e2e8f0"
+    },
     "DE": {
         "name": "Delaware",
         "agency": "Delaware Division of Motor Vehicles",
@@ -11160,7 +12137,7 @@ function QC_calculate_ICN() {
         "donor": "DONATE LIFE FLORIDA",
         "layout": "florida_custom",
         "watermark": "FLORIDA",
-        "rev": "1845 / 1895",
+        "rev": "Rev 03-16-2017",
         "archetype": "florida_custom",
         "has_magstripe": true,
         "watermark_style": "wave_seal",
@@ -11214,7 +12191,7 @@ function QC_calculate_ICN() {
         "donor": "YES IDAHO DONOR",
         "layout": "idaho_custom",
         "watermark": "IDAHO",
-        "rev": "REV: 00/01/2017",
+        "rev": "09/05/2016",
         "archetype": "idaho_custom",
         "has_magstripe": false,
         "watermark_style": "clean_optical",
@@ -11237,6 +12214,24 @@ function QC_calculate_ICN() {
         "has_magstripe": true,
         "watermark_style": "seal",
         "barcode_1d_pos": "bottom",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f6f8fb 50%, #edf1f7 100%)",
+        "security_tint": "#cad5e6"
+    },
+    "IL_2024": {
+        "name": "Illinois",
+        "agency": "Illinois Secretary of State",
+        "url": "www.ilsos.gov",
+        "class_label": "CLASS: D",
+        "disclaimer": "Property of State of Illinois • 625 ILCS 5/6-118 • Notice of address change required within 10 days • Return to Secretary of State Springfield IL",
+        "donor": "LIFE GOES ON ILLINOIS",
+        "layout": "type_b",
+        "watermark": "ILLINOIS",
+        "rev": "Rev. 01/2024",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "none",
         "bg_color": "#ffffff",
         "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f6f8fb 50%, #edf1f7 100%)",
         "security_tint": "#cad5e6"
@@ -11430,7 +12425,7 @@ function QC_calculate_ICN() {
         "donor": "Donor _Y _N / Living Will _Y _N",
         "layout": "type_a",
         "watermark": "Mississippi",
-        "rev": "REV: 00/01/2017",
+        "rev": "Rev 02-22-2016",
         "archetype": "type_a_southern",
         "has_magstripe": true,
         "watermark_style": "script",
@@ -11601,6 +12596,24 @@ function QC_calculate_ICN() {
         "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #fbfbfb 50%, #f5f4f2 100%)",
         "security_tint": "#d6d2cb"
     },
+    "NC_2024": {
+        "name": "North Carolina",
+        "agency": "North Carolina Division of Motor Vehicles",
+        "url": "www.ncdot.gov/dmv",
+        "class_label": "CLASS: C-Any noncommercial single vehicle with a GVWR of less than 26,001 lbs.",
+        "disclaimer": "Property of State of North Carolina • N.C.G.S. 20-7 • Operating a motor vehicle implies consent to chemical tests • Return to Raleigh NC 27697",
+        "donor": "DONATE LIFE NC",
+        "layout": "type_b",
+        "watermark": "NORTH CAROLINA",
+        "rev": "Rev 05/2024",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "none",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #fbfbfb 50%, #f5f4f2 100%)",
+        "security_tint": "#d6d2cb"
+    },
     "ND": {
         "name": "North Dakota",
         "agency": "North Dakota Department of Transportation",
@@ -11700,7 +12713,7 @@ function QC_calculate_ICN() {
         "donor": "ORGAN DONOR",
         "layout": "type_b",
         "watermark": "RHODE ISLAND",
-        "rev": "Rev 01/26/2017 09/16/1985",
+        "rev": "Rev 01-26-2016",
         "archetype": "magstripe_standard",
         "has_magstripe": true,
         "watermark_style": "seal",
@@ -11775,6 +12788,24 @@ function QC_calculate_ICN() {
         "rev": "REV: 02/23/2020",
         "archetype": "magstripe_standard",
         "has_magstripe": true,
+        "watermark_style": "seal",
+        "barcode_1d_pos": "top",
+        "bg_color": "#f5f2f4",
+        "bg_gradient": "linear-gradient(180deg, #faf7f8 0%, #f0e7eb 50%, #e4eaee 100%)",
+        "security_tint": "#ccaebd"
+    },
+    "TX_2025": {
+        "name": "Texas",
+        "agency": "Texas Department of Public Safety",
+        "url": "www.dps.texas.gov",
+        "class_label": "CLASS: C-Single or comb veh w/ GVWR ≤ 26,000 lbs which transports placarder HAZMAT or ≥ 16 pass, including driver",
+        "disclaimer": "Tex. Transp. Code § 521 • Texas Department of Public Safety • Operation of a motor vehicle constitutes consent to alcohol testing • Directive to physician / Emergency Contact",
+        "donor": "DONATE LIFE TEXAS",
+        "layout": "type_b",
+        "watermark": "TEXAS",
+        "rev": "REV: 08/18/2025",
+        "archetype": "modern_optical",
+        "has_magstripe": false,
         "watermark_style": "seal",
         "barcode_1d_pos": "top",
         "bg_color": "#f5f2f4",
@@ -12140,6 +13171,96 @@ function QC_calculate_ICN() {
         "bg_color": "#ffffff",
         "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7fbfd 50%, #edf5fa 100%)",
         "security_tint": "#cae0ee"
+    },
+    "UK": {
+        "name": "Great Britain (DVLA)",
+        "agency": "Driver and Vehicle Licensing Agency (DVLA)",
+        "url": "www.gov.uk/dvla",
+        "class_label": "CATEGORIES: A B C D BE CE DE",
+        "disclaimer": "Issued by Driver and Vehicle Licensing Agency (DVLA), Swansea. Driving entitlement is subject to conditions endorsed on this photocard licence. Property of UK Crown.",
+        "donor": "NHS ORGAN DONOR",
+        "layout": "standard",
+        "watermark": "GREAT BRITAIN",
+        "rev": "DVLA SWANSEA",
+        "archetype": "standard",
+        "has_magstripe": false,
+        "watermark_style": "official_sans",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7f9fa 50%, #edf2f7 100%)",
+        "security_tint": "#1e3a8a"
+    },
+    "UK_ENG": {
+        "name": "England (DVLA)",
+        "agency": "Driver and Vehicle Licensing Agency (DVLA)",
+        "url": "www.gov.uk/dvla",
+        "class_label": "CATEGORIES: A B C D BE CE DE",
+        "disclaimer": "Issued by Driver and Vehicle Licensing Agency (DVLA), Swansea. Driving entitlement is subject to conditions endorsed on this photocard licence. Property of UK Crown.",
+        "donor": "NHS ORGAN DONOR",
+        "layout": "standard",
+        "watermark": "GREAT BRITAIN",
+        "rev": "DVLA SWANSEA",
+        "archetype": "standard",
+        "has_magstripe": false,
+        "watermark_style": "official_sans",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7f9fa 50%, #edf2f7 100%)",
+        "security_tint": "#1e3a8a"
+    },
+    "UK_SCO": {
+        "name": "Scotland (DVLA)",
+        "agency": "Driver and Vehicle Licensing Agency (DVLA)",
+        "url": "www.gov.uk/dvla",
+        "class_label": "CATEGORIES: A B C D BE CE DE",
+        "disclaimer": "Issued by Driver and Vehicle Licensing Agency (DVLA), Swansea. Driving entitlement is subject to conditions endorsed on this photocard licence. Property of UK Crown.",
+        "donor": "NHS ORGAN DONOR",
+        "layout": "standard",
+        "watermark": "GREAT BRITAIN",
+        "rev": "DVLA SWANSEA",
+        "archetype": "standard",
+        "has_magstripe": false,
+        "watermark_style": "official_sans",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7f9fa 50%, #edf2f7 100%)",
+        "security_tint": "#1e3a8a"
+    },
+    "UK_WAL": {
+        "name": "Wales / Cymru (DVLA)",
+        "agency": "Driver and Vehicle Licensing Agency (DVLA)",
+        "url": "www.gov.uk/dvla",
+        "class_label": "CATEGORIES / CATEGORIAU: A B C D",
+        "disclaimer": "Issued by Driver and Vehicle Licensing Agency (DVLA), Swansea. Driving entitlement is subject to conditions endorsed on this photocard licence. Property of UK Crown.",
+        "donor": "NHS ORGAN DONOR",
+        "layout": "standard",
+        "watermark": "GREAT BRITAIN / CYMRU",
+        "rev": "DVLA SWANSEA",
+        "archetype": "standard",
+        "has_magstripe": false,
+        "watermark_style": "official_sans",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7f9fa 50%, #edf2f7 100%)",
+        "security_tint": "#1e3a8a"
+    },
+    "UK_NIR": {
+        "name": "Northern Ireland (DVA)",
+        "agency": "Driver & Vehicle Agency (DVA) Coleraine",
+        "url": "www.nidirect.gov.uk/dva",
+        "class_label": "CATEGORIES: A B C D BE CE DE",
+        "disclaimer": "Issued by Driver & Vehicle Agency (DVA), County Hall, Coleraine. Driving entitlement subject to conditions on this licence. Property of UK Crown.",
+        "donor": "NHS ORGAN DONOR",
+        "layout": "standard",
+        "watermark": "NORTHERN IRELAND",
+        "rev": "DVA COLERAINE",
+        "archetype": "standard",
+        "has_magstripe": false,
+        "watermark_style": "official_sans",
+        "barcode_1d_pos": "top",
+        "bg_color": "#ffffff",
+        "bg_gradient": "linear-gradient(180deg, #ffffff 0%, #f7f9fa 50%, #edf2f7 100%)",
+        "security_tint": "#1e3a8a"
     }
 };
 
@@ -12147,7 +13268,7 @@ function QC_calculate_ICN() {
         if (!slugOrCode) return STATE_CARDBACK_METADATA["LA"];
         const s = slugOrCode.toUpperCase().trim();
         const base = s.split('_')[0];
-        const baseMeta = STATE_CARDBACK_METADATA[s] || STATE_CARDBACK_METADATA[base] || STATE_CARDBACK_METADATA["LA"];
+        const baseMeta = STATE_CARDBACK_METADATA[s] || STATE_CARDBACK_METADATA[base] || (s.startsWith('UK') ? STATE_CARDBACK_METADATA["UK"] : STATE_CARDBACK_METADATA["LA"]);
         const meta = { ...baseMeta };
 
         // Dynamically resolve authentic revision date from STATE_HIERARCHY if not explicitly customized
@@ -12157,9 +13278,17 @@ function QC_calculate_ICN() {
                     const r = group.revisions.find(rev => rev.slug === slugOrCode || rev.slug === s);
                     if (r) {
                         let dynamicRev = '';
-                        if (r.rev_header) {
+                        if (r.rev_header && r.rev_header !== 'Standard Revision') {
+                            const isoMatch = r.rev_header.match(/(\d{4})-(\d{2})-(\d{2})/);
                             const dMatch = r.rev_header.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-                            if (dMatch) {
+                            const myMatch = r.rev_header.match(/\b(\d{2})[\/\-](20\d\d|19\d\d)\b/);
+                            if (isoMatch) {
+                                const yr = isoMatch[1], mo = isoMatch[2], da = isoMatch[3];
+                                if (base === 'AZ') dynamicRev = `Rev ${mo}/${yr}`;
+                                else if (base === 'CA' || base === 'GA' || base === 'KS') dynamicRev = `Rev ${mo}/${da}/${yr}`;
+                                else if (base === 'ID') dynamicRev = `${mo}/${da}/${yr}`;
+                                else dynamicRev = `Rev ${mo}-${da}-${yr}`;
+                            } else if (dMatch) {
                                 let n1 = parseInt(dMatch[1], 10);
                                 let n2 = parseInt(dMatch[2], 10);
                                 let yr = dMatch[3];
@@ -12170,6 +13299,12 @@ function QC_calculate_ICN() {
                                 else if (base === 'CA' || base === 'GA' || base === 'KS') dynamicRev = `Rev ${mo}/${da}/${yr}`;
                                 else if (base === 'ID') dynamicRev = `${mo}/${da}/${yr}`;
                                 else dynamicRev = `Rev ${mo}-${da}-${yr}`;
+                            } else if (myMatch) {
+                                const mo = myMatch[1], yr = myMatch[2];
+                                if (base === 'AZ') dynamicRev = `Rev ${mo}/${yr}`;
+                                else if (base === 'CA' || base === 'GA' || base === 'KS') dynamicRev = `Rev ${mo}/01/${yr}`;
+                                else if (base === 'ID') dynamicRev = `${mo}/01/${yr}`;
+                                else dynamicRev = `Rev ${mo}/${yr}`;
                             } else {
                                 const yMatch = r.rev_header.match(/\b(20\d\d|19\d\d)\b/);
                                 if (yMatch) {
@@ -12269,6 +13404,11 @@ function QC_calculate_ICN() {
         "QC": "card_templates/quebec_back.webp",
         "SK": "card_templates/saskatchewan_back.webp",
         "YT": "card_templates/yukon_back.webp",
+        "UK": "card_templates/uk_back.webp",
+        "UK_ENG": "card_templates/uk_back.webp",
+        "UK_SCO": "card_templates/uk_back.webp",
+        "UK_WAL": "card_templates/uk_back.webp",
+        "UK_NIR": "card_templates/uk_back.webp",
         // Passports / MRZ
         "PASSPORT_CARD": "mrz_templates/us_passport_card_back.webp",
         "US_PASSPORT": "mrz_templates/us_passport_card_back.webp",
@@ -12288,15 +13428,29 @@ function QC_calculate_ICN() {
             path = path.replace('_back.webp', '_front.webp');
         }
         // In-memory browser image cache pre-decode for instant 0ms painting
-        if (typeof window !== 'undefined' && typeof Image !== 'undefined' && !_templateCache.has(path)) {
-            try {
-                const img = new Image();
-                img.src = path;
-                if (typeof img.decode === 'function') {
-                    img.decode().catch(function() {});
-                }
-                _templateCache.set(path, img);
-            } catch (e) {}
+        if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+            if (!_templateCache.has(path)) {
+                try {
+                    const img = new Image();
+                    img.src = path;
+                    if (typeof img.decode === 'function') {
+                        img.decode().catch(function() {});
+                    }
+                    _templateCache.set(path, img);
+                } catch (e) {}
+            }
+            // Pre-decode opposite side in background so card flipping (front/back) is 0ms instant
+            const oppPath = (side === 'front') ? path.replace('_front.webp', '_back.webp') : path.replace('_back.webp', '_front.webp');
+            if (oppPath && !_templateCache.has(oppPath)) {
+                try {
+                    const oppImg = new Image();
+                    oppImg.src = oppPath;
+                    if (typeof oppImg.decode === 'function') {
+                        oppImg.decode().catch(function() {});
+                    }
+                    _templateCache.set(oppPath, oppImg);
+                } catch (e) {}
+            }
         }
         return path;
     }
@@ -12323,7 +13477,7 @@ function QC_calculate_ICN() {
             'wa': 'washington', 'wv': 'west_virginia', 'wi': 'wisconsin', 'wy': 'wyoming',
             'ab': 'alberta', 'bc': 'british_columbia', 'mb': 'manitoba', 'nb': 'new_brunswick',
             'ns': 'nova_scotia', 'nt': 'northwest_territories', 'on': 'ontario', 'qc': 'quebec',
-            'sk': 'saskatchewan'
+            'sk': 'saskatchewan', 'uk': 'uk', 'uk_eng': 'uk', 'uk_sco': 'uk', 'uk_wal': 'uk', 'uk_nir': 'uk'
         };
         const slug = CODE_TO_SLUG[s] || CODE_TO_SLUG[base] || s;
         return STATE_CARD_LAYOUTS[slug] || STATE_CARD_LAYOUTS[base] || null;
@@ -12331,35 +13485,8 @@ function QC_calculate_ICN() {
 
     
     function preloadCardTemplates() {
-        if (typeof window === 'undefined' || typeof Image === 'undefined') return;
-        const urls = [];
-        for (const key in JURISDICTION_TEMPLATE_MAP) {
-            const backUrl = JURISDICTION_TEMPLATE_MAP[key];
-            if (backUrl) {
-                urls.push(backUrl);
-                urls.push(backUrl.replace('_back.webp', '_front.webp'));
-            }
-        }
-        urls.forEach(function(url) {
-            if (!_templateCache.has(url)) {
-                try {
-                    const img = new Image();
-                    img.src = url;
-                    if (typeof img.decode === 'function') {
-                        img.decode().catch(function() {});
-                    }
-                    _templateCache.set(url, img);
-                } catch(e) {}
-            }
-        });
-    }
-
-    if (typeof document !== 'undefined') {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', preloadCardTemplates);
-        } else {
-            preloadCardTemplates();
-        }
+        // High-speed on-demand loading: templates load dynamically when selected via getJurisdictionCardTemplate()
+        return;
     }
 
     window.preloadCardTemplates = preloadCardTemplates;
@@ -12371,5 +13498,17 @@ function QC_calculate_ICN() {
     window.STATE_HIERARCHY = STATE_HIERARCHY;
     window.runStateCalculation = runStateCalculation;
     window.getTargetElement = getTargetElement;
+    window.UK_calculate_documentNumber = UK_calculate_documentNumber;
+    window.UK_ENG_calculate_documentNumber = UK_ENG_calculate_documentNumber;
+    window.UK_SCO_calculate_documentNumber = UK_SCO_calculate_documentNumber;
+    window.UK_WAL_calculate_documentNumber = UK_WAL_calculate_documentNumber;
+    window.UK_NIR_calculate_documentNumber = UK_NIR_calculate_documentNumber;
 
 })(window);
+
+// Re-populate state dropdown immediately when state engine loads to ensure client sees latest revisions
+try {
+    if (typeof populateStateDropdown === 'function') {
+        populateStateDropdown();
+    }
+} catch (e) {}

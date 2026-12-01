@@ -96,7 +96,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AZ",
         "label": "Arizona (2014)",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 03/01/2014",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -118,7 +118,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AZ_2023",
         "label": "Arizona (2023)",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 06/01/2023 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1954,7 +1954,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "TX_2020",
         "label": "Texas (2020)",
-        "rev_header": "Rev. 2020 (0900)",
+        "rev_header": "Rev. 02/23/2020 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2309,7 +2309,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AB",
         "label": "Alberta",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2018",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2339,7 +2339,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "BC",
         "label": "British Columbia",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2020",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2369,7 +2369,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "MB",
         "label": "Manitoba",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2399,7 +2399,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NB",
         "label": "New Brunswick",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2429,7 +2429,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NL",
         "label": "Newfoundland and Labrador",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2459,7 +2459,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NT",
         "label": "Northwest Territories",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2489,7 +2489,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NS",
         "label": "Nova Scotia",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2519,7 +2519,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NU",
         "label": "Nunavut",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2549,7 +2549,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "ON",
         "label": "Ontario",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2018",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2639,7 +2639,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "SK",
         "label": "Saskatchewan",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2016",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2669,7 +2669,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "YT",
         "label": "The Yukon",
-        "rev_header": "Standard Revision",
+        "rev_header": "Rev. 2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2699,7 +2699,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "DC",
         "label": "Washington, District of Columbia",
-        "rev_header": "",
+        "rev_header": "Rev. 08/01/2018",
         "scanners": [],
         "verified": false,
         "term_years": 8,
@@ -8851,7 +8851,7 @@ function runStateCalculation(field, stateSlug) {
             'SC',
             'VT',
             'WA', 'WA_2019', 'WA_2025',
-            'AB', 'BC', 'NB', 'NL', 'NS', 'NU', 'PE', 'YT'
+            'AB', 'BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'PE', 'YT'
         ]);
 
         const NO_DD_SET = new Set([
@@ -11742,11 +11742,15 @@ function runStateCalculation(field, stateSlug) {
                 for (const rev of group.revisions) {
                     if (rev.slug === slug || rev.slug === slug.toUpperCase()) {
                         if (rev.rev_header) {
+                            const isoM = rev.rev_header.match(/(\d{4})-(\d{2})-(\d{2})/);
+                            if (isoM) return `${isoM[2]}${isoM[3]}${isoM[1]}`;
                             const m = rev.rev_header.match(/(\d{2})\/(\d{2})\/(\d{4})/);
                             if (m) return `${m[1]}${m[2]}${m[3]}`;
+                            const moYrM = rev.rev_header.match(/(\d{2})\/(\d{4})/);
+                            if (moYrM) return `${moYrM[1]}01${moYrM[2]}`;
                             if (rev.rev_header.includes('2024')) return '01022024';
                             if (rev.rev_header.includes('2021')) return '01012021';
-                            if (rev.rev_header.includes('2020')) return '02012020';
+                            if (rev.rev_header.includes('2020')) return '02232020';
                             if (rev.rev_header.includes('2016')) return '01012016';
                             if (rev.rev_header.includes('2015-08-01')) return '08012015';
                         }
@@ -11791,7 +11795,7 @@ function QC_calculate_ICN() {
         "donor": "ORGAN DONOR",
         "layout": "alabama_custom",
         "watermark": "ALABAMA",
-        "rev": "Rev 11-01-2018",
+        "rev": "Rev 11-01-2014",
         "archetype": "alabama_custom",
         "has_magstripe": true,
         "watermark_style": "seal",
@@ -12133,7 +12137,7 @@ function QC_calculate_ICN() {
         "donor": "DONATE LIFE FLORIDA",
         "layout": "florida_custom",
         "watermark": "FLORIDA",
-        "rev": "1845 / 1895",
+        "rev": "Rev 03-16-2017",
         "archetype": "florida_custom",
         "has_magstripe": true,
         "watermark_style": "wave_seal",
@@ -12187,7 +12191,7 @@ function QC_calculate_ICN() {
         "donor": "YES IDAHO DONOR",
         "layout": "idaho_custom",
         "watermark": "IDAHO",
-        "rev": "REV: 00/01/2017",
+        "rev": "09/05/2016",
         "archetype": "idaho_custom",
         "has_magstripe": false,
         "watermark_style": "clean_optical",
@@ -12421,7 +12425,7 @@ function QC_calculate_ICN() {
         "donor": "Donor _Y _N / Living Will _Y _N",
         "layout": "type_a",
         "watermark": "Mississippi",
-        "rev": "REV: 00/01/2017",
+        "rev": "Rev 02-22-2016",
         "archetype": "type_a_southern",
         "has_magstripe": true,
         "watermark_style": "script",
@@ -12709,7 +12713,7 @@ function QC_calculate_ICN() {
         "donor": "ORGAN DONOR",
         "layout": "type_b",
         "watermark": "RHODE ISLAND",
-        "rev": "Rev 01/26/2017 09/16/1985",
+        "rev": "Rev 01-26-2016",
         "archetype": "magstripe_standard",
         "has_magstripe": true,
         "watermark_style": "seal",
@@ -13274,9 +13278,17 @@ function QC_calculate_ICN() {
                     const r = group.revisions.find(rev => rev.slug === slugOrCode || rev.slug === s);
                     if (r) {
                         let dynamicRev = '';
-                        if (r.rev_header) {
+                        if (r.rev_header && r.rev_header !== 'Standard Revision') {
+                            const isoMatch = r.rev_header.match(/(\d{4})-(\d{2})-(\d{2})/);
                             const dMatch = r.rev_header.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-                            if (dMatch) {
+                            const myMatch = r.rev_header.match(/\b(\d{2})[\/\-](20\d\d|19\d\d)\b/);
+                            if (isoMatch) {
+                                const yr = isoMatch[1], mo = isoMatch[2], da = isoMatch[3];
+                                if (base === 'AZ') dynamicRev = `Rev ${mo}/${yr}`;
+                                else if (base === 'CA' || base === 'GA' || base === 'KS') dynamicRev = `Rev ${mo}/${da}/${yr}`;
+                                else if (base === 'ID') dynamicRev = `${mo}/${da}/${yr}`;
+                                else dynamicRev = `Rev ${mo}-${da}-${yr}`;
+                            } else if (dMatch) {
                                 let n1 = parseInt(dMatch[1], 10);
                                 let n2 = parseInt(dMatch[2], 10);
                                 let yr = dMatch[3];
@@ -13287,6 +13299,12 @@ function QC_calculate_ICN() {
                                 else if (base === 'CA' || base === 'GA' || base === 'KS') dynamicRev = `Rev ${mo}/${da}/${yr}`;
                                 else if (base === 'ID') dynamicRev = `${mo}/${da}/${yr}`;
                                 else dynamicRev = `Rev ${mo}-${da}-${yr}`;
+                            } else if (myMatch) {
+                                const mo = myMatch[1], yr = myMatch[2];
+                                if (base === 'AZ') dynamicRev = `Rev ${mo}/${yr}`;
+                                else if (base === 'CA' || base === 'GA' || base === 'KS') dynamicRev = `Rev ${mo}/01/${yr}`;
+                                else if (base === 'ID') dynamicRev = `${mo}/01/${yr}`;
+                                else dynamicRev = `Rev ${mo}/${yr}`;
                             } else {
                                 const yMatch = r.rev_header.match(/\b(20\d\d|19\d\d)\b/);
                                 if (yMatch) {
