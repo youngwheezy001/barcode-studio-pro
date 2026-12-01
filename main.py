@@ -2118,6 +2118,224 @@ async def paystack_verify(reference: str, current_user: User = Depends(get_curre
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Verification error: {str(e)}")
 
+# ============================================================
+# INTASEND (INSTANT M-PESA & INTERNATIONAL CARDS)
+# ============================================================
+
+INTASEND_PUBLIC_KEY = os.getenv("INTASEND_PUBLIC_KEY", "").strip()
+INTASEND_SECRET_KEY = os.getenv("INTASEND_SECRET_KEY", "").strip()
+INTASEND_WEBHOOK_CHALLENGE = os.getenv("INTASEND_WEBHOOK_CHALLENGE", "").strip()
+INTASEND_TEST_MODE = os.getenv("INTASEND_TEST_MODE", "false").strip().lower() == "true" or INTASEND_PUBLIC_KEY.startswith("ISPubKey_test_")
+
+def _intasend_base_url() -> str:
+    return "https://sandbox.intasend.com" if INTASEND_TEST_MODE else "https://payment.intasend.com"
+
+class IntasendInitRequest(BaseModel):
+    package_id: str = "s_10"
+    currency: Optional[str] = "KES"
+
+def credit_intasend_successful_order(db: Session, reference: str, user_id: int, package_id: str, tokens: int, amount_usd: float, channel: str = "intasend"):
+    """Atomically credits tokens to user account upon confirmed IntaSend M-Pesa or Card charge."""
+    existing = db.query(CryptoPayment).filter(CryptoPayment.tx_hash == reference).first()
+    if existing:
+        return existing, False
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        return None, False
+
+    if tokens > 0:
+        user.tokens = (user.tokens or 0) + tokens
+        db.commit()
+        db.refresh(user)
+
+    process_referral_commission(db, user, order_type="intasend", amount_usd=amount_usd)
+
+    order = CryptoPayment(
+        user_id=user.id,
+        user_email=user.email,
+        package_id=package_id,
+        tokens=tokens,
+        amount_usd=amount_usd,
+        crypto_currency="FIAT_INTASEND",
+        network=f"IntaSend ({channel.upper()})",
+        wallet_address="M-Pesa / Card (IntaSend)",
+        tx_hash=reference,
+        status="confirmed",
+        confirmed_at=datetime.utcnow()
+    )
+    db.add(order)
+    db.commit()
+    db.refresh(order)
+    order.invoice_number = f"INV-{datetime.utcnow().year}-{order.id:05d}"
+    db.commit()
+
+    sync_users_to_backup()
+    sync_orders_to_backup()
+
+    try:
+        asyncio.create_task(send_sale_notification(order))
+    except Exception:
+        pass
+
+    return order, True
+
+@app.get("/api/intasend/config", summary="Get IntaSend readiness and supported currencies")
+def get_intasend_config():
+    return {
+        "configured": bool(INTASEND_PUBLIC_KEY and INTASEND_SECRET_KEY),
+        "is_live": bool(INTASEND_PUBLIC_KEY and not INTASEND_TEST_MODE),
+        "usd_to_kes_rate": 130.0,
+        "supported_channels": ["mpesa", "card"]
+    }
+
+@app.post("/api/intasend/initialize", summary="Initialize IntaSend Hosted Checkout for M-Pesa & Cards")
+@limiter.limit("20/minute")
+async def intasend_initialize(request: Request, payload: IntasendInitRequest, current_user: User = Depends(get_current_user)):
+    if not INTASEND_PUBLIC_KEY or not INTASEND_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="IntaSend API keys are not configured yet. Please set INTASEND_PUBLIC_KEY and INTASEND_SECRET_KEY.")
+
+    prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(payload.package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == payload.package_id), None)
+    if prod:
+        amount_usd = float(prod["price_usd"])
+    elif payload.package_id in TOKEN_PACKAGES:
+        amount_usd = float(TOKEN_PACKAGES[payload.package_id]["amount_usd"])
+    else:
+        raise HTTPException(status_code=400, detail="Invalid token package or market item selected")
+
+    currency = (payload.currency or "KES").upper()
+    charge_amount = round(amount_usd * 130.0, 2) if currency == "KES" else round(amount_usd, 2)
+    reference = f"IS_{current_user.id}_{int(datetime.utcnow().timestamp())}_{payload.package_id}"
+    base_url = str(request.base_url).rstrip("/")
+    redirect_url = f"{base_url}/?intasend_ref={reference}"
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(
+                f"{_intasend_base_url()}/api/v1/checkout/",
+                json={
+                    "public_key": INTASEND_PUBLIC_KEY,
+                    "amount": charge_amount,
+                    "currency": currency,
+                    "email": current_user.email,
+                    "api_ref": reference,
+                    "redirect_url": redirect_url,
+                },
+                headers={"Content-Type": "application/json"}
+            )
+        data = resp.json()
+        checkout_url = data.get("url")
+        if resp.status_code not in (200, 201) or not checkout_url:
+            raise HTTPException(status_code=502, detail=data.get("detail") or data.get("errors") or "Failed to initialize IntaSend checkout")
+        return {
+            "status": "success",
+            "checkout_url": checkout_url,
+            "reference": reference,
+            "checkout_id": data.get("id")
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"IntaSend connection error: {str(e)}")
+
+@app.post("/api/intasend/webhook", summary="IntaSend Webhook for instant M-Pesa & Card confirmation")
+async def intasend_webhook(request: Request, db: Session = Depends(get_db)):
+    try:
+        data = await request.json()
+        if INTASEND_WEBHOOK_CHALLENGE:
+            challenge = str(data.get("challenge") or "")
+            if not hmac.compare_digest(challenge, INTASEND_WEBHOOK_CHALLENGE):
+                raise HTTPException(status_code=401, detail="Invalid IntaSend webhook challenge")
+
+        state = str(data.get("state") or "").upper()
+        api_ref = str(data.get("api_ref") or "").strip()
+        channel = str(data.get("provider") or "intasend").lower()
+
+        if state == "COMPLETE" and api_ref.startswith("IS_"):
+            parts = api_ref.split("_", 3)
+            if len(parts) >= 4:
+                user_id = int(parts[1])
+                pkg_id = parts[3]
+                prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(pkg_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == pkg_id), None)
+                if prod:
+                    tokens = 0
+                    amt_usd = float(prod["price_usd"])
+                else:
+                    pkg = TOKEN_PACKAGES.get(pkg_id, TOKEN_PACKAGES["xxs_1"])
+                    tokens = int(pkg["tokens"])
+                    amt_usd = float(pkg["amount_usd"])
+
+                credit_intasend_successful_order(
+                    db, reference=api_ref, user_id=user_id,
+                    package_id=pkg_id, tokens=tokens,
+                    amount_usd=amt_usd, channel=channel
+                )
+        return {"status": "ok"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Notice: IntaSend webhook error: {e}")
+        return {"status": "error", "message": str(e)}
+
+@app.get("/api/intasend/verify/{reference}", summary="Verify IntaSend Transaction & Credit Sets Immediately")
+async def intasend_verify(reference: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    existing = db.query(CryptoPayment).filter(CryptoPayment.tx_hash == reference).first()
+    if existing:
+        return {
+            "status": "success",
+            "message": "Payment verified and credited!",
+            "tokens": current_user.tokens,
+            "order_id": existing.id,
+            "invoice_number": existing.invoice_number
+        }
+
+    if not INTASEND_PUBLIC_KEY or not INTASEND_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="IntaSend keys are not configured.")
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(
+                f"{_intasend_base_url()}/api/v1/payment/status/",
+                json={"public_key": INTASEND_PUBLIC_KEY, "api_ref": reference},
+                headers={
+                    "Authorization": f"Bearer {INTASEND_SECRET_KEY}",
+                    "Content-Type": "application/json"
+                }
+            )
+        data = resp.json()
+        invoice = data.get("invoice", {}) if isinstance(data, dict) else {}
+        state = str(invoice.get("state") or data.get("state") or "").upper()
+        if state != "COMPLETE":
+            return {"status": "pending", "message": f"Transaction status: {state or 'PENDING'}"}
+
+        parts = reference.split("_", 3)
+        pkg_id = parts[3] if len(parts) >= 4 else "xxs_1"
+        prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(pkg_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == pkg_id), None)
+        if prod:
+            tokens = 0
+            amt_usd = float(prod["price_usd"])
+        else:
+            pkg = TOKEN_PACKAGES.get(pkg_id, TOKEN_PACKAGES["xxs_1"])
+            tokens = int(pkg["tokens"])
+            amt_usd = float(pkg["amount_usd"])
+
+        channel = str(invoice.get("provider") or "intasend").lower()
+        order, _ = credit_intasend_successful_order(
+            db, reference=reference, user_id=current_user.id,
+            package_id=pkg_id, tokens=tokens,
+            amount_usd=amt_usd, channel=channel
+        )
+        db.refresh(current_user)
+        return {
+            "status": "success",
+            "message": f"Payment verified! Credited {tokens} Barcode Sets to your account.",
+            "tokens": current_user.tokens,
+            "order_id": order.id if order else None,
+            "invoice_number": order.invoice_number if order else None
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"IntaSend verification error: {str(e)}")
+
 # --- CRYPTO PAYMENT ENDPOINTS ---
 
 class CreateCryptoOrderRequest(BaseModel):

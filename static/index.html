@@ -878,25 +878,37 @@
                     <button type="button" id="tab-btn-paystack" onclick="switchPayTab('paystack')" class="py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-500 hover:text-slate-700">
                         <span>📱</span>
                         <span>M-Pesa / Cards</span>
-                        <span class="text-[9px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Coming Soon</span>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Instant</span>
                     </button>
                 </div>
 
-                <!-- View 1: Paystack (M-Pesa, Airtel Money, International Cards - Coming Soon) -->
+                <!-- View 1: M-Pesa & Cards Instant Checkout (IntaSend; Paystack preserved) -->
                 <div id="pay-view-paystack" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col gap-3 hidden">
-                    <div class="flex items-center justify-between bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl text-xs font-bold">
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-2 rounded-xl text-xs font-bold">
                         <span class="flex items-center gap-1.5">
-                            <span>📱 M-Pesa &amp; Credit Cards</span>
+                            <span>📱 M-Pesa &amp; International Cards</span>
                         </span>
-                        <span class="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-extrabold">Coming Soon</span>
+                        <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-extrabold">Instant Credit</span>
                     </div>
 
-                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center flex flex-col items-center gap-2">
-                        <span class="text-3xl">📱💳</span>
-                        <h4 class="text-xs font-black text-slate-900">Direct M-Pesa &amp; Card Gateway Coming Soon</h4>
-                        <p class="text-[11px] text-slate-500 max-w-sm">M-Pesa and Card checkout are currently undergoing final payment gateway integration. Please select <strong>Cryptocurrency (USDT, BTC, ETH, SOL)</strong> for live automated checkout and immediate file download.</p>
-                        <button type="button" onclick="switchPayTab('crypto')" class="mt-2 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition shadow flex items-center gap-1 cursor-pointer">
-                            <span>🪙 Switch to Instant Crypto &rarr;</span>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500 font-semibold">Total Due:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="paystack-price-usd" class="font-black text-slate-900">$18.00</span>
+                                <span id="paystack-price-kes" class="text-[11px] font-bold text-emerald-700">(~ KES 2,340)</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="intasend-currency" class="text-slate-500 font-semibold">Checkout Currency:</label>
+                            <select id="intasend-currency" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none">
+                                <option value="KES" selected>KES (M-Pesa &amp; Local Cards)</option>
+                                <option value="USD">USD (International Cards)</option>
+                            </select>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Pay securely via <strong>M-Pesa STK Push</strong> or <strong>Visa / Mastercard</strong>. Your Barcode Sets are credited automatically upon confirmation.</p>
+                        <button type="button" id="intasend-checkout-btn" onclick="initiateIntasendCheckout()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>📱💳 Pay Now with M-Pesa / Card &rarr;</span>
                         </button>
                     </div>
                 </div>
@@ -11895,6 +11907,58 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             switchPayTab('crypto');
         }
 
+        async function initiateIntasendCheckout() {
+            if (!currentUser) {
+                showToast('Please sign in or register before checking out.', 'info');
+                openAuthModal();
+                return;
+            }
+            const btn = document.getElementById('intasend-checkout-btn');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="inline-block animate-spin mr-1">↻</span> Starting M-Pesa / Card Checkout...';
+            }
+            try {
+                const currency = (document.getElementById('intasend-currency')?.value || 'KES').toUpperCase();
+                const res = await fetch(`${API_BASE}/api/intasend/initialize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+                    body: JSON.stringify({ package_id: selectedPackageId, currency })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not initialize IntaSend checkout.');
+                if (data.checkout_url) {
+                    window.location.href = data.checkout_url;
+                } else {
+                    throw new Error('Missing checkout URL from IntaSend.');
+                }
+            } catch (err) {
+                showToast(err.message || 'M-Pesa / Card checkout error', 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function verifyIntasendReference(ref) {
+            if (!ref || !localStorage.getItem('token')) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/intasend/verify/${encodeURIComponent(ref)}`, {
+                    headers: { ...getAuthHeader() }
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    if (typeof checkAuth === 'function') await checkAuth();
+                    showToast(data.message || 'Payment verified! Sets credited immediately.', 'success');
+                }
+            } catch (e) {
+                console.warn('IntaSend verify notice:', e);
+            }
+        }
+
         async function initiatePaystackCheckout() {
             performLivePaystackCheckout();
         }
@@ -13097,6 +13161,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                                     <button onclick="reloadBarcodeIntoEditor(${b.id})" class="text-[10px] bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded font-bold transition shadow-xs">
                                         ⚡ Re-load
                                     </button>
+                                    <button onclick="redownloadBarcodeFromHistory(${b.id})" class="text-[10px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded font-bold transition shadow-xs" title="Re-download clean 600 DPI ZIP (0 sets deducted)">
+                                        ⬇️ Re-Download ZIP
+                                    </button>
                                     <button onclick="deleteUserBarcode(${b.id})" class="text-[10px] text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-1.5 py-0.5 rounded transition">
                                         &times;
                                     </button>
@@ -13169,6 +13236,88 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (typeof updateStudioCardDetails === 'function') updateStudioCardDetails();
             closeUserHistoryModal();
             showToast(`Re-loaded ${item.holder_name} (#${item.id}) into the editor!`, 'success');
+        }
+
+        async function redownloadBarcodeFromHistory(barcodeId) {
+            const item = cachedUserBarcodes.find(x => x.id === barcodeId);
+            if (!item) return;
+            if (!item.pdf417_payload) {
+                showToast('Saved PDF417 payload missing for this entry.', 'error');
+                return;
+            }
+            if (typeof JSZip === 'undefined' || typeof bwipjs === 'undefined' || !window.jspdf) {
+                showToast('Export libraries are still loading, please try again.', 'error');
+                return;
+            }
+            try {
+                showToast(`Preparing free re-download ZIP for #${item.id}...`, 'info');
+                const jur = (item.jurisdiction || 'US').toUpperCase();
+                const safeHolder = String(item.holder_name || 'BARCODE').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'BARCODE';
+                const safeDoc = String(item.doc_number || item.id).replace(/[^A-Za-z0-9]+/g, '_') || String(item.id);
+                const prefix = `${safeHolder}_${jur}_${safeDoc}`;
+
+                const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jur) : null;
+                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
+                const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
+
+                const pdfCanvas = document.createElement('canvas');
+                bwipjs.toCanvas(pdfCanvas, {
+                    bcid: 'pdf417',
+                    text: item.pdf417_payload,
+                    scale: 4,
+                    columns: cols,
+                    eclevel: ecc,
+                    rowmult: ratio,
+                    paddingwidth: 8,
+                    paddingheight: 8,
+                    backgroundcolor: 'ffffff'
+                });
+                const pdfPngUrl = pdfCanvas.toDataURL('image/png');
+                const pdfPngBlob = await (await fetch(pdfPngUrl)).blob();
+
+                const { jsPDF } = window.jspdf;
+                const pDoc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [pdfCanvas.width * 0.75 + 40, pdfCanvas.height * 0.75 + 40] });
+                pDoc.addImage(pdfPngUrl, 'PNG', 20, 20, pdfCanvas.width * 0.75, pdfCanvas.height * 0.75);
+                const pdfPdfBlob = pDoc.output('blob');
+
+                const code128Val = String(item.code128_payload || item.doc_number || '00000000').trim();
+                const c128Canvas = document.createElement('canvas');
+                bwipjs.toCanvas(c128Canvas, {
+                    bcid: 'code128',
+                    text: code128Val,
+                    scale: 4,
+                    height: 16,
+                    includetext: false,
+                    paddingwidth: 8,
+                    paddingheight: 6,
+                    backgroundcolor: 'ffffff'
+                });
+                const c128PngUrl = c128Canvas.toDataURL('image/png');
+                const c128PngBlob = await (await fetch(c128PngUrl)).blob();
+
+                const cDoc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [c128Canvas.width * 0.75 + 40, c128Canvas.height * 0.75 + 40] });
+                cDoc.addImage(c128PngUrl, 'PNG', 20, 20, c128Canvas.width * 0.75, c128Canvas.height * 0.75);
+                const c128PdfBlob = cDoc.output('blob');
+
+                const zip = new JSZip();
+                zip.file(`${prefix}_PDF417_600DPI.png`, pdfPngBlob);
+                zip.file(`${prefix}_PDF417.pdf`, pdfPdfBlob);
+                zip.file(`${prefix}_Code128_600DPI.png`, c128PngBlob);
+                zip.file(`${prefix}_Code128.pdf`, c128PdfBlob);
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(zipBlob);
+                a.download = `${prefix}_ReDownload.zip`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                showToast(`Re-downloaded ${prefix}_ReDownload.zip (0 sets deducted)!`, 'success');
+            } catch (err) {
+                showToast(`Re-download failed: ${err.message}`, 'error');
+            }
         }
 
         async function deleteUserBarcode(barcodeId) {
@@ -19429,6 +19578,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
                 if (urlParams.get('modal') === 'clients' && typeof openAdminClientsModal === 'function') {
                     openAdminClientsModal();
+                }
+                const intasendRef = urlParams.get('intasend_ref');
+                if (intasendRef && typeof verifyIntasendReference === 'function') {
+                    verifyIntasendReference(intasendRef);
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
                 }
                 if (urlParams.get('modal') === 'crypto' && typeof openAdminCryptoModal === 'function') {
                     openAdminCryptoModal();
