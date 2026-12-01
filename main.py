@@ -35,7 +35,7 @@ from slowapi.errors import RateLimitExceeded
 
 load_dotenv()
 
-from aamva import STATE_AAMVA_PROFILES, resolve_state_profile, generate_aamva_payload, generate_scanner_xml
+from aamva import STATE_AAMVA_PROFILES, resolve_state_profile, resolve_companion_code128, generate_aamva_payload, generate_scanner_xml
 import mrz
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -3620,12 +3620,19 @@ def generate_batch_zip(req: BatchGenerateRequest, current_user: User = Depends(g
             try:
                 payload, _ = generate_aamva_payload(st, data, "AUTO")
                 xml = generate_scanner_xml(st, data, "AUTO")
+                comp_128 = resolve_companion_code128(st, data, resolve_state_profile(st), data["id"])
                 folder_name = f"record_{idx:03d}_{st}_{data['id']}"
                 zf.writestr(f"{folder_name}/aamva_pdf417_payload.txt", payload)
                 zf.writestr(f"{folder_name}/scanner_decoded.xml", xml)
                 zf.writestr(
                     f"{folder_name}/metadata.json",
-                    f'{{"index": {idx}, "state": "{st}", "dl_number": "{data["id"]}", "name": "{data["first"]} {data["last"]}", "companion_1d_code128": "{data["id"]}"}}'
+                    json.dumps({
+                        "index": idx,
+                        "state": st,
+                        "dl_number": data["id"],
+                        "name": f"{data['first']} {data['last']}",
+                        "companion_1d_code128": comp_128,
+                    })
                 )
                 manifest_rows.append(f"{idx},{data['id']},{data['first']} {data['last']},{st},{data['dob']},{data['exp']},{len(payload)},OK\n")
             except Exception as e:

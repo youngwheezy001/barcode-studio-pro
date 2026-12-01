@@ -4384,19 +4384,11 @@ function NE_calculate_ICN() {
     var icn = "0540000" + getRandomNumericString(4) + "00000";
     var icnEl = getTargetElement("inputICN");
     if (icnEl) icnEl.value = icn;
-    var ddEl = getTargetElement("inputDD");
-    if (ddEl) ddEl.value = icn;
 }
 
 function NE_calculate_DD() {
-    var icnEl = getTargetElement("inputICN");
-    var icn = icnEl ? icnEl.value.trim() : "";
-    if (icn.length != 16) {
-        icn = "0540000" + getRandomNumericString(4) + "00000";
-        if (icnEl) icnEl.value = icn;
-    }
     var ddEl = getTargetElement("inputDD");
-    if (ddEl) ddEl.value = icn;
+    if (ddEl) ddEl.value = "0540000" + getRandomNumericString(4) + getRandomNumericString(5);
 }
 
 function NH_calculate_documentNumber() {
@@ -4410,19 +4402,11 @@ function NH_calculate_ICN() {
     var icn = "0" + getRandomNumericString(7);
     var icnEl = getTargetElement("inputICN");
     if (icnEl) icnEl.value = icn;
-    var ddEl = getTargetElement("inputDD");
-    if (ddEl) ddEl.value = icn;
 }
 
 function NH_calculate_DD() {
-    var icnEl = getTargetElement("inputICN");
-    var icn = icnEl ? icnEl.value.trim() : "";
-    if (icn.length != 8) {
-        icn = "0" + getRandomNumericString(7);
-        if (icnEl) icnEl.value = icn;
-    }
     var ddEl = getTargetElement("inputDD");
-    if (ddEl) ddEl.value = icn;
+    if (ddEl) ddEl.value = "0" + getRandomNumericString(7);
 }
 
 function SC_calculate_documentNumber() {
@@ -5219,14 +5203,10 @@ function WY_calculate_ICN() {
     var v = "100003" + getRandomNumericString(3) + "7";
     var elIcn = getTargetElement('inputICN');
     if (elIcn) elIcn.value = v;
-    var elDd = getTargetElement('inputDD');
-    if (elDd) elDd.value = v;
 }
 
 function WY_calculate_DD() {
-    var v = "100003" + getRandomNumericString(3) + "7";
-    var elIcn = getTargetElement('inputICN');
-    if (elIcn) elIcn.value = v;
+    var v = "100004" + getRandomNumericString(3) + "7";
     var elDd = getTargetElement('inputDD');
     if (elDd) elDd.value = v;
 }
@@ -8824,15 +8804,11 @@ function WY_calculate_documentNumber() {
 }
 
 function WY_calculate_DD() {
-    var v = "100003" + getRandomNumericString(3) + "7";
-    getTargetElement('inputICN').value = v;
-    getTargetElement('inputDD').value = v;
+    getTargetElement('inputDD').value = "100004" + getRandomNumericString(3) + "7";
 }
 
 function WY_calculate_ICN() {
-    var v = "100003" + getRandomNumericString(3) + "7";
-    getTargetElement('inputICN').value = v;
-    getTargetElement('inputDD').value = v;
+    getTargetElement('inputICN').value = "100003" + getRandomNumericString(3) + "7";
 }
 
 
@@ -8851,7 +8827,8 @@ function runStateCalculation(field, stateSlug) {
             'SC',
             'VT',
             'WA', 'WA_2019', 'WA_2025',
-            'AB', 'BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'PE', 'YT'
+            'AB', 'BC', 'NB', 'NL', 'NS', 'NT', 'NU', 'PE', 'YT',
+            'UK', 'UK_ENG', 'UK_SCO', 'UK_WAL', 'UK_NIR'
         ]);
 
         const NO_DD_SET = new Set([
@@ -11418,10 +11395,10 @@ function runStateCalculation(field, stateSlug) {
     "endorsements": "NONE",
     "sample_dl": "1234567",
     "sample_icn": "",
-    "sample_dd": "",
+    "sample_dd": "48726175",
     "sample_audit": "",
     "has_icn": false,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "MB": {
@@ -11456,10 +11433,10 @@ function runStateCalculation(field, stateSlug) {
     "endorsements": "NONE",
     "sample_dl": "1234567",
     "sample_icn": "",
-    "sample_dd": "",
+    "sample_dd": "579599235",
     "sample_audit": "",
     "has_icn": false,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "NL": {
@@ -11476,10 +11453,10 @@ function runStateCalculation(field, stateSlug) {
     "endorsements": "NONE",
     "sample_dl": "A123456789",
     "sample_icn": "",
-    "sample_dd": "",
+    "sample_dd": "8933084441",
     "sample_audit": "",
     "has_icn": false,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "NS": {
@@ -11496,10 +11473,10 @@ function runStateCalculation(field, stateSlug) {
     "endorsements": "NONE",
     "sample_dl": "SMITH123456789",
     "sample_icn": "",
-    "sample_dd": "",
+    "sample_dd": "79926598",
     "sample_audit": "",
     "has_icn": false,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "NT": {
