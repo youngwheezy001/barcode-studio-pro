@@ -224,15 +224,23 @@ def restore_users_from_backup(db: Session):
         print(f"Warning: Failed to restore users from backup: {e}")
         return 0
 
+def _is_grace_entry_alive(val, now_ts: float) -> bool:
+    if isinstance(val, dict):
+        return float(val.get("expires_at", 0)) > (now_ts - 3600)
+    if isinstance(val, (int, float)):
+        return (now_ts - float(val)) < 7200
+    return False
+
 def load_export_grace_cache() -> dict:
     if not EXPORT_GRACE_CACHE_FILE.exists():
         return {}
     try:
         with open(EXPORT_GRACE_CACHE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
+        if not isinstance(data, dict):
+            return {}
         now_ts = time.time()
-        # Retain grace entries within last 2 hours (7200s)
-        return {k: v for k, v in data.items() if (now_ts - v) < 7200}
+        return {k: v for k, v in data.items() if _is_grace_entry_alive(v, now_ts)}
     except Exception as e:
         print(f"Warning: Failed to load export grace cache: {e}")
         return {}
@@ -240,9 +248,8 @@ def load_export_grace_cache() -> dict:
 def save_export_grace_cache(cache: dict):
     try:
         now_ts = time.time()
-        cleaned = {k: v for k, v in cache.items() if (now_ts - v) < 7200}
-        with open(EXPORT_GRACE_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump(cleaned, f)
+        cleaned = {k: v for k, v in cache.items() if _is_grace_entry_alive(v, now_ts)}
+        _atomic_json_write(EXPORT_GRACE_CACHE_FILE, cleaned)
     except Exception as e:
         print(f"Warning: Failed to save export grace cache: {e}")
 
@@ -1071,6 +1078,7 @@ class UserResponse(BaseModel):
     referral_code: Optional[str] = None
     affiliate_balance: Optional[float] = 0.0
     unread_transfers: Optional[list] = []
+    active_set: Optional[dict] = None
 
     class Config:
         from_attributes = True
@@ -1399,6 +1407,9 @@ def read_users_me(current_user: User = Depends(get_current_user), db: Session = 
         for t in unread_transfers
     ]
 
+    now_ts = time.time()
+    active_set_client = _format_active_set_client(_get_user_active_set(current_user.id, now_ts), now_ts)
+
     return {
         "id": current_user.id,
         "email": current_user.email,
@@ -1406,10 +1417,43 @@ def read_users_me(current_user: User = Depends(get_current_user), db: Session = 
         "tokens": current_user.tokens,
         "referral_code": current_user.referral_code,
         "affiliate_balance": round(float(current_user.affiliate_balance or 0.0), 2),
-        "unread_transfers": transfers_list
+        "unread_transfers": transfers_list,
+        "active_set": active_set_client
     }
 
 EXPORT_GRACE_CACHE: dict = load_export_grace_cache()
+
+def _get_user_active_set(user_id: int, now_ts: float) -> Optional[dict]:
+    rec = EXPORT_GRACE_CACHE.get(f"user_active_set:{user_id}")
+    if not isinstance(rec, dict):
+        return None
+    if now_ts >= float(rec.get("expires_at", 0)):
+        return None
+    return rec
+
+def _format_active_set_client(rec: Optional[dict], now_ts: float) -> Optional[dict]:
+    if not rec:
+        return None
+    expires_in = max(0, int(float(rec.get("expires_at", 0)) - now_ts))
+    if expires_in <= 0:
+        return None
+    code128_downloaded = bool(rec.get("code128_downloaded", False))
+    c128_rem = 0
+    if code128_downloaded:
+        c128_rem = expires_in
+    else:
+        c128_rem = max(0, int(float(rec.get("code128_expires_at", 0)) - now_ts))
+    return {
+        "payload_hash": rec.get("payload_hash", ""),
+        "jurisdiction": rec.get("jurisdiction", ""),
+        "doc_number": rec.get("doc_number", ""),
+        "code128_val": rec.get("code128_val", ""),
+        "pdf417_downloaded": bool(rec.get("pdf417_downloaded", False)),
+        "code128_downloaded": code128_downloaded,
+        "code128_expired": (not code128_downloaded and c128_rem <= 0),
+        "expires_in_seconds": expires_in,
+        "code128_expires_in_seconds": c128_rem,
+    }
 
 @app.post("/api/export", summary="Verify and deduct 1 token for an export")
 @limiter.limit("60/minute")
@@ -1426,63 +1470,129 @@ async def deduct_token(request: Request, current_user: User = Depends(get_curren
             "tokens_remaining": 999999
         }
 
-    # Free Re-Download Grace Window (1-Hour Customer Protection Window for 2-in-1 Barcode Sets)
-    barcode_sig = None
-    jurisdiction = None
-    doc_number = None
-    code128_val = None
+    # Strict 1-Set Rule:
+    # - 1 Set = 1 PDF417 + 1 exact matching Code 128
+    # - PDF417 format re-downloads for the EXACT SAME information remain free for 1 hour (3600s)
+    # - Unclaimed matching Code 128 expires after 10 minutes (600s)
+    # - Different info immediately charges 1 new Set ("Different info requires 1 new Set")
+    barcode_sig = ""
+    jurisdiction = ""
+    doc_number = ""
+    code128_val = ""
+    export_kind = "pdf417"
     try:
         body = await request.json()
         if isinstance(body, dict):
-            barcode_sig = body.get("barcode_sig")
+            barcode_sig = str(body.get("barcode_sig") or "").strip().lower()
             jurisdiction = str(body.get("jurisdiction") or "").strip().upper()
             doc_number = str(body.get("doc_number") or "").strip().upper()
             code128_val = str(body.get("code128_val") or "").strip().upper()
+            raw_kind = str(body.get("export_kind") or "").strip().lower()
+            if raw_kind in ("pdf417", "code128", "dual", "mrz"):
+                export_kind = raw_kind
     except Exception:
         pass
 
+    if not barcode_sig:
+        fallback_raw = f"{jurisdiction}:{doc_number}:{code128_val}"
+        barcode_sig = hashlib.sha256(fallback_raw.encode("utf-8")).hexdigest().lower()
+
     now_ts = time.time()
-    candidate_keys = []
-    if barcode_sig and str(barcode_sig).strip():
-        candidate_keys.append(f"{current_user.id}:sig:{str(barcode_sig).strip().lower()}")
-    if jurisdiction and doc_number and doc_number != "NONE":
-        candidate_keys.append(f"{current_user.id}:doc:{jurisdiction}:{doc_number}")
-    if jurisdiction and code128_val and code128_val != "NONE":
-        candidate_keys.append(f"{current_user.id}:c128:{jurisdiction}:{code128_val}")
+    set_key = f"user_active_set:{current_user.id}"
+    active_set = _get_user_active_set(current_user.id, now_ts)
 
-    # Check if ANY matching key for this card set was exported within last 1 hour (3600s)
-    is_grace = False
-    for ck in candidate_keys:
-        last_download = EXPORT_GRACE_CACHE.get(ck)
-        if last_download and (now_ts - last_download) < 3600:
-            is_grace = True
-            break
+    switched_info = False
+    code128_window_expired = False
 
-    if is_grace:
-        return {
-            "status": "success",
-            "grace_period": True,
-            "message": "Free companion / re-download authorized (1-hour customer protection window active, 0 sets deducted)",
-            "tokens_remaining": current_user.tokens
-        }
+    if active_set is not None:
+        same_payload = bool(barcode_sig and active_set.get("payload_hash") == barcode_sig)
+        if same_payload:
+            if export_kind in ("pdf417", "mrz"):
+                active_set["pdf417_downloaded"] = True
+                EXPORT_GRACE_CACHE[set_key] = active_set
+                save_export_grace_cache(EXPORT_GRACE_CACHE)
+                return {
+                    "status": "success",
+                    "grace_period": True,
+                    "message": "Same-info PDF417 format re-download authorized under 1-hour protection (0 sets deducted)",
+                    "tokens_remaining": current_user.tokens,
+                    "active_set": _format_active_set_client(active_set, now_ts)
+                }
+
+            # For code128 or dual: verify exact Code 128 match + 10-min unclaimed expiry
+            stored_c128 = str(active_set.get("code128_val") or "").strip().upper()
+            c128_matches = (not stored_c128) or (code128_val == stored_c128)
+            c128_already_claimed = bool(active_set.get("code128_downloaded", False))
+            c128_within_10m = now_ts < float(active_set.get("code128_expires_at", 0))
+
+            if c128_matches and (c128_already_claimed or c128_within_10m):
+                active_set["code128_downloaded"] = True
+                if export_kind == "dual":
+                    active_set["pdf417_downloaded"] = True
+                EXPORT_GRACE_CACHE[set_key] = active_set
+                save_export_grace_cache(EXPORT_GRACE_CACHE)
+                return {
+                    "status": "success",
+                    "grace_period": True,
+                    "message": "Exact matching Code 128 companion authorized under 1-Set protection (0 sets deducted)",
+                    "tokens_remaining": current_user.tokens,
+                    "active_set": _format_active_set_client(active_set, now_ts)
+                }
+
+            if c128_matches and not c128_already_claimed and not c128_within_10m:
+                # 10-minute window for unclaimed Code 128 elapsed -> remove companion privilege
+                code128_window_expired = True
+            else:
+                switched_info = True
+        else:
+            switched_info = True
 
     if current_user.tokens <= 0:
-        raise HTTPException(status_code=402, detail="Insufficient export tokens. Please purchase more tokens to continue.")
-    
+        if code128_window_expired:
+            detail_msg = "10-minute companion Code 128 window expired — 1 new Barcode Set is required."
+        elif switched_info:
+            detail_msg = "Different info requires 1 new Set. Please purchase a Barcode Set to continue."
+        else:
+            detail_msg = "Insufficient export tokens. Please purchase more tokens to continue."
+        raise HTTPException(status_code=402, detail=detail_msg)
+
     current_user.tokens -= 1
-    for ck in candidate_keys:
-        EXPORT_GRACE_CACHE[ck] = now_ts
+
+    new_set = {
+        "payload_hash": barcode_sig,
+        "jurisdiction": jurisdiction,
+        "doc_number": doc_number,
+        "code128_val": code128_val,
+        "created_at": now_ts,
+        "expires_at": now_ts + 3600,
+        "code128_expires_at": now_ts + 3600 if export_kind in ("dual", "code128") else now_ts + 600,
+        "pdf417_downloaded": export_kind in ("pdf417", "dual", "mrz"),
+        "code128_downloaded": export_kind in ("code128", "dual"),
+    }
+    EXPORT_GRACE_CACHE[set_key] = new_set
 
     if len(EXPORT_GRACE_CACHE) > 5000:
-        cutoff = now_ts - 7200
         for k in list(EXPORT_GRACE_CACHE.keys()):
-            if EXPORT_GRACE_CACHE[k] < cutoff:
+            if not _is_grace_entry_alive(EXPORT_GRACE_CACHE[k], now_ts):
                 del EXPORT_GRACE_CACHE[k]
 
     save_export_grace_cache(EXPORT_GRACE_CACHE)
     db.commit()
     sync_users_to_backup(db)
-    return {"status": "success", "tokens_remaining": current_user.tokens}
+
+    res_payload = {
+        "status": "success",
+        "grace_period": False,
+        "tokens_remaining": current_user.tokens,
+        "active_set": _format_active_set_client(new_set, now_ts)
+    }
+    if switched_info:
+        res_payload["switched_info"] = True
+        res_payload["warning"] = "Different info requires 1 new Set"
+    if code128_window_expired:
+        res_payload["code128_window_expired"] = True
+        res_payload["warning"] = "10-minute unclaimed Code 128 window expired — 1 new Set charged"
+    return res_payload
 
 class CertificateMetaRequest(BaseModel):
     doc_type: Optional[str] = "AAMVA_PDF417"

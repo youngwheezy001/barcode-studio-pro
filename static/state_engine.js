@@ -516,11 +516,12 @@ const STATE_HIERARCHY = {
           "FIDScan",
           "Veriscan"
         ],
-        "has_icn": false,
+        "has_icn": true,
         "has_dd": true,
         "has_weight_range": false,
-        "has_audit": true,
-        "sample_audit": "20200902_053001_2_690",
+        "has_audit": false,
+        "sample_icn": "20200902_053001_2_690",
+        "sample_audit": "",
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
@@ -2346,7 +2347,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2354,7 +2355,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2406,7 +2407,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2414,7 +2415,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2436,7 +2437,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2444,7 +2445,37 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
+        "verified": false,
+        "is_new": false
+      }
+    ]
+  },
+  "Northwest Territories": {
+    "is_canada": true,
+    "parent_name": "Northwest Territories",
+    "base_code": "NT",
+    "revisions": [
+      {
+        "slug": "NT",
+        "label": "Northwest Territories",
+        "rev_header": "Standard Revision",
+        "scanners": [
+          "Scandit",
+          "Show-Me ID",
+          "FIDScan",
+          "Veriscan"
+        ],
+        "has_icn": false,
+        "has_dd": true,
+        "has_weight_range": false,
+        "has_audit": false,
+        "default_dd": "",
+        "has_real_id": false,
+        "has_address2": false,
+        "has_race": false,
+        "has_suffix": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2466,7 +2497,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2474,7 +2505,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2496,7 +2527,7 @@ const STATE_HIERARCHY = {
           "Veriscan"
         ],
         "has_icn": false,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
@@ -2504,7 +2535,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -2564,7 +2595,7 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_available": false,
+        "is_available": true,
         "verified": false,
         "is_new": false
       }
@@ -8824,9 +8855,7 @@ function runStateCalculation(field, stateSlug) {
         ]);
 
         const NO_DD_SET = new Set([
-            'MI', 'MI_2024',
-            'NM',
-            'BC', 'NB', 'NL', 'NS', 'NU'
+            'NM', 'LA'
         ]);
 
         if (field === 'icn' || field === 'dck') {
@@ -9743,6 +9772,90 @@ function runStateCalculation(field, stateSlug) {
         window.DC_calculate_ICN = function() { var el = getTargetElement('inputICN'); if (el) el.value = ''; };
         window.MI_2024_calculate_documentNumber = MI_calculate_documentNumber;
         window.MI_2024_calculate_ICN = MI_calculate_ICN;
+        window.MI_calculate_DD = function() {
+            var ddEl = getTargetElement("inputDD");
+            if (ddEl) ddEl.value = "10" + getRandomNumericString(11);
+        };
+        window.MI_2024_calculate_DD = function() {
+            var ddEl = getTargetElement("inputDD");
+            if (ddEl) ddEl.value = "12" + getRandomNumericString(11);
+        };
+        window.TX_2025_calculate_documentNumber = TX_calculate_documentNumber;
+        window.TX_2025_calculate_DD = TX_calculate_DD_improved;
+        window.TX_2025_calculate_ICN = function() {
+            var icnEl = getTargetElement("inputICN");
+            if (icnEl) icnEl.value = "1000" + getRandomNumericString(7);
+        };
+        window.TX_2025_calculate_AUDIT = function() {
+            var issueEl = getTargetElement("inputIssueDate");
+            var issueDate = (issueEl && issueEl.value.trim().length === 8) ? issueEl.value.trim() : "08182025";
+            var auditEl = getTargetElement("inputAudit");
+            if (auditEl) auditEl.value = issueDate.slice(-2) + issueDate.slice(0, 2) + issueDate.slice(2, 4) + "144220" + getRandomNumericString(4);
+        };
+        window.GA_2021_calculate_documentNumber = window.GA_calculate_documentNumber;
+        window.GA_2021_calculate_ICN = window.GA_calculate_ICN;
+        window.GA_2021_calculate_DD = window.GA_calculate_DD;
+        window.NJ_2023_calculate_documentNumber = window.NJ_2020_calculate_documentNumber;
+        window.NJ_2023_calculate_ICN = window.NJ_2020_calculate_ICN;
+        window.NJ_2023_calculate_DD = window.NJ_2020_calculate_DD;
+        window.BC_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(7);
+        };
+        window.BC_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.NB_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(7);
+        };
+        window.NB_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(9);
+        };
+        window.NL_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomLetter() + getRandomNumericString(9);
+        };
+        window.NL_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(10);
+        };
+        window.NS_calculate_documentNumber = function() {
+            var lastEl = getTargetElement("inputLastName");
+            var ln = ((lastEl ? lastEl.value : "") || "SMITH").toUpperCase().replace(/[^A-Z]/g, "").padEnd(5, "X").slice(0, 5);
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = ln + getRandomNumericString(9);
+        };
+        window.NS_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.NT_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(6);
+        };
+        window.NT_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.NU_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(6);
+        };
+        window.NU_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = getRandomNumericString(8);
+        };
+        window.PE_calculate_documentNumber = function() {
+            var el = getTargetElement("inputDocumentNumber");
+            if (el) el.value = getRandomNumericString(6);
+        };
+        window.PE_calculate_DD = function() {
+            var el = getTargetElement("inputDD");
+            if (el) el.value = "0" + getRandomNumericString(8);
+        };
 
         
     // =========================================================================
@@ -10038,6 +10151,25 @@ function runStateCalculation(field, stateSlug) {
     "has_dd": true,
     "has_audit": false
   },
+  "GA_2021": {
+    "street": "5485 Copperfield Ct NW",
+    "city": "Lilburn",
+    "zip": "30047-5809",
+    "class": "C",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "69",
+    "weight": "169",
+    "sex": "M",
+    "eyes": "BRO",
+    "sample_dl": "089007583",
+    "sample_icn": "10001308391",
+    "sample_dd": "026568004260034885",
+    "sample_audit": "",
+    "has_icn": true,
+    "has_dd": true,
+    "has_audit": false
+  },
   "HI": {
     "street": "1413 Hoohulu St",
     "city": "Pearl City",
@@ -10184,6 +10316,27 @@ function runStateCalculation(field, stateSlug) {
     "sample_dl": "D26229134787273",
     "sample_icn": "DWCDQP3F98YNLD8M01",
     "sample_dd": "WV202023900007318",
+    "sample_audit": "",
+    "has_icn": true,
+    "has_dd": true,
+    "has_audit": false
+  },
+  "NJ_2023": {
+    "street": "5 Willow Spring Dr",
+    "city": "Morristown",
+    "zip": "079602832",
+    "class": "D",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "69",
+    "sex": "M",
+    "eyes": "BRO",
+    "opt1": "WV",
+    "opt2": "REN",
+    "opt3": "24.00",
+    "sample_dl": "D26229134787273",
+    "sample_icn": "DWCDQP3F98YNLD8M01",
+    "sample_dd": "WV202323900007318",
     "sample_audit": "",
     "has_icn": true,
     "has_dd": true,
@@ -10628,10 +10781,10 @@ function runStateCalculation(field, stateSlug) {
     "eyes": "BRO",
     "sample_dl": "007343439",
     "sample_icn": "0070031972215065",
-    "sample_dd": "4372782319947690",
+    "sample_dd": "",
     "sample_audit": "4174",
     "has_icn": true,
-    "has_dd": true,
+    "has_dd": false,
     "has_audit": true
   },
   "ME": {
@@ -11347,6 +11500,26 @@ function runStateCalculation(field, stateSlug) {
     "sample_audit": "",
     "has_icn": false,
     "has_dd": false,
+    "has_audit": false
+  },
+  "NT": {
+    "street": "4920 52 St",
+    "city": "Yellowknife",
+    "zip": "X1A 3T1",
+    "class": "5",
+    "restrictions": "NONE",
+    "endorsements": "NONE",
+    "height": "175",
+    "weight": "169",
+    "sex": "M",
+    "eyes": "BRO",
+    "hair": "BRO",
+    "sample_dl": "123456",
+    "sample_icn": "",
+    "sample_dd": "10482910",
+    "sample_audit": "",
+    "has_icn": false,
+    "has_dd": true,
     "has_audit": false
   },
   "NU": {
