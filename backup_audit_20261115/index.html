@@ -67,8 +67,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
     <script>if (!window.ZXing) document.write('<script src="/static/zxing.min.js"><\/script>');</script>
     <!-- Certified Multi-Revision State & Calculator Engine -->
-    <script src="state_engine.js?v=2.5"></script>
-    <script>if (!window.STATE_HIERARCHY) document.write('<script src="/static/state_engine.js?v=2.5"><\/script>');</script>
+    <script src="state_engine.js?v=20261202_2"></script>
+    <script>if (!window.STATE_HIERARCHY) document.write('<script src="/static/state_engine.js?v=20261202_2"><\/script>');</script>
     <script>
         // Register Service Worker for fast repeat loads (caches static assets & CDN libs)
         if ('serviceWorker' in navigator) {
@@ -160,8 +160,9 @@
         }
 
         @media print {
-            body * { visibility: hidden; }
-            #print-area, #print-area * { visibility: visible; }
+            body * { visibility: hidden !important; }
+            body:not(.non-admin-print-blocked) #print-area,
+            body:not(.non-admin-print-blocked) #print-area * { visibility: visible !important; }
             #print-area { position: absolute; left: 0; top: 0; width: 100%; }
         }
     </style>
@@ -20473,57 +20474,73 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         }
 
         // =========================================================================
-        // --- STRICT ANTI-SCREENSHOT & ANTI-SCRAPING SECURITY SHIELD ---
+        // --- STRICT ANTI-SCREENSHOT & ANTI-SCRAPING SECURITY SHIELD (ADMIN ONLY BYPASS) ---
         // =========================================================================
         (function initAntiScreenshotProtection() {
-            // Admin users bypass the screenshot shield completely
+            // ONLY true Admin users bypass screenshot & capture restrictions
             function isAdminUser() {
                 const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : window.currentUser;
-                if (u) {
-                    if (u.role === 'admin' || u.role === 'pro_user' || (u.tokens >= 1000)) return true;
-                    const email = (u.email || '').toLowerCase().trim();
-                    if (email.includes('mwangilewis205') || email.includes('admin') || email === 'youngwheezy001@gmail.com') return true;
+                if (u && (u.role === 'admin' || (u.email || '').toLowerCase().trim() === 'mwangilewis205@gmail.com')) {
+                    return true;
                 }
                 try {
                     const cached = localStorage.getItem('bsp_cached_user');
                     if (cached) {
                         const parsed = JSON.parse(cached);
-                        if (parsed.role === 'admin' || parsed.role === 'pro_user' || (parsed.tokens >= 1000)) return true;
-                        const em = (parsed.email || '').toLowerCase().trim();
-                        if (em.includes('mwangilewis205') || em.includes('admin') || em === 'youngwheezy001@gmail.com') return true;
+                        if (parsed && (parsed.role === 'admin' || (parsed.email || '').toLowerCase().trim() === 'mwangilewis205@gmail.com')) {
+                            return true;
+                        }
                     }
                 } catch(e) {}
                 const adminBtn = document.getElementById('admin-ledger-btn');
                 if (adminBtn && !adminBtn.classList.contains('hidden')) return true;
-                const adminCryptoBtn = document.getElementById('admin-crypto-btn');
-                if (adminCryptoBtn && !adminCryptoBtn.classList.contains('hidden')) return true;
-                const roleBadge = document.getElementById('role-badge');
-                if (roleBadge && (roleBadge.textContent.includes('Admin') || roleBadge.innerHTML.includes('Admin') || roleBadge.textContent.includes('mwangilewis205'))) return true;
-                const userRoleEl = document.getElementById('user-menu-role');
-                if (userRoleEl && userRoleEl.textContent.includes('Admin')) return true;
                 return false;
             }
 
+            function syncPrintClass() {
+                if (document.body) {
+                    document.body.classList.toggle('non-admin-print-blocked', !isAdminUser());
+                }
+            }
+            syncPrintClass();
+
             let shieldTimer = null;
-            const SHIELD_DURATION = 2500;
+            const SHIELD_DURATION = 3000;
 
-            function triggerScreenshotDisengage(source) {
-                if (isAdminUser()) return; // Admins have zero screenshot restrictions
+            function getProtectedTargets() {
+                const list = [];
+                ['view-container-card', 'output-pdf417', 'output-code128'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) list.push(el);
+                });
+                document.querySelectorAll('canvas, svg[id*="code128"], svg[id*="barcode"]').forEach(el => list.push(el));
+                return list;
+            }
 
-                const previewContainer = document.getElementById('view-container-card');
-                const canvases = document.querySelectorAll('canvas');
-
-                // Apply instant CSS protection directly via element styles (0ms execution)
-                const applyFastShield = (el) => {
-                    if (!el) return;
+            function applyShieldNow() {
+                if (isAdminUser()) return;
+                syncPrintClass();
+                getProtectedTargets().forEach(el => {
                     el.style.setProperty('filter', 'blur(60px) grayscale(100%)', 'important');
                     el.style.setProperty('opacity', '0.01', 'important');
                     el.style.setProperty('pointer-events', 'none', 'important');
                     el.style.setProperty('user-select', 'none', 'important');
-                };
+                });
+            }
 
-                applyFastShield(previewContainer);
-                canvases.forEach(applyFastShield);
+            function releaseShieldNow() {
+                syncPrintClass();
+                getProtectedTargets().forEach(el => {
+                    el.style.removeProperty('filter');
+                    el.style.removeProperty('opacity');
+                    el.style.removeProperty('pointer-events');
+                    el.style.removeProperty('user-select');
+                });
+            }
+
+            function triggerScreenshotDisengage(source) {
+                if (isAdminUser()) return; // Admins have zero screenshot restrictions
+                applyShieldNow();
 
                 // Neutralize system clipboard if screenshot was captured to clipboard
                 try {
@@ -20532,23 +20549,17 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     }
                 } catch(e) {}
 
-                showToast('🔒 Screenshot Protected: Screen capture of live barcodes is disabled. Please use official certified Export to download.', 'warning');
+                if (typeof showToast === 'function') {
+                    showToast('🔒 Screenshot Protected: Only Admin accounts can capture live barcodes. Use Export to download.', 'warning');
+                }
 
                 if (shieldTimer) clearTimeout(shieldTimer);
                 shieldTimer = setTimeout(() => {
-                    const removeFastShield = (el) => {
-                        if (!el) return;
-                        el.style.removeProperty('filter');
-                        el.style.removeProperty('opacity');
-                        el.style.removeProperty('pointer-events');
-                        el.style.removeProperty('user-select');
-                    };
-                    removeFastShield(previewContainer);
-                    canvases.forEach(removeFastShield);
+                    releaseShieldNow();
                 }, SHIELD_DURATION);
             }
 
-            // Keyboard Interception: capture=true is critical to execute BEFORE OS grabs frame
+            // Keyboard Interception: capture=true executes BEFORE OS / DevTools grabs frame
             window.addEventListener('keydown', (e) => {
                 if (isAdminUser()) return;
 
@@ -20560,11 +20571,20 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 if (e.shiftKey && (e.metaKey || e.ctrlKey) && ['s', 'S'].includes(e.key)) {
                     triggerScreenshotDisengage('SnippingTool');
                 }
-                // 3. Mac screenshot shortcuts: Cmd + Shift + 3, 4, 5
-                if (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) {
+                // 3. Mac screenshot shortcuts: Cmd + Shift + 3, 4, 5, 6
+                if (e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(e.key)) {
                     triggerScreenshotDisengage('MacScreenCapture');
                 }
-                // 4. Ctrl+P / Cmd+P (Print page)
+                // 4. DevTools / View-Source / Screenshot Inspector shortcuts (F12, Ctrl+Shift+I/J/C, Ctrl+U)
+                if (
+                    e.key === 'F12' ||
+                    ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) ||
+                    ((e.ctrlKey || e.metaKey) && ['u', 'U'].includes(e.key))
+                ) {
+                    e.preventDefault();
+                    triggerScreenshotDisengage('DevTools');
+                }
+                // 5. Ctrl+P / Cmd+P (Print / Save PDF page)
                 if ((e.ctrlKey || e.metaKey) && ['p', 'P'].includes(e.key)) {
                     const rcptModal = document.getElementById('receipt-modal');
                     if (!rcptModal || rcptModal.classList.contains('hidden')) {
@@ -20581,10 +20601,23 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 }
             }, true);
 
-            // Context menu & drag protection on canvases (Admins can still right-click & inspect)
+            // Blur live barcodes whenever window loses focus or tab is backgrounded (blocks Snipping Tool UI & mobile screenshot switcher for non-admin)
+            window.addEventListener('blur', () => {
+                if (!isAdminUser()) applyShieldNow();
+            });
+            window.addEventListener('focus', () => {
+                if (!shieldTimer) releaseShieldNow();
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (isAdminUser()) return;
+                if (document.hidden) applyShieldNow();
+                else if (!shieldTimer) releaseShieldNow();
+            });
+
+            // Context menu, copy, and drag protection on barcode views & canvases
             document.addEventListener('contextmenu', (e) => {
                 if (isAdminUser()) return;
-                if (e.target && (e.target.tagName === 'CANVAS' || e.target.closest('#view-container-card'))) {
+                if (e.target && (e.target.tagName === 'CANVAS' || e.target.closest('#view-container-card, #output-pdf417, #output-code128'))) {
                     e.preventDefault();
                     return false;
                 }
@@ -20592,14 +20625,19 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
             document.addEventListener('dragstart', (e) => {
                 if (isAdminUser()) return;
-                if (e.target && (e.target.tagName === 'CANVAS' || e.target.closest('#view-container-card'))) {
+                if (e.target && (e.target.tagName === 'CANVAS' || e.target.closest('#view-container-card, #output-pdf417, #output-code128'))) {
                     e.preventDefault();
                     return false;
                 }
             }, false);
 
-            // NOTE: Window blur, focus, and visibilitychange event listeners are intentionally EXCLUDED
-            // so switching tabs, switching apps, or clicking outside NEVER darkens or blurs Card Studio.
+            document.addEventListener('copy', (e) => {
+                if (isAdminUser()) return;
+                if (e.target && e.target.closest && e.target.closest('#view-container-card, #output-pdf417, #output-code128')) {
+                    e.preventDefault();
+                    triggerScreenshotDisengage('CopyAttempt');
+                }
+            }, false);
         })();
 
 </script>

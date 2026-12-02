@@ -1127,11 +1127,11 @@ class SecurityHeadersMiddleware:
                 headers["X-XSS-Protection"] = "1; mode=block"
                 headers["Permissions-Policy"] = "camera=(self), microphone=()"
                 path = scope.get("path", "")
-                if path == "/" or path.endswith(".html") or path.startswith("/api/"):
+                if path == "/" or path.endswith(".html") or path.endswith(".js") or path.endswith(".css") or path.startswith("/api/"):
                     headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
                     headers["Pragma"] = "no-cache"
                     headers["Expires"] = "0"
-                elif any(path.endswith(ext) for ext in [".js", ".css", ".png", ".svg", ".jpg", ".jpeg", ".webp", ".ico", ".woff2", ".woff", ".ttf"]):
+                elif any(path.endswith(ext) for ext in [".png", ".svg", ".jpg", ".jpeg", ".webp", ".ico", ".woff2", ".woff", ".ttf"]):
                     if "cache-control" not in headers:
                         headers["Cache-Control"] = "public, max-age=2592000, stale-while-revalidate=86400"
             await send(message)
