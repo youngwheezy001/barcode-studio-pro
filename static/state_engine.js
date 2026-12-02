@@ -199,7 +199,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "CA_2024",
         "label": "California (2024)",
-        "rev_header": "Rev. 2024 (1001)",
+        "rev_header": "Rev. 01/02/2024 (1001)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -305,7 +305,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "CT_2023",
         "label": "Connecticut (2023) [NEW]",
-        "rev_header": "Rev. 05/2023 (1000)",
+        "rev_header": "Rev. 05/01/2023 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -397,7 +397,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "FL_2021",
         "label": "Florida (2021) [NEW]",
-        "rev_header": "Rev. 05/2021 (1000)",
+        "rev_header": "Rev. 05/01/2021 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -613,7 +613,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "IL_2024",
         "label": "Illinois (2024) [NEW]",
-        "rev_header": "Rev. 01/2024 (1000)",
+        "rev_header": "Rev. 01/01/2024 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1369,7 +1369,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NJ_2023",
         "label": "New Jersey (2023) [NEW]",
-        "rev_header": "Rev. 06/2023 (1000)",
+        "rev_header": "Rev. 06/01/2023 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1506,7 +1506,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NC_2024",
         "label": "North Carolina (2024) [NEW]",
-        "rev_header": "Rev. 05/2024 (1000)",
+        "rev_header": "Rev. 05/01/2024 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1756,7 +1756,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "PA_2024",
         "label": "Pennsylvania (2024) [NEW]",
-        "rev_header": "Rev. 01/2024 (1000)",
+        "rev_header": "Rev. 01/01/2024 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1954,7 +1954,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "TX_2020",
         "label": "Texas (2020)",
-        "rev_header": "Rev. 02/23/2020 (0900)",
+        "rev_header": "Rev. 02/24/2020 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2008,7 +2008,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "UT_2016",
         "label": "Utah (2016)",
-        "rev_header": "Rev. 2016 (0800)",
+        "rev_header": "Rev. 01/01/2016 (0800)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2031,7 +2031,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "UT_2021",
         "label": "Utah (2021)",
-        "rev_header": "Rev. 2021 (0900)",
+        "rev_header": "Rev. 01/01/2021 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2109,7 +2109,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "VA_2023",
         "label": "Virginia (2023) [NEW]",
-        "rev_header": "Rev. 09/2023 (1000)",
+        "rev_header": "Rev. 09/01/2023 (1000)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2309,7 +2309,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "AB",
         "label": "Alberta",
-        "rev_header": "Rev. 2018",
+        "rev_header": "Rev. 01/01/2018",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2339,7 +2339,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "BC",
         "label": "British Columbia",
-        "rev_header": "Rev. 2020",
+        "rev_header": "Rev. 01/01/2020",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2369,7 +2369,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "MB",
         "label": "Manitoba",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2399,7 +2399,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NB",
         "label": "New Brunswick",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2429,7 +2429,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NL",
         "label": "Newfoundland and Labrador",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2459,7 +2459,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NT",
         "label": "Northwest Territories",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2489,7 +2489,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NS",
         "label": "Nova Scotia",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2519,7 +2519,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "NU",
         "label": "Nunavut",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2549,7 +2549,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "ON",
         "label": "Ontario",
-        "rev_header": "Rev. 2018",
+        "rev_header": "Rev. 01/01/2018",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2639,7 +2639,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "SK",
         "label": "Saskatchewan",
-        "rev_header": "Rev. 2016",
+        "rev_header": "Rev. 01/01/2016",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -2669,7 +2669,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "YT",
         "label": "The Yukon",
-        "rev_header": "Rev. 2017",
+        "rev_header": "Rev. 01/01/2017",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -11727,7 +11727,7 @@ function runStateCalculation(field, stateSlug) {
                             if (moYrM) return `${moYrM[1]}01${moYrM[2]}`;
                             if (rev.rev_header.includes('2024')) return '01022024';
                             if (rev.rev_header.includes('2021')) return '01012021';
-                            if (rev.rev_header.includes('2020')) return '02232020';
+                            if (rev.rev_header.includes('2020')) return '02242020';
                             if (rev.rev_header.includes('2016')) return '01012016';
                             if (rev.rev_header.includes('2015-08-01')) return '08012015';
                         }
