@@ -13182,65 +13182,133 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
         }
 
-        function reloadBarcodeIntoEditor(barcodeId) {
+        async function reloadBarcodeIntoEditor(barcodeId) {
             const item = cachedUserBarcodes.find(x => x.id === barcodeId);
             if (!item) return;
 
+            let f = {};
             if (item.form_data) {
                 try {
-                    const f = JSON.parse(item.form_data);
-                    if (f.jurisdiction) {
-                        const jurEl = document.getElementById('aamva-jurisdiction');
-                        if (jurEl) jurEl.value = f.jurisdiction;
-                    }
-                    if (f.firstName) document.getElementById('aamva-first').value = f.firstName;
-                    if (f.lastName) document.getElementById('aamva-last').value = f.lastName;
-                    if (f.middleName) document.getElementById('aamva-middle').value = f.middleName;
-                    if (f.dob) document.getElementById('aamva-dob').value = f.dob;
-                    if (f.exp) document.getElementById('aamva-exp').value = f.exp;
-                    if (f.issued) document.getElementById('aamva-issued').value = f.issued;
-                    if (f.docNum) document.getElementById('aamva-id').value = f.docNum;
-                    if (f.street) document.getElementById('aamva-street').value = f.street;
-                    if (f.city) document.getElementById('aamva-city').value = f.city;
-                    if (f.state) document.getElementById('aamva-state').value = f.state;
-                    if (f.zip) document.getElementById('aamva-zip').value = f.zip;
-                    if (f.sex) {
-                        const s = String(f.sex).toUpperCase();
-                        document.getElementById('aamva-sex').value = (s === '2' || s === 'F' || s === 'FEMALE') ? '2' : (s === '9' || s === 'X') ? '9' : '1';
-                    }
-                    if (f.eyeColor) document.getElementById('aamva-eyes').value = f.eyeColor;
-                    if (f.height) {
-                        const rawH = String(f.height).replace(/[^\d]/g, '');
-                        const inches = parseInt(rawH, 10) || 68;
-                        document.getElementById('aamva-height').value = String(inches).padStart(3, '0') + " IN";
-                        const htInEl = document.getElementById('aamva-height-in');
-                        if (htInEl) htInEl.value = inches;
-                        if (typeof updateHeightMetric === 'function') updateHeightMetric();
-                    }
-                    if (f.weight) document.getElementById('aamva-weight').value = f.weight;
-                    if (f.hairColor) document.getElementById('aamva-hair').value = f.hairColor;
-                    if (f.classType) document.getElementById('aamva-class').value = f.classType;
-                    if (f.dcf) document.getElementById('aamva-dcf').value = f.dcf;
-                    if (f.dck) document.getElementById('aamva-dck').value = f.dck;
-                    if (f.audit) document.getElementById('aamva-audit').value = f.audit;
+                    f = JSON.parse(item.form_data) || {};
                 } catch(e) {
                     console.log("Error parsing form data:", e);
                 }
-            } else if (item.jurisdiction) {
-                const jurEl = document.getElementById('aamva-jurisdiction');
-                if (jurEl) jurEl.value = item.jurisdiction;
+            }
+
+            // 1. Set jurisdiction first and apply state preset so Card Studio switches to the matching template
+            const jurEl = document.getElementById('aamva-jurisdiction');
+            const targetJur = String(f.jurisdiction || item.jurisdiction || '').trim();
+            if (jurEl && targetJur) {
+                const hasExact = Array.from(jurEl.options || []).some(o => o.value === targetJur);
+                if (hasExact) {
+                    jurEl.value = targetJur;
+                } else {
+                    const upperJur = targetJur.toUpperCase();
+                    const baseJur = upperJur.split('_')[0];
+                    const matchOpt = Array.from(jurEl.options || []).find(o => o.value.toUpperCase() === upperJur || o.value.toUpperCase().startsWith(baseJur + '_') || o.value.toUpperCase() === baseJur);
+                    if (matchOpt) jurEl.value = matchOpt.value;
+                }
+            }
+
+            if (typeof applyStatePreset === 'function') {
+                applyStatePreset({ preserveDraft: true });
+            }
+
+            // 2. Populate all fields accurately (with fallbacks from holder_name/doc_number if form_data is partial/missing)
+            const parts = String(item.holder_name || '').trim().split(/\s+/);
+            const fallbackFirst = parts[0] || '';
+            const fallbackLast = parts.length > 1 ? parts.slice(1).join(' ') : '';
+            const setIfPresent = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== null && String(val) !== '') {
+                    el.value = val;
+                }
+            };
+
+            setIfPresent('aamva-first', f.firstName || fallbackFirst);
+            setIfPresent('aamva-last', f.lastName || fallbackLast);
+            setIfPresent('aamva-mid', f.middleName !== undefined ? f.middleName : (f.mid || ''));
+            if (f.middleName === '' || f.mid === '') {
+                const midEl = document.getElementById('aamva-mid');
+                if (midEl) midEl.value = '';
+            }
+            setIfPresent('aamva-suffix', f.suffix);
+            setIfPresent('aamva-dob', f.dob);
+            setIfPresent('aamva-exp', f.exp);
+            setIfPresent('aamva-issued', f.issued);
+            setIfPresent('aamva-id', f.docNum || item.doc_number);
+            setIfPresent('aamva-street', f.street);
+            setIfPresent('aamva-street2', f.street2);
+            setIfPresent('aamva-city', f.city);
+            setIfPresent('aamva-state', f.state);
+            setIfPresent('aamva-zip', f.zip);
+            if (f.sex) {
+                const s = String(f.sex).toUpperCase();
+                const sexEl = document.getElementById('aamva-sex');
+                if (sexEl) sexEl.value = (s === '2' || s === 'F' || s === 'FEMALE') ? '2' : (s === '9' || s === 'X') ? '9' : '1';
+            }
+            setIfPresent('aamva-eyes', f.eyeColor);
+            if (f.height) {
+                const rawH = String(f.height).replace(/[^\d]/g, '');
+                const inches = parseInt(rawH, 10) || 68;
+                const htEl = document.getElementById('aamva-height');
+                if (htEl) htEl.value = String(inches).padStart(3, '0') + " IN";
+                const htInEl = document.getElementById('aamva-height-in');
+                if (htInEl) htInEl.value = inches;
+                if (typeof updateHeightMetric === 'function') updateHeightMetric();
+            }
+            const wtVal = f.weight !== undefined ? f.weight : f.weightLb;
+            if (wtVal !== undefined && wtVal !== '') {
+                const wtNum = String(wtVal).replace(/[^\d]/g, '') || wtVal;
+                setIfPresent('aamva-weight-lb', wtNum);
+                setIfPresent('aamva-weight', wtVal);
+                if (typeof updateWeightMetric === 'function') updateWeightMetric();
+            }
+            setIfPresent('aamva-hair', f.hairColor);
+            setIfPresent('aamva-class', f.classType);
+            setIfPresent('aamva-restrictions', f.restrictions);
+            setIfPresent('aamva-endorsements', f.endorsements);
+            setIfPresent('aamva-dcf', f.dcf);
+            setIfPresent('aamva-dck', f.dck);
+            setIfPresent('aamva-audit', f.audit);
+            setIfPresent('aamva-race', f.race);
+            setIfPresent('aamva-revision-date', f.revDate);
+            setIfPresent('aamva-realid', f.realid);
+            setIfPresent('aamva-veteran', f.veteran);
+            if (typeof f.donor === 'boolean') {
+                const donorEl = document.getElementById('aamva-donor');
+                if (donorEl) donorEl.checked = f.donor;
             }
 
             if (item.code128_payload) {
                 const c128El = document.getElementById('input-code128');
                 if (c128El) c128El.value = item.code128_payload;
+                window.CURRENT_COMPANION_CODE128 = item.code128_payload;
             }
 
             switchWorkspace('aamva');
+            if (typeof switchTab === 'function') switchTab('pdf417');
             if (typeof compileAAMVA === 'function') compileAAMVA();
+            if (typeof renderCode128 === 'function') renderCode128();
             if (typeof updateStudioCardDetails === 'function') updateStudioCardDetails();
+            if (typeof saveAamvaDraft === 'function') saveAamvaDraft();
+
+            // 3. Snapshot clean signature so unchanged reloaded barcode can be downloaded free,
+            //    while any edit invalidates the match and requires a Barcode Set.
+            try {
+                if (typeof computeExportContext === 'function') {
+                    const dualCtx = await computeExportContext({ kind: 'dual' });
+                    const c128Ctx = await computeExportContext({ kind: 'code128' });
+                    window._reloadedCleanSignature = dualCtx ? dualCtx.barcodeSig : null;
+                    window._reloadedCleanCode128Sig = c128Ctx ? c128Ctx.barcodeSig : null;
+                }
+            } catch (sigErr) {
+                window._reloadedCleanSignature = null;
+                window._reloadedCleanCode128Sig = null;
+            }
+
             closeUserHistoryModal();
-            showToast(`Re-loaded ${item.holder_name} (#${item.id}) into the editor!`, 'success');
+            showToast(`Re-loaded ${item.holder_name} (#${item.id}) into editor & Card Studio! Download is free unless edited.`, 'success');
         }
 
         function reconstructHistoryPdf417Payload(item) {
@@ -13477,24 +13545,33 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     jurisdiction: jur,
                     firstName: first,
                     lastName: last,
-                    middleName: document.getElementById('aamva-middle')?.value || '',
+                    middleName: document.getElementById('aamva-mid')?.value || '',
+                    suffix: document.getElementById('aamva-suffix')?.value || '',
                     dob: document.getElementById('aamva-dob')?.value || '',
                     exp: document.getElementById('aamva-exp')?.value || '',
                     issued: document.getElementById('aamva-issued')?.value || '',
                     docNum: docNum,
                     street: document.getElementById('aamva-street')?.value || '',
+                    street2: document.getElementById('aamva-street2')?.value || '',
                     city: document.getElementById('aamva-city')?.value || '',
                     state: document.getElementById('aamva-state')?.value || '',
                     zip: document.getElementById('aamva-zip')?.value || '',
                     sex: document.getElementById('aamva-sex')?.value || '',
                     eyeColor: document.getElementById('aamva-eyes')?.value || '',
-                    height: document.getElementById('aamva-height')?.value || '',
-                    weight: document.getElementById('aamva-weight')?.value || '',
+                    height: document.getElementById('aamva-height-in')?.value || document.getElementById('aamva-height')?.value || '',
+                    weight: document.getElementById('aamva-weight-lb')?.value || document.getElementById('aamva-weight')?.value || '',
                     hairColor: document.getElementById('aamva-hair')?.value || '',
                     classType: document.getElementById('aamva-class')?.value || '',
+                    restrictions: document.getElementById('aamva-restrictions')?.value || '',
+                    endorsements: document.getElementById('aamva-endorsements')?.value || '',
                     dcf: document.getElementById('aamva-dcf')?.value || '',
                     dck: document.getElementById('aamva-dck')?.value || '',
-                    audit: document.getElementById('aamva-audit')?.value || ''
+                    audit: document.getElementById('aamva-audit')?.value || '',
+                    race: document.getElementById('aamva-race')?.value || '',
+                    revDate: document.getElementById('aamva-revision-date')?.value || '',
+                    realid: document.getElementById('aamva-realid')?.value || '',
+                    veteran: document.getElementById('aamva-veteran')?.value || '',
+                    donor: !!document.getElementById('aamva-donor')?.checked
                 };
 
                 fetch(`${API_BASE}/api/user/barcodes/save`, {
@@ -15491,6 +15568,21 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 console.warn('Barcode hash fallback:', e);
                 ctx = { barcodeSig: '', exportJurisdiction: '', exportDocNumber: '', exportC128: '', exportKind: options?.kind || 'pdf417' };
             }
+
+            // Allow free download of an unchanged re-loaded history barcode;
+            // any edit to any field/jurisdiction/Code128 clears this match and requires a Set.
+            if (window._reloadedCleanSignature && ctx && ctx.barcodeSig &&
+                (ctx.barcodeSig === window._reloadedCleanSignature || ctx.barcodeSig === window._reloadedCleanCode128Sig)) {
+                try {
+                    await exportCallback(preparedAsset);
+                    showToast('🛡️ Unchanged re-loaded barcode downloaded free (0 sets deducted)!', 'info');
+                } catch (err) {
+                    showToast('Export failed: ' + err.message, 'error');
+                }
+                return;
+            }
+            window._reloadedCleanSignature = null;
+            window._reloadedCleanCode128Sig = null;
 
             try {
                 const res = await fetch(`${API_BASE}/api/export`, {
