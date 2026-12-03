@@ -879,37 +879,25 @@
                     <button type="button" id="tab-btn-paystack" onclick="switchPayTab('paystack')" class="py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-500 hover:text-slate-700">
                         <span>📱</span>
                         <span>M-Pesa / Cards</span>
-                        <span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Instant</span>
+                        <span class="text-[9px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Coming Soon</span>
                     </button>
                 </div>
 
-                <!-- View 1: M-Pesa & Cards Instant Checkout (IntaSend; Paystack preserved) -->
+                <!-- View 1: Paystack (M-Pesa, Airtel Money, International Cards - Coming Soon) -->
                 <div id="pay-view-paystack" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col gap-3 hidden">
-                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-2 rounded-xl text-xs font-bold">
+                    <div class="flex items-center justify-between bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl text-xs font-bold">
                         <span class="flex items-center gap-1.5">
-                            <span>📱 M-Pesa &amp; International Cards</span>
+                            <span>📱 M-Pesa &amp; Credit Cards</span>
                         </span>
-                        <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-extrabold">Instant Credit</span>
+                        <span class="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-extrabold">Coming Soon</span>
                     </div>
 
-                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col gap-2.5">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="text-slate-500 font-semibold">Total Due:</span>
-                            <div class="flex items-center gap-2">
-                                <span id="paystack-price-usd" class="font-black text-slate-900">$18.00</span>
-                                <span id="paystack-price-kes" class="text-[11px] font-bold text-emerald-700">(~ KES 2,340)</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-xs">
-                            <label for="intasend-currency" class="text-slate-500 font-semibold">Checkout Currency:</label>
-                            <select id="intasend-currency" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none">
-                                <option value="KES" selected>KES (M-Pesa &amp; Local Cards)</option>
-                                <option value="USD">USD (International Cards)</option>
-                            </select>
-                        </div>
-                        <p class="text-[11px] text-slate-500">Pay securely via <strong>M-Pesa STK Push</strong> or <strong>Visa / Mastercard</strong>. Your Barcode Sets are credited automatically upon confirmation.</p>
-                        <button type="button" id="intasend-checkout-btn" onclick="initiateIntasendCheckout()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow flex items-center justify-center gap-1.5 cursor-pointer">
-                            <span>📱💳 Pay Now with M-Pesa / Card &rarr;</span>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center flex flex-col items-center gap-2">
+                        <span class="text-3xl">📱💳</span>
+                        <h4 class="text-xs font-black text-slate-900">Direct M-Pesa &amp; Card Gateway Coming Soon</h4>
+                        <p class="text-[11px] text-slate-500 max-w-sm">M-Pesa and Card checkout are currently undergoing final payment gateway integration. Please select <strong>Cryptocurrency (USDT, BTC, ETH, SOL)</strong> for live automated checkout and immediate file download.</p>
+                        <button type="button" onclick="switchPayTab('crypto')" class="mt-2 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition shadow flex items-center gap-1 cursor-pointer">
+                            <span>🪙 Switch to Instant Crypto &rarr;</span>
                         </button>
                     </div>
                 </div>
