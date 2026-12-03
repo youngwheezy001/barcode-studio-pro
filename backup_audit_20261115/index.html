@@ -13254,12 +13254,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 bwipjs.toCanvas(pdfCanvas, {
                     bcid: 'pdf417',
                     text: item.pdf417_payload,
-                    scale: 4,
+                    scale: 6,
                     columns: cols,
                     eclevel: ecc,
+                    rowheight: ratio,
                     rowmult: ratio,
                     paddingwidth: 8,
-                    paddingheight: 8,
+                    paddingheight: 6,
+                    barcolor: '000000',
                     backgroundcolor: 'ffffff'
                 });
                 const pdfPngUrl = pdfCanvas.toDataURL('image/png');
@@ -13275,11 +13277,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 bwipjs.toCanvas(c128Canvas, {
                     bcid: 'code128',
                     text: code128Val,
-                    scale: 4,
-                    height: 16,
+                    scale: 6,
+                    height: 20,
                     includetext: false,
                     paddingwidth: 8,
-                    paddingheight: 6,
+                    paddingheight: 4,
+                    barcolor: '000000',
                     backgroundcolor: 'ffffff'
                 });
                 const c128PngUrl = c128Canvas.toDataURL('image/png');
@@ -15474,33 +15477,43 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 openAuthModal();
                 return;
             }
-            const multiplier = targetDpi === 600 ? 4 : 2;
+            const c128Scale = targetDpi === 600 ? 6 : 4;
             if (currentTab === 'code128') {
                 checkAndNotifyCode128Omission();
-                const svg = document.getElementById('output-code128');
-                const xml = new XMLSerializer().serializeToString(svg);
-                const svg64 = btoa(unescape(encodeURIComponent(xml)));
-                await new Promise((resolve, reject) => {
-                    const img = new Image();
-                    img.onload = async function() {
-                        try {
-                            const canvas = document.getElementById('hidden-code128-canvas');
-                            canvas.width = Math.max(1, img.width * multiplier);
-                            canvas.height = Math.max(1, img.height * multiplier);
-                            const ctx = canvas.getContext('2d');
-                            ctx.fillStyle = '#FFFFFF';
-                            ctx.fillRect(0, 0, canvas.width, canvas.height);
-                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                            await downloadCanvasAsBlob(canvas, getExportFilename(`${targetDpi}dpi`, 'png'), 'image/png');
-                            resolve();
-                        } catch (e) { reject(e); }
-                    };
-                    img.onerror = () => reject(new Error('Failed to rasterize Code 128 SVG.'));
-                    img.src = 'data:image/svg+xml;base64,' + svg64;
+                const code128Val = (document.getElementById('input-code128')?.value || (typeof resolveCompanionCode128Value === 'function' ? resolveCompanionCode128Value() : '') || '').trim();
+                if (!code128Val) {
+                    showToast('Code 128 payload is empty.', 'warning');
+                    return;
+                }
+                const showText = document.getElementById('tune-128-text')?.checked ?? false;
+                const exportCanvas = document.createElement('canvas');
+                bwipjs.toCanvas(exportCanvas, {
+                    bcid: 'code128',
+                    text: code128Val,
+                    scale: c128Scale,
+                    height: 18,
+                    includetext: showText,
+                    textxalign: 'center',
+                    textsize: 11,
+                    textyoffset: 3,
+                    paddingwidth: 8,
+                    paddingheight: 4,
+                    barcolor: '000000',
+                    textcolor: '000000',
+                    backgroundcolor: 'ffffff'
                 });
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = exportCanvas.width;
+                finalCanvas.height = exportCanvas.height;
+                const ctx = finalCanvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(exportCanvas, 0, 0);
+                await downloadCanvasAsBlob(finalCanvas, getExportFilename(`${targetDpi}dpi`, 'png'), 'image/png');
             } else {
                 const exportCanvas = document.createElement('canvas');
-                const scale = targetDpi === 600 ? 4 : 3;
+                const scale = targetDpi === 600 ? 6 : 4;
                 if (barcode2DType === 'qrcode') {
                     const vcard = getVcardPayload();
                     try {
@@ -15532,8 +15545,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 24,
-                            paddingheight: 16,
+                            paddingwidth: 8,
+                            paddingheight: 6,
+                            barcolor: '000000',
                             backgroundcolor: 'ffffff'
                         });
                     } catch (e) {
@@ -15547,6 +15561,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const fctx = finalCanvas.getContext('2d');
                 fctx.fillStyle = '#FFFFFF';
                 fctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                fctx.imageSmoothingEnabled = false;
                 fctx.drawImage(exportCanvas, 0, 0);
 
                 const label = barcode2DType === 'qrcode' ? `QRCode_${targetDpi}dpi` : `PDF417_${targetDpi}dpi`;
@@ -15563,16 +15578,38 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
             if (currentTab === 'code128') {
                 checkAndNotifyCode128Omission();
-                const srcCanvas = document.getElementById('hidden-code128-canvas');
+                const code128Val = (document.getElementById('input-code128')?.value || (typeof resolveCompanionCode128Value === 'function' ? resolveCompanionCode128Value() : '') || '').trim();
+                if (!code128Val) {
+                    showToast('Code 128 payload is empty.', 'warning');
+                    return;
+                }
+                const showText = document.getElementById('tune-128-text')?.checked ?? false;
+                const srcCanvas = document.createElement('canvas');
+                bwipjs.toCanvas(srcCanvas, {
+                    bcid: 'code128',
+                    text: code128Val,
+                    scale: 4,
+                    height: 18,
+                    includetext: showText,
+                    textxalign: 'center',
+                    textsize: 11,
+                    textyoffset: 3,
+                    paddingwidth: 8,
+                    paddingheight: 4,
+                    barcolor: '000000',
+                    textcolor: '000000',
+                    backgroundcolor: 'ffffff'
+                });
                 const exportCanvas = document.createElement('canvas');
                 exportCanvas.width = srcCanvas.width;
                 exportCanvas.height = srcCanvas.height;
                 const ctx = exportCanvas.getContext('2d');
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                ctx.imageSmoothingEnabled = false;
                 ctx.drawImage(srcCanvas, 0, 0);
 
-                await downloadCanvasAsBlob(exportCanvas, getExportFilename('Code128', 'jpg'), 'image/jpeg', 0.95);
+                await downloadCanvasAsBlob(exportCanvas, getExportFilename('Code128', 'jpg'), 'image/jpeg', 0.98);
             } else {
                 const exportCanvas = document.createElement('canvas');
                 if (barcode2DType === 'qrcode') {
@@ -15581,7 +15618,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         bwipjs.toCanvas(exportCanvas, {
                             bcid: 'qrcode',
                             text: vcard,
-                            scale: 3,
+                            scale: 4,
                             paddingwidth: 8,
                             paddingheight: 8,
                             backgroundcolor: 'ffffff'
@@ -15601,13 +15638,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         bwipjs.toCanvas(exportCanvas, {
                             bcid: 'pdf417',
                             text: payload,
-                            scale: 3,
+                            scale: 4,
                             columns: cols,
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 24,
-                            paddingheight: 16,
+                            paddingwidth: 8,
+                            paddingheight: 6,
+                            barcolor: '000000',
                             backgroundcolor: 'ffffff'
                         });
                     } catch (e) {
@@ -15621,10 +15659,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const fctx = finalCanvas.getContext('2d');
                 fctx.fillStyle = '#FFFFFF';
                 fctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                fctx.imageSmoothingEnabled = false;
                 fctx.drawImage(exportCanvas, 0, 0);
 
                 const label = barcode2DType === 'qrcode' ? 'QRCode' : 'PDF417';
-                await downloadCanvasAsBlob(finalCanvas, getExportFilename(label, 'jpg'), 'image/jpeg', 0.95);
+                await downloadCanvasAsBlob(finalCanvas, getExportFilename(label, 'jpg'), 'image/jpeg', 0.98);
             }
         }
 
@@ -15670,13 +15709,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         bwipjs.toCanvas(exportCanvas, {
                             bcid: 'pdf417',
                             text: payload,
-                            scale: 4,
+                            scale: 6,
                             columns: cols,
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 24,
-                            paddingheight: 16
+                            paddingwidth: 8,
+                            paddingheight: 6,
+                            barcolor: '000000'
                         });
                     } catch (e) {}
                     const imgData = exportCanvas.toDataURL('image/png');
@@ -15699,27 +15739,37 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
             if (currentTab === 'code128') {
                 checkAndNotifyCode128Omission();
-                const svg = document.getElementById('output-code128');
-                const xml = new XMLSerializer().serializeToString(svg);
-                await new Promise((resolve, reject) => {
-                    const img = new Image();
-                    img.onload = function() {
-                        try {
-                            const canvas = document.getElementById('hidden-code128-canvas');
-                            canvas.width = Math.max(1, img.width * 2);
-                            canvas.height = Math.max(1, img.height * 2);
-                            const ctx = canvas.getContext('2d');
-                            ctx.fillStyle = '#FFFFFF';
-                            ctx.fillRect(0, 0, canvas.width, canvas.height);
-                            ctx.drawImage(img, 0, 0);
-                            doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0.25, 0.25, 3.5, 1.5);
-                            triggerSafeBlobDownload(doc.output('blob'), getExportFilename('Label', 'pdf'));
-                            resolve();
-                        } catch (e) { reject(e); }
-                    };
-                    img.onerror = () => reject(new Error('Failed to rasterize Code 128 PDF.'));
-                    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(xml)));
+                const code128Val = (document.getElementById('input-code128')?.value || (typeof resolveCompanionCode128Value === 'function' ? resolveCompanionCode128Value() : '') || '').trim();
+                if (!code128Val) {
+                    showToast('Code 128 payload is empty.', 'warning');
+                    return;
+                }
+                const showText = document.getElementById('tune-128-text')?.checked ?? false;
+                const canvas = document.createElement('canvas');
+                bwipjs.toCanvas(canvas, {
+                    bcid: 'code128',
+                    text: code128Val,
+                    scale: 6,
+                    height: 18,
+                    includetext: showText,
+                    textxalign: 'center',
+                    textsize: 11,
+                    textyoffset: 3,
+                    paddingwidth: 8,
+                    paddingheight: 4,
+                    barcolor: '000000',
+                    textcolor: '000000',
+                    backgroundcolor: 'ffffff'
                 });
+                const cRatio = (canvas.width || 600) / (canvas.height || 180);
+                let cPdfW = 3.6;
+                let cPdfH = cPdfW / cRatio;
+                if (cPdfH > 1.5) {
+                    cPdfH = 1.5;
+                    cPdfW = cPdfH * cRatio;
+                }
+                doc.addImage(canvas.toDataURL('image/png'), 'PNG', (4 - cPdfW) / 2, (2 - cPdfH) / 2, cPdfW, cPdfH);
+                triggerSafeBlobDownload(doc.output('blob'), getExportFilename('Label', 'pdf'));
             } else {
                 const exportCanvas = document.createElement('canvas');
                 if (barcode2DType === 'qrcode') {
@@ -15761,13 +15811,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         bwipjs.toCanvas(exportCanvas, {
                             bcid: 'pdf417',
                             text: payload,
-                            scale: 4,
+                            scale: 6,
                             columns: cols,
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 24,
-                            paddingheight: 16,
+                            paddingwidth: 8,
+                            paddingheight: 6,
+                            barcolor: '000000',
                             backgroundcolor: 'ffffff'
                         });
                     } catch (e) {
@@ -16284,13 +16335,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             bwipjs.toCanvas(pdf600Canvas, {
                 bcid: 'pdf417',
                 text: payload,
-                scale: 4,
+                scale: 6,
                 columns: cols,
                 eclevel: ecc,
                 rowheight: ratio,
                 rowmult: ratio,
-                paddingwidth: 24,
-                paddingheight: 16,
+                paddingwidth: 8,
+                paddingheight: 6,
+                barcolor: '000000',
                 backgroundcolor: 'ffffff'
             });
             const pdf600Blob = await canvasToBlobAsync(pdf600Canvas, 'image/png');
@@ -16323,11 +16375,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             bwipjs.toCanvas(c128Canvas600, {
                 bcid: 'code128',
                 text: code128Val,
-                scale: 4,
-                height: 24,
+                scale: 6,
+                height: 20,
                 includetext: false,
-                paddingwidth: 12,
+                paddingwidth: 8,
                 paddingheight: 4,
+                barcolor: '000000',
                 backgroundcolor: 'ffffff'
             });
             const c128Blob = await canvasToBlobAsync(c128Canvas600, 'image/png');
@@ -17090,47 +17143,69 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
                 // 1. 01_AAMVA_PDF417_HighRes_600DPI_Transparent.png
                 const srcPdf = document.getElementById('output-pdf417');
+                const packPayload = getAamvaPayload();
+                const packJurEl = document.getElementById('aamva-jurisdiction');
+                const packJurKey = packJurEl ? packJurEl.value : 'CT';
+                const packRevInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(packJurKey) : null;
+                const packCols = (packRevInfo && packRevInfo.cols) ? packRevInfo.cols : 12;
+                const packEcc = (packRevInfo && packRevInfo.ecc) ? packRevInfo.ecc : 5;
+                const packRatio = (packRevInfo && packRevInfo.ratio) ? packRevInfo.ratio : 3;
+
                 const cTrans = document.createElement('canvas');
-                cTrans.width = srcPdf.width * 2;
-                cTrans.height = srcPdf.height * 2;
-                const ctxTrans = cTrans.getContext('2d');
-                ctxTrans.imageSmoothingEnabled = false;
-                ctxTrans.drawImage(srcPdf, 0, 0, cTrans.width, cTrans.height);
+                bwipjs.toCanvas(cTrans, {
+                    bcid: 'pdf417',
+                    text: packPayload,
+                    scale: 6,
+                    columns: packCols,
+                    eclevel: packEcc,
+                    rowheight: packRatio,
+                    rowmult: packRatio,
+                    paddingwidth: 8,
+                    paddingheight: 6,
+                    barcolor: '000000'
+                });
                 zip.file(`${prefix}_01_PDF417_600DPI_Transparent.png`, cTrans.toDataURL('image/png').split(',')[1], { base64: true });
 
                 // 2. 02_AAMVA_PDF417_HighRes_600DPI_WhiteBacking.png
                 const cWhite = document.createElement('canvas');
-                cWhite.width = srcPdf.width * 2;
-                cWhite.height = srcPdf.height * 2;
-                const ctxWhite = cWhite.getContext('2d');
-                ctxWhite.fillStyle = '#FFFFFF';
-                ctxWhite.fillRect(0, 0, cWhite.width, cWhite.height);
-                ctxWhite.imageSmoothingEnabled = false;
-                ctxWhite.drawImage(srcPdf, 0, 0, cWhite.width, cWhite.height);
+                bwipjs.toCanvas(cWhite, {
+                    bcid: 'pdf417',
+                    text: packPayload,
+                    scale: 6,
+                    columns: packCols,
+                    eclevel: packEcc,
+                    rowheight: packRatio,
+                    rowmult: packRatio,
+                    paddingwidth: 8,
+                    paddingheight: 6,
+                    barcolor: '000000',
+                    backgroundcolor: 'ffffff'
+                });
                 zip.file(`${prefix}_02_PDF417_600DPI_WhiteBacking.png`, cWhite.toDataURL('image/png').split(',')[1], { base64: true });
 
                 // 3. 03_Companion_1D_Code128_600DPI.png
                 const svg128 = document.getElementById('output-code128');
                 let code128Xml = '';
+                const packCode128Val = (typeof resolveCompanionCode128Value === 'function')
+                    ? String(resolveCompanionCode128Value() || '').trim()
+                    : String(document.getElementById('input-code128')?.value || '').trim();
+                if (packCode128Val) {
+                    const c128 = document.createElement('canvas');
+                    bwipjs.toCanvas(c128, {
+                        bcid: 'code128',
+                        text: packCode128Val,
+                        scale: 6,
+                        height: 20,
+                        includetext: false,
+                        paddingwidth: 8,
+                        paddingheight: 4,
+                        barcolor: '000000',
+                        backgroundcolor: 'ffffff'
+                    });
+                    zip.file(`${prefix}_03_Companion_Code128_600DPI.png`, c128.toDataURL('image/png').split(',')[1], { base64: true });
+                }
                 if (svg128) {
                     code128Xml = new XMLSerializer().serializeToString(svg128);
-                    const c128 = document.createElement('canvas');
-                    c128.width = 1200;
-                    c128.height = 360;
-                    const ctx128 = c128.getContext('2d');
-                    ctx128.fillStyle = '#FFFFFF';
-                    ctx128.fillRect(0, 0, c128.width, c128.height);
-
-                    await new Promise((resolve) => {
-                        const img128 = new Image();
-                        img128.onload = () => {
-                            ctx128.drawImage(img128, 0, 0, c128.width, c128.height);
-                            zip.file(`${prefix}_03_Companion_Code128_600DPI.png`, c128.toDataURL('image/png').split(',')[1], { base64: true });
-                            resolve();
-                        };
-                        img128.onerror = resolve;
-                        img128.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(code128Xml)));
-                    });
                 }
 
                 // 4. 04_AAMVA_PDF417_Scalable_Vector.svg
