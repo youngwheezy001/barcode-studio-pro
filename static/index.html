@@ -4489,11 +4489,21 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                         <span class="text-[9px] bg-white/20 text-white border border-white/30 px-2 py-0.5 rounded-full font-bold">1 TOKEN</span>
                     </button>
 
-                    <!-- Row 3: Dual Barcode Set (Clean 4-File ZIP) & Official ISO Certificate (PDF) -->
-                    <button onclick="secureExport(downloadDualBarcodeBundle, { kind: 'dual', prepareAsset: prepareDualBarcodeBundleAsset })" class="col-span-2 sm:col-span-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold py-2 px-2.5 rounded-xl transition shadow text-xs flex flex-wrap items-center justify-center gap-1.5">
-                        <span class="flex items-center gap-1"><span>🖼️</span><span>Dual Barcode Set</span></span>
-                        <span class="text-[9px] bg-white/20 text-white px-1.5 py-0.2 rounded-full font-medium">PDF417 + Code 128</span>
-                    </button>
+                    <!-- Row 3: Dual Barcode Set (ZIP, Both PNG, Both JPG) & Official ISO Certificate (PDF) -->
+                    <div class="col-span-2 sm:col-span-4 grid grid-cols-4 gap-1.5">
+                        <button onclick="secureExport(downloadDualBarcodeBundle, { kind: 'dual', prepareAsset: prepareDualBarcodeBundleAsset })" class="col-span-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold py-2 px-2 rounded-xl transition shadow text-xs flex flex-col items-center justify-center leading-tight">
+                            <span class="flex items-center gap-1"><span>📦</span><span>Dual Set (.ZIP)</span></span>
+                            <span class="text-[8px] text-emerald-100 font-medium">PDF417 + C128</span>
+                        </button>
+                        <button onclick="secureExport((pa) => downloadDualBarcodeImages('png', pa), { kind: 'dual', prepareAsset: prepareDualBarcodeBundleAsset })" class="col-span-1 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-2 px-1.5 rounded-xl transition shadow text-[11px] flex flex-col items-center justify-center leading-tight" title="Download both PDF417 and Code 128 as 600 DPI PNGs">
+                            <span>🖼️ PNG</span>
+                            <span class="text-[8px] text-emerald-200 font-medium">Both</span>
+                        </button>
+                        <button onclick="secureExport((pa) => downloadDualBarcodeImages('jpg', pa), { kind: 'dual', prepareAsset: prepareDualBarcodeBundleAsset })" class="col-span-1 bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-2 px-1.5 rounded-xl transition shadow text-[11px] flex flex-col items-center justify-center leading-tight" title="Download both PDF417 and Code 128 as 600 DPI JPGs">
+                            <span>🖼️ JPG</span>
+                            <span class="text-[8px] text-teal-200 font-medium">Both</span>
+                        </button>
+                    </div>
 
                     <button onclick="openCertificateModal('aamva')" class="col-span-1 sm:col-span-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black py-2 px-2 rounded-xl transition shadow text-xs flex items-center justify-center gap-1">
                         <span>📜</span>
@@ -13146,12 +13156,18 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             <td class="p-2.5 font-mono text-slate-600">${b.doc_number}</td>
                             <td class="p-2.5 text-slate-500 text-[11px]">${dateStr}</td>
                             <td class="p-2.5">
-                                <div class="flex items-center gap-1.5 flex-wrap">
+                                <div class="flex items-center gap-1 flex-wrap">
                                     <button onclick="reloadBarcodeIntoEditor(${b.id})" class="text-[10px] bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded font-bold transition shadow-xs">
                                         ⚡ Re-load
                                     </button>
-                                    <button onclick="redownloadBarcodeFromHistory(${b.id})" class="text-[10px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded font-bold transition shadow-xs" title="Re-download clean 600 DPI ZIP (0 sets deducted)">
-                                        ⬇️ Re-Download ZIP
+                                    <button onclick="redownloadBarcodeFromHistory(${b.id}, 'zip')" class="text-[10px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded font-bold transition shadow-xs" title="Re-download clean 600 DPI ZIP (0 sets deducted)">
+                                        ⬇️ ZIP
+                                    </button>
+                                    <button onclick="redownloadBarcodeFromHistory(${b.id}, 'png')" class="text-[10px] bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded font-bold transition shadow-xs" title="Re-download both PDF417 + Code 128 as 600 DPI PNGs (0 sets deducted)">
+                                        🖼️ PNG
+                                    </button>
+                                    <button onclick="redownloadBarcodeFromHistory(${b.id}, 'jpg')" class="text-[10px] bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded font-bold transition shadow-xs" title="Re-download both PDF417 + Code 128 as 600 DPI JPGs (0 sets deducted)">
+                                        🖼️ JPG
                                     </button>
                                     <button onclick="deleteUserBarcode(${b.id})" class="text-[10px] text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-1.5 py-0.5 rounded transition">
                                         &times;
@@ -13227,19 +13243,94 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             showToast(`Re-loaded ${item.holder_name} (#${item.id}) into the editor!`, 'success');
         }
 
-        async function redownloadBarcodeFromHistory(barcodeId) {
+        function reconstructHistoryPdf417Payload(item) {
+            if (item && item.pdf417_payload && String(item.pdf417_payload).trim()) {
+                return String(item.pdf417_payload);
+            }
+            const fieldIds = [
+                'aamva-jurisdiction', 'aamva-first', 'aamva-last', 'aamva-middle',
+                'aamva-dob', 'aamva-exp', 'aamva-issued', 'aamva-id',
+                'aamva-street', 'aamva-city', 'aamva-state', 'aamva-zip',
+                'aamva-sex', 'aamva-eyes', 'aamva-height', 'aamva-weight',
+                'aamva-hair', 'aamva-class', 'aamva-dcf', 'aamva-dck', 'aamva-audit'
+            ];
+            const snapshot = {};
+            fieldIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) snapshot[id] = el.value;
+            });
+            try {
+                let f = {};
+                if (item && item.form_data) {
+                    try { f = JSON.parse(item.form_data) || {}; } catch (e) { f = {}; }
+                }
+                const jurEl = document.getElementById('aamva-jurisdiction');
+                const rawJur = String(f.jurisdiction || (item && item.jurisdiction) || 'CT').toUpperCase();
+                if (jurEl) {
+                    const hasOpt = Array.from(jurEl.options || []).some(o => o.value === rawJur);
+                    jurEl.value = hasOpt ? rawJur : 'CT';
+                }
+                const parts = String((item && item.holder_name) || '').trim().split(/\s+/);
+                const fallbackFirst = parts[0] || 'JOHN';
+                const fallbackLast = parts.length > 1 ? parts.slice(1).join(' ') : 'DOE';
+
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && String(v).trim() !== '') el.value = v; };
+                setVal('aamva-first', f.firstName || fallbackFirst);
+                setVal('aamva-last', f.lastName || fallbackLast);
+                if (f.middleName !== undefined) setVal('aamva-middle', f.middleName);
+                if (f.dob) setVal('aamva-dob', f.dob);
+                if (f.exp) setVal('aamva-exp', f.exp);
+                if (f.issued) setVal('aamva-issued', f.issued);
+                setVal('aamva-id', f.docNum || (item && item.doc_number) || '00000000');
+                if (f.street) setVal('aamva-street', f.street);
+                if (f.city) setVal('aamva-city', f.city);
+                if (f.state) setVal('aamva-state', f.state);
+                if (f.zip) setVal('aamva-zip', f.zip);
+                if (f.sex) {
+                    const s = String(f.sex).toUpperCase();
+                    setVal('aamva-sex', (s === '2' || s === 'F' || s === 'FEMALE') ? '2' : (s === '9' || s === 'X') ? '9' : '1');
+                }
+                if (f.eyeColor) setVal('aamva-eyes', f.eyeColor);
+                if (f.height) {
+                    const rawH = String(f.height).replace(/[^\d]/g, '');
+                    const inches = parseInt(rawH, 10) || 68;
+                    setVal('aamva-height', String(inches).padStart(3, '0') + ' IN');
+                }
+                if (f.weight) setVal('aamva-weight', f.weight);
+                if (f.hairColor) setVal('aamva-hair', f.hairColor);
+                if (f.classType) setVal('aamva-class', f.classType);
+                if (f.dcf) setVal('aamva-dcf', f.dcf);
+                if (f.dck || (item && item.code128_payload)) setVal('aamva-dck', f.dck || item.code128_payload);
+                if (f.audit) setVal('aamva-audit', f.audit);
+
+                if (typeof getAamvaPayload === 'function') {
+                    const rebuilt = getAamvaPayload();
+                    if (rebuilt && String(rebuilt).trim()) return String(rebuilt);
+                }
+            } finally {
+                fieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && Object.prototype.hasOwnProperty.call(snapshot, id)) el.value = snapshot[id];
+                });
+            }
+            return '';
+        }
+
+        async function redownloadBarcodeFromHistory(barcodeId, format = 'zip') {
             const item = cachedUserBarcodes.find(x => x.id === barcodeId);
             if (!item) return;
-            if (!item.pdf417_payload) {
-                showToast('Saved PDF417 payload missing for this entry.', 'error');
+            const resolvedPdf417Payload = reconstructHistoryPdf417Payload(item);
+            if (!resolvedPdf417Payload) {
+                showToast('Unable to reconstruct PDF417 payload for this entry.', 'error');
                 return;
             }
-            if (typeof JSZip === 'undefined' || typeof bwipjs === 'undefined' || !window.jspdf) {
+            if (typeof bwipjs === 'undefined' || (format === 'zip' && (typeof JSZip === 'undefined' || !window.jspdf))) {
                 showToast('Export libraries are still loading, please try again.', 'error');
                 return;
             }
             try {
-                showToast(`Preparing free re-download ZIP for #${item.id}...`, 'info');
+                const fmtLabel = format === 'png' ? 'PNGs' : (format === 'jpg' ? 'JPGs' : 'ZIP');
+                showToast(`Preparing free re-download ${fmtLabel} for #${item.id}...`, 'info');
                 const jur = (item.jurisdiction || 'US').toUpperCase();
                 const safeHolder = String(item.holder_name || 'BARCODE').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'BARCODE';
                 const safeDoc = String(item.doc_number || item.id).replace(/[^A-Za-z0-9]+/g, '_') || String(item.id);
@@ -13253,7 +13344,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const pdfCanvas = document.createElement('canvas');
                 bwipjs.toCanvas(pdfCanvas, {
                     bcid: 'pdf417',
-                    text: item.pdf417_payload,
+                    text: resolvedPdf417Payload,
                     scale: 6,
                     columns: cols,
                     eclevel: ecc,
@@ -13264,13 +13355,6 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     barcolor: '000000',
                     backgroundcolor: 'ffffff'
                 });
-                const pdfPngUrl = pdfCanvas.toDataURL('image/png');
-                const pdfPngBlob = await (await fetch(pdfPngUrl)).blob();
-
-                const { jsPDF } = window.jspdf;
-                const pDoc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [pdfCanvas.width * 0.75 + 40, pdfCanvas.height * 0.75 + 40] });
-                pDoc.addImage(pdfPngUrl, 'PNG', 20, 20, pdfCanvas.width * 0.75, pdfCanvas.height * 0.75);
-                const pdfPdfBlob = pDoc.output('blob');
 
                 const code128Val = String(item.code128_payload || item.doc_number || '00000000').trim();
                 const c128Canvas = document.createElement('canvas');
@@ -13285,6 +13369,40 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     barcolor: '000000',
                     backgroundcolor: 'ffffff'
                 });
+
+                if (format === 'png' || format === 'jpg') {
+                    const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+                    const ext = format === 'jpg' ? 'jpg' : 'png';
+                    const toCleanBlob = async (srcCanvas) => {
+                        const out = document.createElement('canvas');
+                        out.width = srcCanvas.width;
+                        out.height = srcCanvas.height;
+                        const octx = out.getContext('2d');
+                        octx.fillStyle = '#FFFFFF';
+                        octx.fillRect(0, 0, out.width, out.height);
+                        octx.imageSmoothingEnabled = false;
+                        octx.drawImage(srcCanvas, 0, 0);
+                        const dataUrl = out.toDataURL(mime, 0.98);
+                        return await (await fetch(dataUrl)).blob();
+                    };
+                    const pdfImgBlob = await toCleanBlob(pdfCanvas);
+                    const c128ImgBlob = await toCleanBlob(c128Canvas);
+                    triggerSafeBlobDownload(pdfImgBlob, `${prefix}_PDF417_600DPI.${ext}`);
+                    setTimeout(() => {
+                        triggerSafeBlobDownload(c128ImgBlob, `${prefix}_Code128_600DPI.${ext}`);
+                    }, 300);
+                    showToast(`Re-downloaded both PDF417 + Code 128 (${ext.toUpperCase()}) with 0 sets deducted!`, 'success');
+                    return;
+                }
+
+                const pdfPngUrl = pdfCanvas.toDataURL('image/png');
+                const pdfPngBlob = await (await fetch(pdfPngUrl)).blob();
+
+                const { jsPDF } = window.jspdf;
+                const pDoc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [pdfCanvas.width * 0.75 + 40, pdfCanvas.height * 0.75 + 40] });
+                pDoc.addImage(pdfPngUrl, 'PNG', 20, 20, pdfCanvas.width * 0.75, pdfCanvas.height * 0.75);
+                const pdfPdfBlob = pDoc.output('blob');
+
                 const c128PngUrl = c128Canvas.toDataURL('image/png');
                 const c128PngBlob = await (await fetch(c128PngUrl)).blob();
 
@@ -16416,8 +16534,51 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 zipBlob,
                 filename: `${prefix}_Dual_Barcode_Set.zip`,
                 code128Val,
-                prefix
+                prefix,
+                pdf600Canvas,
+                c128Canvas600
             };
+        }
+
+        // Download both PDF417 + Code 128 directly as 600 DPI PNG or JPG files (no ZIP needed)
+        async function downloadDualBarcodeImages(format = 'png', preparedAsset) {
+            checkAndNotifyCode128Omission();
+            const isPrivileged = currentUser && (currentUser.role === 'admin' || currentUser.role === 'pro_user' || (currentUser.tokens >= 1000));
+            const hasSets = currentUser && (isPrivileged || currentUser.tokens > 0 || hasLiveActiveSetGrace());
+            if (!preparedAsset && !hasSets) {
+                showToast('Export requires active Barcode Sets. Please purchase sets to download.', 'warning');
+                if (!currentUser) openAuthModal(); else openTokenModal();
+                return;
+            }
+            try {
+                const asset = (preparedAsset && preparedAsset.pdf600Canvas && preparedAsset.c128Canvas600)
+                    ? preparedAsset
+                    : await prepareDualBarcodeBundleAsset();
+                const ext = format === 'jpg' ? 'jpg' : 'png';
+                const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+                const toCleanBlob = async (srcCanvas) => {
+                    const out = document.createElement('canvas');
+                    out.width = srcCanvas.width;
+                    out.height = srcCanvas.height;
+                    const octx = out.getContext('2d');
+                    octx.fillStyle = '#FFFFFF';
+                    octx.fillRect(0, 0, out.width, out.height);
+                    octx.imageSmoothingEnabled = false;
+                    octx.drawImage(srcCanvas, 0, 0);
+                    return await canvasToBlobAsync(out, mime, 0.98);
+                };
+                const pdfBlob = await toCleanBlob(asset.pdf600Canvas);
+                const c128Blob = await toCleanBlob(asset.c128Canvas600);
+                triggerSafeBlobDownload(pdfBlob, `${asset.prefix}_PDF417_600DPI.${ext}`);
+                setTimeout(() => {
+                    triggerSafeBlobDownload(c128Blob, `${asset.prefix}_Code128_600DPI.${ext}`);
+                }, 300);
+                showToast(`Downloaded both PDF417 + Code 128 (${ext.toUpperCase()})!`, 'success');
+            } catch (err) {
+                console.error('Dual Barcode image export error:', err);
+                showToast('Failed to export Dual Barcode images: ' + err.message, 'error');
+                throw err;
+            }
         }
 
         // Download clean 4-file Dual Barcode Set ZIP (PDF417_600DPI.png, PDF417.pdf, Code128_600DPI.png, Code128.pdf)
