@@ -515,8 +515,9 @@
 
                     <!-- Instant Search Input -->
                     <div class="sm:col-span-5 relative">
-                        <input type="text" id="psd-search-input" oninput="searchPsdTemplates(this.value)" placeholder="Instant search (e.g. Texas, CA, NY, UK, 1040)..." class="w-full text-xs px-3 py-1.5 pl-8 rounded-lg border border-slate-200 focus:outline-none focus:border-purple-500 shadow-xs">
+                        <input type="text" id="psd-search-input" autocomplete="off" oninput="searchPsdTemplates(this.value)" placeholder="Instant search (e.g. Texas, CA, NY, UK, 1040)..." class="w-full text-xs px-3 py-1.5 pl-8 pr-7 rounded-lg border border-slate-200 focus:outline-none focus:border-purple-500 shadow-xs">
                         <span class="absolute left-2.5 top-2 text-xs text-slate-400">🔍</span>
+                        <button type="button" id="psd-search-clear-btn" onclick="document.getElementById('psd-search-input').value=''; searchPsdTemplates('');" class="hidden absolute right-2 top-1.5 text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer" title="Clear search">&times;</button>
                     </div>
                 </div>
             </div>
@@ -14232,18 +14233,33 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     activeBtn.className = 'psd-filter-btn px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold transition shadow-xs whitespace-nowrap';
                 }
             }
-            searchPsdTemplates();
+            const visible = searchPsdTemplates();
+            const searchInput = document.getElementById('psd-search-input');
+            if (visible === 0 && cat !== 'purchased' && searchInput && searchInput.value.trim() !== '') {
+                searchInput.value = '';
+                searchPsdTemplates('');
+            }
         }
 
         function filterPsdContinent(continent) {
             activeContinentFilter = continent || 'all';
             populateRegionFilterDropdown(cachedMarketProducts, activeContinentFilter);
-            searchPsdTemplates();
+            const visible = searchPsdTemplates();
+            const searchInput = document.getElementById('psd-search-input');
+            if (visible === 0 && activePsdCategory !== 'purchased' && searchInput && searchInput.value.trim() !== '') {
+                searchInput.value = '';
+                searchPsdTemplates('');
+            }
         }
 
         function filterPsdRegion(region) {
             activeRegionFilter = region || 'all';
-            searchPsdTemplates();
+            const visible = searchPsdTemplates();
+            const searchInput = document.getElementById('psd-search-input');
+            if (visible === 0 && activePsdCategory !== 'purchased' && searchInput && searchInput.value.trim() !== '') {
+                searchInput.value = '';
+                searchPsdTemplates('');
+            }
         }
 
         function matchesMarketTerm(card, variant) {
@@ -14259,6 +14275,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         function searchPsdTemplates(query) {
             const input = document.getElementById('psd-search-input');
             const rawQ = ((query !== undefined ? query : (input ? input.value : '')) || '').toLowerCase().trim();
+            const clearBtn = document.getElementById('psd-search-clear-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !rawQ);
             const terms = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
 
             // Instantaneously expand each keyword using bi-directional alias map
@@ -14373,6 +14391,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             } else if (emptyEl) {
                 emptyEl.style.display = 'none';
             }
+            return visibleCount;
         }
 
         function clearMarketSearch() {
