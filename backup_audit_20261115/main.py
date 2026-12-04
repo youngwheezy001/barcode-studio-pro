@@ -5973,6 +5973,22 @@ def get_autonomous_market_products(force_refresh: bool = False):
         dynamic_products = []
         by_id = {}
 
+        # Index lightweight preview images (e.g. previews/<stem>.webp or <stem>_preview.jpg) in the same R2 pass
+        preview_image_map = {}
+        PREVIEW_IMAGE_EXTS = {"WEBP", "JPG", "JPEG", "PNG"}
+        for item in raw_items:
+            p_key = item.get("Key", "")
+            p_size = item.get("Size", 0)
+            if not p_key or p_key.endswith("/") or p_size == 0:
+                continue
+            p_base = os.path.basename(p_key)
+            p_stem, p_ext = os.path.splitext(p_base)
+            if p_ext.lstrip(".").upper() in PREVIEW_IMAGE_EXTS:
+                norm_stem = re.sub(r'(_preview|-preview|_thumb|-thumb)$', '', p_stem.lower()).strip()
+                if norm_stem:
+                    preview_image_map[norm_stem] = p_key
+                preview_image_map[p_stem.lower()] = p_key
+
         for item in raw_items:
             file_key = item.get("Key", "")
             file_size = item.get("Size", 0)
@@ -6065,6 +6081,19 @@ def get_autonomous_market_products(force_refresh: bool = False):
             # Stable unique ID
             prod_id = "r2_" + hashlib.md5(file_key.encode("utf-8")).hexdigest()[:12]
 
+            # Match optional lightweight preview thumbnail in R2 (0 extra API calls)
+            preview_url = ""
+            matched_preview_key = preview_image_map.get(stem.lower()) or preview_image_map.get(clean_stem.lower())
+            if matched_preview_key:
+                try:
+                    preview_url = client.generate_presigned_url(
+                        "get_object",
+                        Params={"Bucket": bucket, "Key": matched_preview_key},
+                        ExpiresIn=3600
+                    )
+                except Exception:
+                    preview_url = ""
+
             product_obj = {
                 "id": prod_id,
                 "title": clean_title,
@@ -6078,6 +6107,7 @@ def get_autonomous_market_products(force_refresh: bool = False):
                 "price_kes": price_kes,
                 "last_modified": last_mod_str,
                 "r2_key": file_key,
+                "preview_url": preview_url,
                 "tags": auto_tags,
                 "description": auto_desc,
                 "state": state_match,
