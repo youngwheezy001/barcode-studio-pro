@@ -13910,23 +13910,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         }
 
         function resolvePsdFallbackTemplateImage(product) {
-            if (!product || product.category !== 'section1') return '';
-            try {
-                const stName = String(product.state || '').trim().toLowerCase();
-                if (!stName) return '';
-                if (typeof STATE_CARD_TEMPLATES === 'object' && STATE_CARD_TEMPLATES) {
-                    for (const [k, v] of Object.entries(STATE_CARD_TEMPLATES)) {
-                        const meta = (typeof CARD_BACK_METADATA === 'object' && CARD_BACK_METADATA) ? CARD_BACK_METADATA[k] : null;
-                        if ((meta && meta.name && meta.name.toLowerCase() === stName) || k.toLowerCase() === stName) {
-                            return '/static/' + String(v).replace(/^\/+/, '');
-                        }
-                    }
-                }
-                const slugGuess = stName.replace(/\s+/g, '_') + '_back.webp';
-                return '/static/card_templates/' + slugGuess;
-            } catch (e) {
-                return '';
-            }
+            return '';
         }
 
         function openPsdPreviewModal(productId) {

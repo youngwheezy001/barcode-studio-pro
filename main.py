@@ -5792,13 +5792,22 @@ def detect_geo_metadata(file_key: str, filename: str) -> tuple[str, str, str]:
 
     return detected_state, detected_country, detected_continent
 
-def generate_autonomous_file_description(file_key: str, filename: str, ext_clean: str, category: str, size_formatted: str) -> tuple[str, list[str]]:
+def generate_autonomous_file_description(
+    file_key: str,
+    filename: str,
+    ext_clean: str,
+    category: str,
+    size_formatted: str,
+    clean_title: str = "",
+    is_merged_pair: bool = False
+) -> tuple[str, list[str]]:
     """
     Autonomously analyzes the file name, directory path, extension, and category to generate
-    an informative, professional brief description and contextual tags for the marketplace card.
+    a distinct, file-specific description and contextual tags for each marketplace card.
     """
     lower = (file_key + " " + filename).lower()
     state, country, continent = detect_geo_metadata(file_key, filename)
+    label = clean_title or os.path.splitext(filename)[0].replace("_", " ").replace("-", " ").strip()
 
     geo_tags = []
     if state:
@@ -5808,46 +5817,55 @@ def generate_autonomous_file_description(file_key: str, filename: str, ext_clean
     if continent and continent != "Global":
         geo_tags.append(continent)
 
+    if is_merged_pair or ("front" in lower and "back" in lower) or "front&back" in lower or "frontback" in lower:
+        side_note = "Complete Front & Back dual-sided package"
+    elif "back" in lower and "front" not in lower:
+        side_note = "Back-side layout edition (2D barcode, magstripe & fine-print alignment)"
+    elif "front" in lower and "back" not in lower:
+        side_note = "Front-side layout edition (portrait smart object, signature & security overlays)"
+    else:
+        side_note = f"{label} edition"
+
     # 1. Section 1: Driver Licenses & ID Cards
     if category == "section1":
         loc_str = state or country or "Jurisdiction"
         if "passport" in lower:
-            desc = f"Official-specification {loc_str} passport biographical data page master template in layered {ext_clean} format ({size_formatted}). Fully calibrated with ICAO Doc 9303 machine-readable zone (MRZ) type-3 guidelines, UV watermark overlay layers, fine-line guilloche security backgrounds, and ghost portrait alignment placeholders."
+            desc = f"{label} ({size_formatted} {ext_clean}) — {loc_str} passport biographical page template with ICAO 9303 MRZ guidelines, UV overlay layers, and portrait smart objects."
             tags = geo_tags + ["Passport Template", "ICAO MRZ Zone", "300 DPI", f"Layered {ext_clean}"]
         elif "badge" in lower or "credential" in lower:
-            desc = f"Commercial-grade {loc_str} identification credential and security access badge template in layered {ext_clean} format ({size_formatted}). Includes smart object portrait placeholders, guilloche microprint borders, magnetic stripe alignment, and 1D/2D barcode positioning zones."
+            desc = f"{label} ({size_formatted} {ext_clean}) — {loc_str} security credential & badge template with photo placeholder, microprint borders, and barcode zone."
             tags = geo_tags + ["ID Badge", "Security Credential", "Smart Objects", f"Layered {ext_clean}"]
         else:
-            desc = f"Master dual-sided {loc_str} driver license and Real ID master template in 300 DPI high-definition layered {ext_clean} format ({size_formatted}). Includes authentic front & back artboards with smart object photo & signature layers, official font alignment guidelines, security microprint borders, and precision 2D PDF417 / magnetic stripe barcode blocks."
-            tags = geo_tags + ["Driver License", "Real ID Compliant", "Front & Back", "Smart Objects", f"300 DPI {ext_clean}"]
+            desc = f"{label} ({size_formatted} {ext_clean}) — {side_note} for {loc_str}, calibrated at 300 DPI with editable smart objects, authentic typography, and AAMVA barcode zones."
+            tags = geo_tags + ["Driver License", "Real ID Compliant", "Front & Back" if is_merged_pair else "Smart Objects", f"300 DPI {ext_clean}"]
         return desc, tags
 
     # 2. Section 2: Utility Bills & Bank Statements (PDF & Word Documents)
     elif category == "section2":
         loc_str = state or country or "Standard"
         if any(w in lower for w in ["bank", "statement", "financial", "ledger", "account"]):
-            desc = f"Authentic {loc_str} commercial bank account statement and financial proof document in editable {ext_clean} format ({size_formatted}). Features itemized monthly transaction ledger, running balances, account summary tables, official bank letterhead styling, and customizable institution branding."
+            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} bank statement template featuring itemized transaction tables, summary balances, and letterhead formatting."
             tags = geo_tags + ["Bank Statement", "Proof of Funds", "Financial Proof", f"{ext_clean} Document"]
         elif any(w in lower for w in ["utility", "electric", "water", "gas", "power", "bill", "energy", "hydro"]):
-            desc = f"Fully editable proof-of-address {loc_str} utility statement document provided in structured {ext_clean} format ({size_formatted}). Includes meter reading consumption charts, billing periods, account numbers, official service address blocks, and tear-off payment remittance slip."
+            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} proof-of-address utility statement with usage charts, billing cycle details, and payment remittance slip."
             tags = geo_tags + ["Utility Bill", "Proof of Address", "Meter Readings", f"{ext_clean} Document"]
         elif any(w in lower for w in ["invoice", "receipt", "billing", "order"]):
-            desc = f"Commercial-grade {loc_str} billing invoice and verified payment receipt document in clean {ext_clean} format ({size_formatted}). Formatted with customizable line items, subtotal & tax calculation tables, payment terms, and vendor remittance stubs."
+            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} billing invoice & receipt layout with itemized line tables, tax calculations, and vendor header."
             tags = geo_tags + ["Commercial Invoice", "Payment Receipt", "Itemized Table", f"{ext_clean} Document"]
         elif any(w in lower for w in ["paystub", "payroll", "salary", "wage"]):
-            desc = f"Detailed {loc_str} payroll earnings statement and paystub document in fillable {ext_clean} format ({size_formatted}). Includes gross-to-net salary tables, statutory tax deductions, YTD totals, and employer header blocks."
+            desc = f"{label} ({size_formatted} {ext_clean}) — Fillable {loc_str} payroll earnings statement with gross-to-net breakdown, statutory deductions, and YTD totals."
             tags = geo_tags + ["Paystub", "Proof of Income", "Earnings Statement", f"{ext_clean} Document"]
         elif any(w in lower for w in ["tax", "1040", "w2", "w-2", "schedule"]):
-            desc = f"Official-specification {loc_str} federal and state tax verification document in editable {ext_clean} format ({size_formatted}). Features standard IRS line item fields, calculation tables, and tax preparation summary sections."
+            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} tax return / verification form with standard line-item fields and calculation summary."
             tags = geo_tags + ["Tax Return", "IRS 1040 / W-2", "Proof of Income", f"{ext_clean} Document"]
         else:
-            desc = f"Professional editable business document and verification proof ({loc_str}) in clean {ext_clean} format ({size_formatted}). Features structured text layouts, fillable table sections, and official letterhead guidelines."
+            desc = f"{label} ({size_formatted} {ext_clean}) — Structured {loc_str} verification document with editable text blocks, formatted tables, and clean print layout."
             tags = geo_tags + ["Official Document", "Verification Proof", "Editable", f"{ext_clean} Format"]
         return desc, tags
 
     # 3. AI Training Answers & Assessment Guides
     elif category == "ai_training":
-        desc = f"Verified qualification assessment answer key and evaluation guide for AI data annotation screening in complete {ext_clean} format ({size_formatted}). Includes verified prompt justifications, benchmark criteria, and step-by-step scoring guidance."
+        desc = f"{label} ({size_formatted} {ext_clean}) — Qualification assessment answer key & evaluation guide with prompt justifications and scoring benchmarks."
         tags = ["AI Training", "Assessment Answers", "Exam Guide", f"{ext_clean} Format"]
         return desc, tags
 
@@ -5989,7 +6007,99 @@ def get_autonomous_market_products(force_refresh: bool = False):
                     preview_image_map[norm_stem] = p_key
                 preview_image_map[p_stem.lower()] = p_key
 
+        # 1. Deduplicate exact ETag copies (keep cleanest filename) & detect MD Front+Back pair
+        def _key_quality_score(k: str) -> tuple:
+            base = os.path.basename(k)
+            has_copy_num = 1 if re.search(r'\(\d+\)', base) else 0
+            has_plus_prefix = 1 if base.startswith('+') else 0
+            is_numeric_id = 1 if re.match(r'^\d+_\d{8,}', base) else 0
+            return (has_copy_num, has_plus_prefix, is_numeric_id, -len(base), k)
+
+        best_by_etag = {}
+        md_pair = {}
         for item in raw_items:
+            file_key = item.get("Key", "")
+            file_size = item.get("Size", 0)
+            if not file_key or file_key.endswith("/") or file_size == 0:
+                continue
+            ext_clean = os.path.splitext(file_key)[1].lstrip(".").upper()
+            if ext_clean not in {"PSD", "PSB", "PDF", "DOC", "DOCX", "ZIP", "RAR", "7Z"}:
+                continue
+            if file_key == "MD-Driver-License-qnljs8/MDFRONT.psd":
+                md_pair["front"] = item
+                continue
+            if file_key == "MD-Driver-License-qnljs8/MDBACK.psd":
+                md_pair["back"] = item
+                continue
+            etag = (item.get("ETag") or "").strip('"')
+            if etag:
+                prev_best = best_by_etag.get(etag)
+                if not prev_best or _key_quality_score(file_key) < _key_quality_score(prev_best.get("Key", "")):
+                    best_by_etag[etag] = item
+            else:
+                best_by_etag[f"noetag_{file_key}"] = item
+
+        deduped_items = list(best_by_etag.values())
+
+        # Merge MD Front + Back into one dual-sided product
+        if "front" in md_pair and "back" in md_pair:
+            f_item = md_pair["front"]
+            b_item = md_pair["back"]
+            merged_size = (f_item.get("Size", 0) or 0) + (b_item.get("Size", 0) or 0)
+            merged_size_fmt = format_file_size(merged_size)
+            merged_key = f_item["Key"]
+            merged_id = "r2_" + hashlib.md5(merged_key.encode("utf-8")).hexdigest()[:12]
+            merged_title = "Maryland Driver License & ID (Front & Back)"
+            merged_desc, merged_tags = generate_autonomous_file_description(
+                merged_key,
+                "Maryland_Driver_License_Front_Back.zip",
+                "PSD",
+                "section1",
+                merged_size_fmt,
+                clean_title=merged_title,
+                is_merged_pair=True
+            )
+            merged_preview_url = ""
+            m_prev_key = preview_image_map.get("md_front_back_merged") or preview_image_map.get(hashlib.md5(merged_key.encode("utf-8")).hexdigest()[:12])
+            if m_prev_key:
+                try:
+                    merged_preview_url = client.generate_presigned_url(
+                        "get_object",
+                        Params={"Bucket": bucket, "Key": m_prev_key},
+                        ExpiresIn=3600
+                    )
+                except Exception:
+                    merged_preview_url = ""
+            last_mod = f_item.get("LastModified")
+            merged_obj = {
+                "id": merged_id,
+                "title": merged_title,
+                "filename": "Maryland_Driver_License_Front_Back.zip",
+                "category": "section1",
+                "category_label": SECTION_LABELS.get("section1", "💳 DL"),
+                "format": f"300 DPI Layered PSD (Front & Back) ({merged_size_fmt})",
+                "file_size": merged_size,
+                "file_size_formatted": merged_size_fmt,
+                "price_usd": 6.00,
+                "price_kes": 780,
+                "last_modified": last_mod.strftime("%b %d, %Y") if hasattr(last_mod, "strftime") else "Recent",
+                "r2_key": merged_key,
+                "r2_keys": [f_item["Key"], b_item["Key"]],
+                "preview_url": merged_preview_url,
+                "tags": merged_tags,
+                "description": merged_desc,
+                "state": "Maryland",
+                "country": "United States",
+                "continent": "North America"
+            }
+            dynamic_products.append(merged_obj)
+            by_id[merged_id] = merged_obj
+        else:
+            for k in ("front", "back"):
+                if k in md_pair:
+                    deduped_items.append(md_pair[k])
+
+        for item in deduped_items:
             file_key = item.get("Key", "")
             file_size = item.get("Size", 0)
             last_modified = item.get("LastModified")
@@ -6076,14 +6186,19 @@ def get_autonomous_market_products(force_refresh: bool = False):
                 price_usd, price_kes = calculate_price_by_heaviness(file_size)
 
             # Autonomous contextual description and tags generated from file metadata
-            auto_desc, auto_tags = generate_autonomous_file_description(file_key, filename, ext_clean, category, size_formatted)
+            auto_desc, auto_tags = generate_autonomous_file_description(file_key, filename, ext_clean, category, size_formatted, clean_title=clean_title)
 
             # Stable unique ID
             prod_id = "r2_" + hashlib.md5(file_key.encode("utf-8")).hexdigest()[:12]
+            key_hash = hashlib.md5(file_key.encode("utf-8")).hexdigest()[:12]
 
             # Match optional lightweight preview thumbnail in R2 (0 extra API calls)
             preview_url = ""
-            matched_preview_key = preview_image_map.get(stem.lower()) or preview_image_map.get(clean_stem.lower())
+            matched_preview_key = (
+                preview_image_map.get(key_hash)
+                or preview_image_map.get(stem.lower())
+                or preview_image_map.get(clean_stem.lower())
+            )
             if matched_preview_key:
                 try:
                     preview_url = client.generate_presigned_url(
@@ -6258,6 +6373,24 @@ def download_market_product_direct(
 
     if client and bucket:
         try:
+            r2_keys = prod.get("r2_keys") or [prod["r2_key"]]
+            if len(r2_keys) > 1:
+                zip_buf = io.BytesIO()
+                with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_STORED) as zf:
+                    for rk in r2_keys:
+                        obj = client.get_object(Bucket=bucket, Key=rk)
+                        zf.writestr(os.path.basename(rk), obj["Body"].read())
+                zip_bytes = zip_buf.getvalue()
+                return StreamingResponse(
+                    io.BytesIO(zip_bytes),
+                    media_type="application/zip",
+                    headers={
+                        "Content-Disposition": f'attachment; filename="{filename}"',
+                        "Content-Length": str(len(zip_bytes)),
+                        "Cache-Control": "private, no-cache, no-store, must-revalidate",
+                    }
+                )
+
             r2_obj = client.get_object(Bucket=bucket, Key=prod["r2_key"])
             content_type = r2_obj.get("ContentType") or "application/octet-stream"
             content_length = r2_obj.get("ContentLength")
