@@ -696,6 +696,56 @@
         </div>
     </div>
 
+    <!-- PSD Market Instant Zero-Lag Commodity Preview Modal -->
+    <div id="psd-preview-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4" onclick="if (event.target === this) closePsdPreviewModal()">
+        <div class="bg-white border border-slate-200 p-4 sm:p-6 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto flex flex-col gap-4 animate-in fade-in zoom-in duration-150">
+            <div class="flex justify-between items-start gap-3 border-b border-slate-200 pb-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                        <span id="psd-preview-cat-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border bg-purple-100 text-purple-800 border-purple-200">Asset</span>
+                        <span id="psd-preview-geo-badge" class="hidden text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200"></span>
+                        <span id="psd-preview-size-badge" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200"></span>
+                    </div>
+                    <h3 id="psd-preview-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Asset Preview</h3>
+                </div>
+                <button type="button" onclick="closePsdPreviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-base transition cursor-pointer shrink-0">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Instant Visual Preview Stage -->
+            <div id="psd-preview-stage" class="relative w-full min-h-[220px] sm:min-h-[270px] bg-slate-900 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center p-4 select-none">
+                <div class="text-slate-400 text-xs">Loading instant preview...</div>
+            </div>
+
+            <!-- Description & Specs -->
+            <div class="flex flex-col gap-2">
+                <p id="psd-preview-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-600">
+                    <span class="font-bold text-slate-700">Format:</span>
+                    <span id="psd-preview-format" class="bg-slate-100 px-2 py-0.5 rounded border border-slate-200 font-semibold"></span>
+                </div>
+                <div id="psd-preview-tags" class="flex flex-wrap gap-1 text-[10px] text-slate-500"></div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="border-t border-slate-200 pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div>
+                    <span id="psd-preview-price-usd" class="text-lg font-extrabold text-slate-900">$6.00</span>
+                    <span id="psd-preview-price-kes" class="text-[11px] text-slate-500 ml-1.5"></span>
+                </div>
+                <div class="flex items-center gap-2 justify-end">
+                    <button type="button" onclick="closePsdPreviewModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                        Back to Market
+                    </button>
+                    <button type="button" id="psd-preview-buy-btn" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition shadow flex items-center gap-1.5 cursor-pointer">
+                        <span>⚡ Download / Buy</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Token Store & Checkout Modal -->
     <div id="token-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto flex flex-col gap-4 animate-in fade-in zoom-in duration-150">
@@ -13853,6 +13903,135 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (modal) modal.classList.add('hidden');
         }
 
+        function closePsdPreviewModal() {
+            const modal = document.getElementById('psd-preview-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function resolvePsdFallbackTemplateImage(product) {
+            if (!product || product.category !== 'section1') return '';
+            try {
+                const stName = String(product.state || '').trim().toLowerCase();
+                if (!stName) return '';
+                if (typeof STATE_CARD_TEMPLATES === 'object' && STATE_CARD_TEMPLATES) {
+                    for (const [k, v] of Object.entries(STATE_CARD_TEMPLATES)) {
+                        const meta = (typeof CARD_BACK_METADATA === 'object' && CARD_BACK_METADATA) ? CARD_BACK_METADATA[k] : null;
+                        if ((meta && meta.name && meta.name.toLowerCase() === stName) || k.toLowerCase() === stName) {
+                            return '/static/' + String(v).replace(/^\/+/, '');
+                        }
+                    }
+                }
+                const slugGuess = stName.replace(/\s+/g, '_') + '_back.webp';
+                return '/static/card_templates/' + slugGuess;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function openPsdPreviewModal(productId) {
+            const p = (cachedMarketProducts || []).find(item => item.id === productId);
+            if (!p) return;
+
+            const modal = document.getElementById('psd-preview-modal');
+            if (!modal) return;
+
+            const titleEl = document.getElementById('psd-preview-title');
+            const catEl = document.getElementById('psd-preview-cat-badge');
+            const geoEl = document.getElementById('psd-preview-geo-badge');
+            const sizeEl = document.getElementById('psd-preview-size-badge');
+            const stageEl = document.getElementById('psd-preview-stage');
+            const descEl = document.getElementById('psd-preview-desc');
+            const fmtEl = document.getElementById('psd-preview-format');
+            const tagsEl = document.getElementById('psd-preview-tags');
+            const usdEl = document.getElementById('psd-preview-price-usd');
+            const kesEl = document.getElementById('psd-preview-price-kes');
+            const buyBtn = document.getElementById('psd-preview-buy-btn');
+
+            const safeTitle = safeMarketText(p.title || 'Digital Asset');
+            if (titleEl) titleEl.textContent = p.title || 'Digital Asset';
+            if (catEl) catEl.textContent = p.category_label || 'Asset';
+            if (sizeEl) sizeEl.textContent = p.file_size_formatted || 'Standard';
+
+            const geoLoc = p.state ? `📍 ${p.state}` : (p.country && p.country !== 'Global' ? `📍 ${p.country}` : '');
+            if (geoEl) {
+                if (geoLoc) {
+                    geoEl.textContent = geoLoc;
+                    geoEl.classList.remove('hidden');
+                } else {
+                    geoEl.classList.add('hidden');
+                }
+            }
+
+            if (descEl) descEl.textContent = p.description || '';
+            if (fmtEl) fmtEl.textContent = p.format || 'Digital File';
+            if (tagsEl) {
+                const tags = Array.isArray(p.tags) ? p.tags : [];
+                tagsEl.innerHTML = tags.map(t => `<span class="bg-slate-100 px-2 py-0.5 rounded border border-slate-200">${safeMarketText(t)}</span>`).join('');
+            }
+
+            const priceUsd = Number(p.price_usd || 5.0).toFixed(2);
+            if (usdEl) usdEl.textContent = `$${priceUsd}`;
+            if (kesEl) kesEl.textContent = p.price_kes ? `(~ KES ${Number(p.price_kes).toLocaleString()})` : '';
+
+            const isPurchased = Boolean(userPurchasedProductIds && userPurchasedProductIds.has(p.id));
+            if (buyBtn) {
+                buyBtn.className = isPurchased
+                    ? 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow flex items-center gap-1.5 cursor-pointer'
+                    : 'px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition shadow flex items-center gap-1.5 cursor-pointer';
+                buyBtn.innerHTML = isPurchased
+                    ? '<span>⬇️ Download Now (Purchased)</span>'
+                    : `<span>⚡ Download / Buy ($${priceUsd})</span>`;
+                buyBtn.onclick = () => {
+                    closePsdPreviewModal();
+                    buyPsdTemplate(p.id, p.title || 'Digital Asset', Number(priceUsd));
+                };
+            }
+
+            // Instant 0ms visual preview stage
+            if (stageEl) {
+                const imgSrc = p.preview_url || resolvePsdFallbackTemplateImage(p);
+                const icon = p.category === 'section1' ? '💳' : (p.category === 'section2' ? '🧾' : (p.category === 'ai_training' ? '🧠' : (p.category === 'bundles' ? '📦' : '🎨')));
+                const fallbackCardHtml = `
+                    <div class="w-full max-w-md bg-white/95 rounded-xl p-4 shadow-lg border border-slate-200 flex flex-col gap-2.5 text-slate-800">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">${icon}</span>
+                                <div>
+                                    <div class="text-xs font-extrabold text-slate-900">${safeTitle}</div>
+                                    <div class="text-[10px] text-slate-500">${safeMarketText(p.format || '')}</div>
+                                </div>
+                            </div>
+                            <span class="text-[9px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded">SAMPLE</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                            <div><span class="text-slate-400 block">Category</span><span class="font-bold text-slate-700">${safeMarketText(p.category_label || 'Asset')}</span></div>
+                            <div><span class="text-slate-400 block">File Size</span><span class="font-bold text-slate-700">${safeMarketText(p.file_size_formatted || 'Standard')}</span></div>
+                            <div><span class="text-slate-400 block">Region</span><span class="font-bold text-slate-700">${safeMarketText(p.state || p.country || 'Global')}</span></div>
+                            <div><span class="text-slate-400 block">Delivery</span><span class="font-bold text-emerald-700">Instant R2 Signed</span></div>
+                        </div>
+                        <div class="text-[10px] text-slate-500 italic text-center">Full editable source file unlocks immediately after purchase.</div>
+                    </div>
+                `;
+
+                if (imgSrc) {
+                    stageEl.innerHTML = `
+                        <div class="relative w-full flex items-center justify-center">
+                            <img id="psd-preview-img" src="${imgSrc}" alt="${safeTitle}" class="max-h-[260px] w-auto rounded-lg shadow-lg object-contain border border-white/10" onerror="this.parentElement.outerHTML = decodeURIComponent('${encodeURIComponent(fallbackCardHtml)}')" />
+                            <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                <span class="px-3 py-1 rounded-full bg-black/55 text-white/90 text-[10px] font-black tracking-widest uppercase border border-white/25 -rotate-12 select-none">
+                                    PREVIEW &bull; WATERMARKED
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    stageEl.innerHTML = fallbackCardHtml;
+                }
+            }
+
+            modal.classList.remove('hidden');
+        }
+
         async function loadAutonomousMarketProducts(forceRefresh = false) {
             const grid = document.getElementById('psd-templates-grid');
             const badge = document.getElementById('psd-market-status-badge');
@@ -13990,7 +14169,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const btnText = isPurchased ? '<span>⬇️ Download (Purchased)</span>' : '<span>⚡ Download / Buy</span>';
 
                 return `
-                <div class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-300 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md"
+                <div onclick="openPsdPreviewModal('${p.id}')" class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer"
                      data-product-id="${p.id}"
                      data-category="${category}"
                      data-title="${safeTitle}"
@@ -14012,14 +14191,19 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             ${tags.map(t => `<span class="bg-white px-1.5 py-0.5 rounded border border-slate-200">${safeMarketText(t)}</span>`).join('')}
                         </div>
                     </div>
-                    <div class="border-t border-slate-200/80 pt-3 mt-3 flex items-center justify-between">
+                    <div class="border-t border-slate-200/80 pt-3 mt-3 flex items-center justify-between gap-2">
                         <div>
                             <span class="text-base font-extrabold text-slate-900">$${priceUsd}</span>
                             <span class="text-[10px] text-slate-500 block">${priceKes}</span>
                         </div>
-                        <button type="button" onclick="buyPsdTemplate('${p.id}', '${safeTitle.replace(/'/g, "\'")}', ${priceUsd})" class="text-xs font-bold ${btnColor} text-white px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1 cursor-pointer">
-                            ${btnText}
-                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="event.stopPropagation(); openPsdPreviewModal('${p.id}')" class="text-xs font-bold bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-1.5 rounded-lg transition shadow-2xs flex items-center gap-1 cursor-pointer" title="Instant Preview">
+                                <span>👁️</span>
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); buyPsdTemplate('${p.id}', '${safeTitle.replace(/'/g, "\'")}', ${priceUsd})" class="text-xs font-bold ${btnColor} text-white px-3 py-1.5 rounded-lg transition shadow-xs flex items-center gap-1 cursor-pointer">
+                                ${btnText}
+                            </button>
+                        </div>
                     </div>
                 </div>
                 `;
@@ -15487,8 +15671,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         valOf('aamva-restrictions'),
                         valOf('aamva-endorsements'),
                         document.getElementById('aamva-donor')?.checked ? '1' : '0',
-                        document.getElementById('aamva-realid')?.checked ? '1' : '0',
-                        document.getElementById('aamva-veteran')?.checked ? '1' : '0',
+                        document.getElementById('aamva-realid')?.value || 'Yes',
+                        valOf('aamva-veteran') || 'NO',
                         valOf('aamva-race'),
                         valOf('aamva-rev-date'),
                         typeof barcode2DType !== 'undefined' ? barcode2DType : 'pdf417',

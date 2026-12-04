@@ -1696,6 +1696,7 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
+        "has_veteran": true,
         "is_new": false
       }
     ]
