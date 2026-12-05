@@ -2336,6 +2336,264 @@ async def intasend_verify(reference: str, current_user: User = Depends(get_curre
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"IntaSend verification error: {str(e)}")
 
+# --- DIRECT SAFARICOM DARAJA M-PESA STK PUSH ENDPOINTS ---
+
+MPESA_ENV = (os.getenv("MPESA_ENV") or "sandbox").strip().lower()
+MPESA_CONSUMER_KEY = (os.getenv("MPESA_CONSUMER_KEY") or "").strip()
+MPESA_CONSUMER_SECRET = (os.getenv("MPESA_CONSUMER_SECRET") or "").strip()
+MPESA_SHORTCODE = (os.getenv("MPESA_SHORTCODE") or "").strip()
+MPESA_TILL_NUMBER = (os.getenv("MPESA_TILL_NUMBER") or MPESA_SHORTCODE).strip()
+MPESA_TRANSACTION_TYPE = (os.getenv("MPESA_TRANSACTION_TYPE") or "CustomerPayBillOnline").strip()
+MPESA_PASSKEY = (os.getenv("MPESA_PASSKEY") or "").strip()
+
+def _mpesa_base_url() -> str:
+    return "https://api.safaricom.co.ke" if MPESA_ENV == "production" else "https://sandbox.safaricom.co.ke"
+
+def _mpesa_is_configured() -> bool:
+    return bool(MPESA_CONSUMER_KEY and MPESA_CONSUMER_SECRET and MPESA_SHORTCODE and MPESA_PASSKEY)
+
+def _normalize_ke_phone(phone: str) -> str:
+    digits = re.sub(r"\D+", "", phone or "")
+    if digits.startswith("0") and len(digits) == 10:
+        digits = "254" + digits[1:]
+    elif len(digits) == 9 and digits[0] in ("7", "1"):
+        digits = "254" + digits
+    if not re.match(r"^254(7|1)\d{8}$", digits):
+        raise HTTPException(status_code=400, detail="Enter a valid Kenyan M-Pesa number (e.g. 0712345678 or 254712345678).")
+    return digits
+
+async def _get_mpesa_access_token() -> str:
+    creds = base64.b64encode(f"{MPESA_CONSUMER_KEY}:{MPESA_CONSUMER_SECRET}".encode("utf-8")).decode("utf-8")
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.get(
+            f"{_mpesa_base_url()}/oauth/v1/generate?grant_type=client_credentials",
+            headers={"Authorization": f"Basic {creds}"}
+        )
+    data = resp.json() if resp.content else {}
+    token = data.get("access_token")
+    if resp.status_code != 200 or not token:
+        raise HTTPException(status_code=502, detail=data.get("errorMessage") or "Failed to authenticate with Safaricom Daraja OAuth.")
+    return token
+
+def _confirm_mpesa_order(db: Session, checkout_request_id: str, receipt_number: str = ""):
+    order = db.query(CryptoPayment).filter(CryptoPayment.tx_hash == checkout_request_id).first()
+    if not order:
+        return None, False
+    if order.status == "confirmed":
+        return order, False
+
+    user = db.query(User).filter(User.id == order.user_id).first()
+    if user and (order.tokens or 0) > 0:
+        user.tokens = (user.tokens or 0) + int(order.tokens)
+        db.commit()
+        db.refresh(user)
+
+    if user:
+        process_referral_commission(db, user, order_type="mpesa_stk", amount_usd=float(order.amount_usd or 0))
+
+    order.status = "confirmed"
+    order.confirmed_at = datetime.utcnow()
+    if receipt_number:
+        order.network = f"M-Pesa STK ({receipt_number})"
+    if not order.invoice_number:
+        order.invoice_number = f"INV-{datetime.utcnow().year}-{order.id:05d}"
+    db.commit()
+    db.refresh(order)
+
+    sync_users_to_backup()
+    sync_orders_to_backup()
+    try:
+        asyncio.create_task(send_sale_notification(order))
+    except Exception:
+        pass
+    return order, True
+
+class MpesaStkPushRequest(BaseModel):
+    package_id: str = "s_10"
+    phone_number: str
+
+@app.get("/api/mpesa/config", summary="Get Direct Safaricom Daraja M-Pesa readiness")
+def get_mpesa_config():
+    return {
+        "configured": _mpesa_is_configured(),
+        "env": MPESA_ENV,
+        "transaction_type": MPESA_TRANSACTION_TYPE,
+        "usd_to_kes_rate": 130.0,
+    }
+
+@app.post("/api/mpesa/stk-push", summary="Initiate Direct Safaricom Daraja M-Pesa STK Push")
+@limiter.limit("20/minute")
+async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not _mpesa_is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Safaricom Daraja keys are not configured yet. Add MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, and MPESA_PASSKEY to Render."
+        )
+
+    phone = _normalize_ke_phone(payload.phone_number)
+    get_autonomous_market_products(force_refresh=False)
+    prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(payload.package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == payload.package_id), None)
+    if prod:
+        amount_usd = float(prod["price_usd"])
+        tokens = 0
+        desc_label = str(prod["title"])[:20]
+    elif payload.package_id in TOKEN_PACKAGES:
+        pkg = TOKEN_PACKAGES[payload.package_id]
+        amount_usd = float(pkg["amount_usd"])
+        tokens = int(pkg["tokens"])
+        desc_label = f"{tokens} Barcode Sets"
+    else:
+        raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
+
+    amount_kes = max(1, int(round(amount_usd * 130.0)))
+    access_token = await _get_mpesa_access_token()
+
+    eat_now = datetime.utcnow() + timedelta(hours=3)
+    timestamp = eat_now.strftime("%Y%m%d%H%M%S")
+    password = base64.b64encode(f"{MPESA_SHORTCODE}{MPESA_PASSKEY}{timestamp}".encode("utf-8")).decode("utf-8")
+    base_url = str(request.base_url).rstrip("/")
+    callback_url = f"{base_url}/api/mpesa/callback"
+
+    stk_body = {
+        "BusinessShortCode": MPESA_SHORTCODE,
+        "Password": password,
+        "Timestamp": timestamp,
+        "TransactionType": MPESA_TRANSACTION_TYPE,
+        "Amount": amount_kes,
+        "PartyA": phone,
+        "PartyB": MPESA_TILL_NUMBER or MPESA_SHORTCODE,
+        "PhoneNumber": phone,
+        "CallBackURL": callback_url,
+        "AccountReference": f"BSP-{current_user.id}-{payload.package_id}"[:12],
+        "TransactionDesc": desc_label or "Barcode Studio",
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=25.0) as client:
+            resp = await client.post(
+                f"{_mpesa_base_url()}/mpesa/stkpush/v1/processrequest",
+                json=stk_body,
+                headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"}
+            )
+        data = resp.json() if resp.content else {}
+        checkout_request_id = data.get("CheckoutRequestID")
+        if resp.status_code != 200 or data.get("ResponseCode") != "0" or not checkout_request_id:
+            raise HTTPException(status_code=502, detail=data.get("errorMessage") or data.get("ResponseDescription") or "Safaricom STK Push failed.")
+
+        order = CryptoPayment(
+            user_id=current_user.id,
+            user_email=current_user.email,
+            package_id=payload.package_id,
+            tokens=tokens,
+            amount_usd=amount_usd,
+            crypto_currency="MPESA_STK",
+            network=f"M-Pesa STK ({MPESA_ENV})",
+            wallet_address=phone,
+            tx_hash=checkout_request_id,
+            status="pending",
+        )
+        db.add(order)
+        db.commit()
+        db.refresh(order)
+
+        return {
+            "status": "success",
+            "checkout_request_id": checkout_request_id,
+            "merchant_request_id": data.get("MerchantRequestID"),
+            "amount_kes": amount_kes,
+            "phone": phone,
+            "customer_message": data.get("CustomerMessage") or "Success. Request accepted for processing.",
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Safaricom Daraja connection error: {str(e)}")
+
+@app.post("/api/mpesa/callback", summary="Safaricom Daraja STK Push Callback")
+async def mpesa_callback(request: Request, db: Session = Depends(get_db)):
+    try:
+        payload = await request.json()
+        stk_cb = ((payload or {}).get("Body") or {}).get("stkCallback") or {}
+        checkout_request_id = str(stk_cb.get("CheckoutRequestID") or "").strip()
+        result_code = stk_cb.get("ResultCode")
+
+        if checkout_request_id:
+            if str(result_code) == "0":
+                items = ((stk_cb.get("CallbackMetadata") or {}).get("Item")) or []
+                receipt = ""
+                for it in items:
+                    if it.get("Name") == "MpesaReceiptNumber":
+                        receipt = str(it.get("Value") or "")
+                        break
+                _confirm_mpesa_order(db, checkout_request_id, receipt_number=receipt)
+            else:
+                order = db.query(CryptoPayment).filter(CryptoPayment.tx_hash == checkout_request_id).first()
+                if order and order.status == "pending":
+                    order.status = "rejected"
+                    db.commit()
+    except Exception as e:
+        print(f"[MPESA CALLBACK ERROR] {e}")
+    return {"ResultCode": 0, "ResultDesc": "Accepted"}
+
+@app.get("/api/mpesa/status/{checkout_request_id}", summary="Poll Direct Safaricom STK Push Status")
+async def mpesa_stk_status(checkout_request_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    order = db.query(CryptoPayment).filter(
+        CryptoPayment.tx_hash == checkout_request_id,
+        CryptoPayment.user_id == current_user.id
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="M-Pesa STK order not found.")
+
+    if order.status == "confirmed":
+        db.refresh(current_user)
+        return {
+            "status": "confirmed",
+            "message": "M-Pesa payment confirmed! Account credited.",
+            "tokens": current_user.tokens,
+            "package_id": order.package_id,
+            "invoice_number": order.invoice_number,
+        }
+    if order.status == "rejected":
+        return {"status": "failed", "message": "M-Pesa payment was cancelled or failed."}
+
+    if _mpesa_is_configured():
+        try:
+            access_token = await _get_mpesa_access_token()
+            eat_now = datetime.utcnow() + timedelta(hours=3)
+            timestamp = eat_now.strftime("%Y%m%d%H%M%S")
+            password = base64.b64encode(f"{MPESA_SHORTCODE}{MPESA_PASSKEY}{timestamp}".encode("utf-8")).decode("utf-8")
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.post(
+                    f"{_mpesa_base_url()}/mpesa/stkpushquery/v1/query",
+                    json={
+                        "BusinessShortCode": MPESA_SHORTCODE,
+                        "Password": password,
+                        "Timestamp": timestamp,
+                        "CheckoutRequestID": checkout_request_id,
+                    },
+                    headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"}
+                )
+            qdata = resp.json() if resp.content else {}
+            rc = qdata.get("ResultCode")
+            if str(rc) == "0":
+                _confirm_mpesa_order(db, checkout_request_id)
+                db.refresh(current_user)
+                return {
+                    "status": "confirmed",
+                    "message": "M-Pesa payment confirmed! Account credited.",
+                    "tokens": current_user.tokens,
+                    "package_id": order.package_id,
+                    "invoice_number": order.invoice_number,
+                }
+            elif rc is not None and str(rc) not in ("", "0") and qdata.get("ResponseCode") == "0":
+                order.status = "rejected"
+                db.commit()
+                return {"status": "failed", "message": qdata.get("ResultDesc") or "M-Pesa payment cancelled or failed."}
+        except Exception:
+            pass
+
+    return {"status": "pending", "message": "Waiting for M-Pesa PIN confirmation on your phone..."}
+
 # --- CRYPTO PAYMENT ENDPOINTS ---
 
 class CreateCryptoOrderRequest(BaseModel):

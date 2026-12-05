@@ -929,27 +929,37 @@
                     </button>
                     <button type="button" id="tab-btn-paystack" onclick="switchPayTab('paystack')" class="py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-500 hover:text-slate-700">
                         <span>📱</span>
-                        <span>M-Pesa / Cards</span>
-                        <span class="text-[9px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Coming Soon</span>
+                        <span>M-Pesa STK</span>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Direct</span>
                     </button>
                 </div>
 
-                <!-- View 1: Paystack (M-Pesa, Airtel Money, International Cards - Coming Soon) -->
+                <!-- View 1: Direct Safaricom Daraja M-Pesa STK Push -->
                 <div id="pay-view-paystack" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col gap-3 hidden">
-                    <div class="flex items-center justify-between bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-xl text-xs font-bold">
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-2 rounded-xl text-xs font-bold">
                         <span class="flex items-center gap-1.5">
-                            <span>📱 M-Pesa &amp; Credit Cards</span>
+                            <span>📱 Direct Safaricom M-Pesa STK Push</span>
                         </span>
-                        <span class="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-extrabold">Coming Soon</span>
+                        <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded font-extrabold">Instant Credit</span>
                     </div>
 
-                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center flex flex-col items-center gap-2">
-                        <span class="text-3xl">📱💳</span>
-                        <h4 class="text-xs font-black text-slate-900">Direct M-Pesa &amp; Card Gateway Coming Soon</h4>
-                        <p class="text-[11px] text-slate-500 max-w-sm">M-Pesa and Card checkout are currently undergoing final payment gateway integration. Please select <strong>Cryptocurrency (USDT, BTC, ETH, SOL)</strong> for live automated checkout and immediate file download.</p>
-                        <button type="button" onclick="switchPayTab('crypto')" class="mt-2 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition shadow flex items-center gap-1 cursor-pointer">
-                            <span>🪙 Switch to Instant Crypto &rarr;</span>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500 font-semibold">Total Due:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="paystack-price-usd" class="font-black text-slate-900">$18.00</span>
+                                <span id="paystack-price-kes" class="text-[11px] font-bold text-emerald-700">(~ KES 2,340)</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="mpesa-phone-input" class="text-[11px] text-slate-600 font-bold">Safaricom M-Pesa Phone Number:</label>
+                            <input type="tel" id="mpesa-phone-input" placeholder="e.g. 0712345678 or 254712345678" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <p class="text-[11px] text-slate-500">Enter your Kenyan M-Pesa number and tap below. You will receive an instant <strong>M-Pesa PIN prompt</strong> on your phone.</p>
+                        <button type="button" id="mpesa-stk-btn" onclick="initiateMpesaStkPush()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>📲 Send M-Pesa STK Prompt &rarr;</span>
                         </button>
+                        <div id="mpesa-stk-status" class="hidden text-[11px] font-semibold px-3 py-2 rounded-lg border"></div>
                     </div>
                 </div>
 
@@ -11955,6 +11965,107 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         function handlePaystackComingSoon() {
             showToast('M-Pesa & Card payments are undergoing final compliance review. Please use the Cryptocurrency tab to pay instantly.', 'info');
             switchPayTab('crypto');
+        }
+
+        let _mpesaPollTimer = null;
+
+        async function initiateMpesaStkPush() {
+            if (!currentUser) {
+                showToast('Please sign in or register before checking out.', 'info');
+                openAuthModal();
+                return;
+            }
+            const phoneEl = document.getElementById('mpesa-phone-input');
+            const phone = (phoneEl ? phoneEl.value : '').trim();
+            if (!phone) {
+                showToast('Please enter your Safaricom M-Pesa phone number.', 'warning');
+                if (phoneEl) phoneEl.focus();
+                return;
+            }
+            const btn = document.getElementById('mpesa-stk-btn');
+            const statusBox = document.getElementById('mpesa-stk-status');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="inline-block animate-spin mr-1">↻</span> Sending STK Prompt...';
+            }
+            if (statusBox) {
+                statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-blue-50 border-blue-200 text-blue-800';
+                statusBox.textContent = 'Contacting Safaricom M-Pesa...';
+                statusBox.classList.remove('hidden');
+            }
+            try {
+                const res = await fetch(`${API_BASE}/api/mpesa/stk-push`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+                    body: JSON.stringify({ package_id: selectedPackageId, phone_number: phone })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Could not send M-Pesa STK prompt.');
+
+                if (statusBox) {
+                    statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800';
+                    statusBox.textContent = `STK prompt sent to ${data.phone} for KES ${data.amount_kes}. Enter your M-Pesa PIN on your phone...`;
+                }
+                showToast('M-Pesa STK prompt sent! Check your phone and enter your PIN.', 'success');
+                pollMpesaStkStatus(data.checkout_request_id);
+            } catch (err) {
+                if (statusBox) {
+                    statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-rose-50 border-rose-200 text-rose-700';
+                    statusBox.textContent = err.message || 'M-Pesa STK error';
+                }
+                showToast(err.message || 'M-Pesa STK error', 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        function pollMpesaStkStatus(checkoutRequestId) {
+            if (_mpesaPollTimer) clearInterval(_mpesaPollTimer);
+            const statusBox = document.getElementById('mpesa-stk-status');
+            let attempts = 0;
+            _mpesaPollTimer = setInterval(async () => {
+                attempts += 1;
+                if (attempts > 30) {
+                    clearInterval(_mpesaPollTimer);
+                    _mpesaPollTimer = null;
+                    if (statusBox) {
+                        statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-amber-50 border-amber-200 text-amber-800';
+                        statusBox.textContent = 'Timed out waiting for PIN. If you completed payment, refresh in a moment.';
+                    }
+                    return;
+                }
+                try {
+                    const res = await fetch(`${API_BASE}/api/mpesa/status/${encodeURIComponent(checkoutRequestId)}`, {
+                        headers: { ...getAuthHeader() }
+                    });
+                    const data = await res.json();
+                    if (data.status === 'confirmed') {
+                        clearInterval(_mpesaPollTimer);
+                        _mpesaPollTimer = null;
+                        if (statusBox) {
+                            statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-emerald-100 border-emerald-300 text-emerald-900';
+                            statusBox.textContent = data.message || 'Payment confirmed! Credited immediately.';
+                        }
+                        if (typeof checkAuth === 'function') await checkAuth();
+                        showToast(data.message || 'M-Pesa payment confirmed!', 'success');
+                        setTimeout(() => { if (typeof closeTokenModal === 'function') closeTokenModal(); }, 1200);
+                    } else if (data.status === 'failed') {
+                        clearInterval(_mpesaPollTimer);
+                        _mpesaPollTimer = null;
+                        if (statusBox) {
+                            statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-rose-50 border-rose-200 text-rose-700';
+                            statusBox.textContent = data.message || 'M-Pesa payment was cancelled or failed.';
+                        }
+                        showToast(data.message || 'M-Pesa payment failed.', 'error');
+                    }
+                } catch (e) {
+                    console.warn('M-Pesa poll notice:', e);
+                }
+            }, 3000);
         }
 
         async function initiateIntasendCheckout() {
