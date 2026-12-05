@@ -2541,9 +2541,12 @@ async def mpesa_callback(request: Request, db: Session = Depends(get_db)):
                         break
                 _confirm_mpesa_order(db, checkout_request_id, receipt_number=receipt)
             else:
+                result_desc = str(stk_cb.get("ResultDesc") or "").strip()
                 order = db.query(CryptoPayment).filter(CryptoPayment.tx_hash == checkout_request_id).first()
                 if order and order.status == "pending":
                     order.status = "rejected"
+                    if result_desc:
+                        order.network = f"M-Pesa Failed ({result_code}): {result_desc}"[:120]
                     db.commit()
     except Exception as e:
         print(f"[MPESA CALLBACK ERROR] {e}")
@@ -2568,9 +2571,11 @@ async def mpesa_stk_status(checkout_request_id: str, current_user: User = Depend
             "invoice_number": order.invoice_number,
         }
     if order.status == "rejected":
-        return {"status": "failed", "message": "M-Pesa payment was cancelled or failed."}
+        fail_msg = order.network if (order.network and "M-Pesa Failed" in order.network) else "M-Pesa payment was cancelled or failed."
+        return {"status": "failed", "message": fail_msg}
 
-    if _mpesa_is_configured():
+    age_seconds = (datetime.utcnow() - order.created_at).total_seconds() if order.created_at else 0
+    if _mpesa_is_configured() and age_seconds >= 18:
         try:
             access_token = await _get_mpesa_access_token()
             eat_now = datetime.utcnow() + timedelta(hours=3)
@@ -2588,8 +2593,8 @@ async def mpesa_stk_status(checkout_request_id: str, current_user: User = Depend
                     headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"}
                 )
             qdata = resp.json() if resp.content else {}
-            rc = qdata.get("ResultCode")
-            if str(rc) == "0":
+            rc = str(qdata.get("ResultCode")) if qdata.get("ResultCode") is not None else ""
+            if rc == "0":
                 _confirm_mpesa_order(db, checkout_request_id)
                 u_fresh = db.query(User).filter(User.id == current_user.id).first()
                 return {
@@ -2599,10 +2604,12 @@ async def mpesa_stk_status(checkout_request_id: str, current_user: User = Depend
                     "package_id": order.package_id,
                     "invoice_number": order.invoice_number,
                 }
-            elif rc is not None and str(rc) not in ("", "0") and qdata.get("ResponseCode") == "0":
+            elif rc in {"1", "1001", "1019", "1025", "1032", "1037", "2001", "2006"} and str(qdata.get("ResponseCode")) == "0":
+                rdesc = str(qdata.get("ResultDesc") or "M-Pesa payment cancelled or failed.")
                 order.status = "rejected"
+                order.network = f"M-Pesa Failed ({rc}): {rdesc}"[:120]
                 db.commit()
-                return {"status": "failed", "message": qdata.get("ResultDesc") or "M-Pesa payment cancelled or failed."}
+                return {"status": "failed", "message": order.network}
         except Exception:
             pass
 
