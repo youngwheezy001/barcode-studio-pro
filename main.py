@@ -1,4 +1,5 @@
 import os
+import base64
 import stripe
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
@@ -2364,15 +2365,24 @@ def _normalize_ke_phone(phone: str) -> str:
 
 async def _get_mpesa_access_token() -> str:
     creds = base64.b64encode(f"{MPESA_CONSUMER_KEY}:{MPESA_CONSUMER_SECRET}".encode("utf-8")).decode("utf-8")
-    async with httpx.AsyncClient(timeout=20.0) as client:
-        resp = await client.get(
-            f"{_mpesa_base_url()}/oauth/v1/generate?grant_type=client_credentials",
-            headers={"Authorization": f"Basic {creds}"}
-        )
-    data = resp.json() if resp.content else {}
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.get(
+                f"{_mpesa_base_url()}/oauth/v1/generate?grant_type=client_credentials",
+                headers={"Authorization": f"Basic {creds}"}
+            )
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Safaricom Daraja OAuth connection error: {str(e)}")
+    try:
+        data = resp.json() if resp.content else {}
+    except Exception:
+        data = {}
     token = data.get("access_token")
     if resp.status_code != 200 or not token:
-        raise HTTPException(status_code=502, detail=data.get("errorMessage") or "Failed to authenticate with Safaricom Daraja OAuth.")
+        raise HTTPException(
+            status_code=502,
+            detail=data.get("errorMessage") or f"Failed to authenticate with Safaricom Daraja OAuth (HTTP {resp.status_code})."
+        )
     return token
 
 def _confirm_mpesa_order(db: Session, checkout_request_id: str, receipt_number: str = ""):
@@ -2452,7 +2462,11 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
     timestamp = eat_now.strftime("%Y%m%d%H%M%S")
     password = base64.b64encode(f"{MPESA_SHORTCODE}{MPESA_PASSKEY}{timestamp}".encode("utf-8")).decode("utf-8")
     base_url = str(request.base_url).rstrip("/")
+    if base_url.startswith("http://") and "localhost" not in base_url and "127.0.0.1" not in base_url:
+        base_url = "https://" + base_url[len("http://"):]
     callback_url = f"{base_url}/api/mpesa/callback"
+    acct_ref = re.sub(r"[^A-Za-z0-9]", "", f"BSP{current_user.id}{payload.package_id}")[:12] or "BSPORDER"
+    tx_desc = re.sub(r"[^A-Za-z0-9 ]", "", desc_label or "Barcode Studio").strip()[:13] or "Barcode Studio"
 
     stk_body = {
         "BusinessShortCode": MPESA_SHORTCODE,
@@ -2464,8 +2478,8 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
         "PartyB": MPESA_TILL_NUMBER or MPESA_SHORTCODE,
         "PhoneNumber": phone,
         "CallBackURL": callback_url,
-        "AccountReference": f"BSP-{current_user.id}-{payload.package_id}"[:12],
-        "TransactionDesc": desc_label or "Barcode Studio",
+        "AccountReference": acct_ref,
+        "TransactionDesc": tx_desc,
     }
 
     try:
@@ -2545,11 +2559,11 @@ async def mpesa_stk_status(checkout_request_id: str, current_user: User = Depend
         raise HTTPException(status_code=404, detail="M-Pesa STK order not found.")
 
     if order.status == "confirmed":
-        db.refresh(current_user)
+        u_fresh = db.query(User).filter(User.id == current_user.id).first()
         return {
             "status": "confirmed",
             "message": "M-Pesa payment confirmed! Account credited.",
-            "tokens": current_user.tokens,
+            "tokens": u_fresh.tokens if u_fresh else current_user.tokens,
             "package_id": order.package_id,
             "invoice_number": order.invoice_number,
         }
@@ -2577,11 +2591,11 @@ async def mpesa_stk_status(checkout_request_id: str, current_user: User = Depend
             rc = qdata.get("ResultCode")
             if str(rc) == "0":
                 _confirm_mpesa_order(db, checkout_request_id)
-                db.refresh(current_user)
+                u_fresh = db.query(User).filter(User.id == current_user.id).first()
                 return {
                     "status": "confirmed",
                     "message": "M-Pesa payment confirmed! Account credited.",
-                    "tokens": current_user.tokens,
+                    "tokens": u_fresh.tokens if u_fresh else current_user.tokens,
                     "package_id": order.package_id,
                     "invoice_number": order.invoice_number,
                 }

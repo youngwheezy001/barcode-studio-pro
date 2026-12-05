@@ -12000,8 +12000,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
                     body: JSON.stringify({ package_id: selectedPackageId, phone_number: phone })
                 });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'Could not send M-Pesa STK prompt.');
+                const rawText = await res.text();
+                let data = {};
+                try { data = JSON.parse(rawText); } catch (e) { data = { detail: rawText || `Server error (HTTP ${res.status})` }; }
+                if (!res.ok) throw new Error(data.detail || `Could not send M-Pesa STK prompt (HTTP ${res.status}).`);
 
                 if (statusBox) {
                     statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800';
@@ -12042,7 +12044,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const res = await fetch(`${API_BASE}/api/mpesa/status/${encodeURIComponent(checkoutRequestId)}`, {
                         headers: { ...getAuthHeader() }
                     });
-                    const data = await res.json();
+                    const rawText = await res.text();
+                    let data = {};
+                    try { data = JSON.parse(rawText); } catch (e) { return; }
                     if (data.status === 'confirmed') {
                         clearInterval(_mpesaPollTimer);
                         _mpesaPollTimer = null;
@@ -12050,8 +12054,19 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-emerald-100 border-emerald-300 text-emerald-900';
                             statusBox.textContent = data.message || 'Payment confirmed! Credited immediately.';
                         }
+                        if (currentUser && typeof data.tokens === 'number') {
+                            currentUser.tokens = data.tokens;
+                            try { localStorage.setItem('bsp_cached_user', JSON.stringify(currentUser)); } catch (e) {}
+                            if (typeof updateAuthUI === 'function') updateAuthUI();
+                        }
+                        if (data.package_id && typeof userPurchasedProductIds !== 'undefined' && userPurchasedProductIds) {
+                            userPurchasedProductIds.add(data.package_id);
+                            if (typeof renderMarketProductsGrid === 'function' && Array.isArray(cachedMarketProducts) && cachedMarketProducts.length > 0) {
+                                renderMarketProductsGrid(cachedMarketProducts);
+                            }
+                        }
                         if (typeof checkAuth === 'function') await checkAuth();
-                        showToast(data.message || 'M-Pesa payment confirmed!', 'success');
+                        showToast(data.message || 'M-Pesa payment confirmed! Sets credited immediately.', 'success');
                         setTimeout(() => { if (typeof closeTokenModal === 'function') closeTokenModal(); }, 1200);
                     } else if (data.status === 'failed') {
                         clearInterval(_mpesaPollTimer);
