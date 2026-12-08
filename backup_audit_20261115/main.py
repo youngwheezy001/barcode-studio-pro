@@ -6013,7 +6013,8 @@ POPULAR_COUNTRIES_MAP = {
     'Brazil': [r'brazil', r'brasil'],
     'Mexico': [r'mexico', r'mexican'],
     'New Zealand': [r'new[\s_]?zealand', r'\bnz\b'],
-    'Argentina': [r'argentina', r'argentine']
+    'Argentina': [r'argentina', r'argentine'],
+    'Nigeria': [r'nigeria', r'nigerian', r'\bnga\b']
 }
 
 CONTINENTS_MAP = {
@@ -6026,7 +6027,8 @@ CONTINENTS_MAP = {
     ],
     'Asia': ['Japan', 'China', 'Singapore', 'India', 'Indonesia', 'Kazakhstan', 'Kyrgyzstan', 'Philippines', 'UAE'],
     'Oceania': ['Australia', 'New Zealand'],
-    'South America': ['Brazil', 'Argentina', 'Chile']
+    'South America': ['Brazil', 'Argentina', 'Chile'],
+    'Africa': ['Nigeria']
 }
 
 def detect_geo_metadata(file_key: str, filename: str) -> tuple[str, str, str]:
@@ -6078,7 +6080,8 @@ def generate_autonomous_file_description(
     category: str,
     size_formatted: str,
     clean_title: str = "",
-    is_merged_pair: bool = False
+    is_merged_pair: bool = False,
+    content_summary: str = ""
 ) -> tuple[str, list[str]]:
     """
     Autonomously analyzes the file name, directory path, extension, and category to generate
@@ -6105,17 +6108,23 @@ def generate_autonomous_file_description(
     else:
         side_note = f"{label} edition"
 
+    if content_summary:
+        clean_sum = re.sub(r"\s+", " ", str(content_summary)).strip()
+        verified_desc = f"{label} ({size_formatted} {ext_clean}) — {clean_sum}"
+    else:
+        verified_desc = ""
+
     # 1. Section 1: Driver Licenses & ID Cards
     if category == "section1":
         loc_str = state or country or "Jurisdiction"
         if "passport" in lower:
-            desc = f"{label} ({size_formatted} {ext_clean}) — {loc_str} passport biographical page template with ICAO 9303 MRZ guidelines, UV overlay layers, and portrait smart objects."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — {loc_str} passport biographical page template with ICAO 9303 MRZ guidelines, UV overlay layers, and portrait smart objects."
             tags = geo_tags + ["Passport Template", "ICAO MRZ Zone", "300 DPI", f"Layered {ext_clean}"]
         elif "badge" in lower or "credential" in lower:
-            desc = f"{label} ({size_formatted} {ext_clean}) — {loc_str} security credential & badge template with photo placeholder, microprint borders, and barcode zone."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — {loc_str} security credential & badge template with photo placeholder, microprint borders, and barcode zone."
             tags = geo_tags + ["ID Badge", "Security Credential", "Smart Objects", f"Layered {ext_clean}"]
         else:
-            desc = f"{label} ({size_formatted} {ext_clean}) — {side_note} for {loc_str}, calibrated at 300 DPI with editable smart objects, authentic typography, and AAMVA barcode zones."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — {side_note} for {loc_str}, calibrated at 300 DPI with editable smart objects, authentic typography, and AAMVA barcode zones."
             tags = geo_tags + ["Driver License", "Real ID Compliant", "Front & Back" if is_merged_pair else "Smart Objects", f"300 DPI {ext_clean}"]
         return desc, tags
 
@@ -6123,61 +6132,61 @@ def generate_autonomous_file_description(
     elif category == "section2":
         loc_str = state or country or "Standard"
         if any(w in lower for w in ["bank", "statement", "financial", "ledger", "account"]):
-            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} bank statement template featuring itemized transaction tables, summary balances, and letterhead formatting."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} bank statement template featuring itemized transaction tables, summary balances, and letterhead formatting."
             tags = geo_tags + ["Bank Statement", "Proof of Funds", "Financial Proof", f"{ext_clean} Document"]
         elif any(w in lower for w in ["utility", "electric", "water", "gas", "power", "bill", "energy", "hydro"]):
-            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} proof-of-address utility statement with usage charts, billing cycle details, and payment remittance slip."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} proof-of-address utility statement with usage charts, billing cycle details, and payment remittance slip."
             tags = geo_tags + ["Utility Bill", "Proof of Address", "Meter Readings", f"{ext_clean} Document"]
         elif any(w in lower for w in ["invoice", "receipt", "billing", "order"]):
-            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} billing invoice & receipt layout with itemized line tables, tax calculations, and vendor header."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} billing invoice & receipt layout with itemized line tables, tax calculations, and vendor header."
             tags = geo_tags + ["Commercial Invoice", "Payment Receipt", "Itemized Table", f"{ext_clean} Document"]
         elif any(w in lower for w in ["paystub", "payroll", "salary", "wage"]):
-            desc = f"{label} ({size_formatted} {ext_clean}) — Fillable {loc_str} payroll earnings statement with gross-to-net breakdown, statutory deductions, and YTD totals."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Fillable {loc_str} payroll earnings statement with gross-to-net breakdown, statutory deductions, and YTD totals."
             tags = geo_tags + ["Paystub", "Proof of Income", "Earnings Statement", f"{ext_clean} Document"]
         elif any(w in lower for w in ["tax", "1040", "w2", "w-2", "schedule"]):
-            desc = f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} tax return / verification form with standard line-item fields and calculation summary."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Editable {loc_str} tax return / verification form with standard line-item fields and calculation summary."
             tags = geo_tags + ["Tax Return", "IRS 1040 / W-2", "Proof of Income", f"{ext_clean} Document"]
         else:
-            desc = f"{label} ({size_formatted} {ext_clean}) — Structured {loc_str} verification document with editable text blocks, formatted tables, and clean print layout."
+            desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Structured {loc_str} verification document with editable text blocks, formatted tables, and clean print layout."
             tags = geo_tags + ["Official Document", "Verification Proof", "Editable", f"{ext_clean} Format"]
         return desc, tags
 
     # 3. AI Training Answers & Assessment Guides
     elif category == "ai_training":
-        desc = f"{label} ({size_formatted} {ext_clean}) — Qualification assessment answer key & evaluation guide with prompt justifications and scoring benchmarks."
+        desc = verified_desc or f"{label} ({size_formatted} {ext_clean}) — Qualification assessment answer key & evaluation guide with prompt justifications and scoring benchmarks."
         tags = ["AI Training", "Assessment Answers", "Exam Guide", f"{ext_clean} Format"]
         return desc, tags
 
     # 4. Bundles & Archives
     elif category == "bundles":
         if "font" in lower:
-            desc = f"Comprehensive master typography and signature font package for security documents ({ext_clean} format, {size_formatted}). Contains authentic machine-readable OCR-A, OCR-B, DIN Mittelschrift, Gothic, and realistic handwritten signature script typefaces."
-            tags = ["Security Fonts", "OCR Fonts", "DL Typography", "Full Pack"]
+            desc = verified_desc or f"Comprehensive master typography and signature font package for security documents ({ext_clean} format, {size_formatted}). Contains authentic machine-readable OCR-A, OCR-B, DIN Mittelschrift, Gothic, and realistic handwritten signature script typefaces."
+            tags = geo_tags + ["Security Fonts", "OCR Fonts", "DL Typography", "Full Pack"]
         elif "guilloche" in lower:
-            desc = f"Premium security guilloche background plates and ornamental rosette vector bundle in {ext_clean} format ({size_formatted}). Includes multi-tone anti-copy mathematical wave curves, micro-patterns, and security border frames."
-            tags = ["Guilloche", "Anti-Copy", "Security Print", "Rosettes"]
+            desc = verified_desc or f"Premium security guilloche background plates and ornamental rosette vector bundle in {ext_clean} format ({size_formatted}). Includes multi-tone anti-copy mathematical wave curves, micro-patterns, and security border frames."
+            tags = geo_tags + ["Guilloche", "Anti-Copy", "Security Print", "Rosettes"]
         else:
-            desc = f"Comprehensive multi-asset archive package ({ext_clean} format, {size_formatted}) containing complete layered design files, vector assets, and master documentation pre-bundled for high-speed download."
-            tags = ["Archive Bundle", "Full Pack", ext_clean, size_formatted]
+            desc = verified_desc or f"Comprehensive multi-asset archive package ({ext_clean} format, {size_formatted}) containing complete layered design files, vector assets, and master documentation pre-bundled for high-speed download."
+            tags = geo_tags + ["Archive Bundle", "Full Pack", ext_clean, size_formatted]
         return desc, tags
 
     # 5. Templates & General PSDs
     else:
         loc_str = state or country or "Professional"
         if "cert" in lower:
-            desc = f"Prestigious ornamental certificate of achievement and completion template in layered {ext_clean} format ({size_formatted}). Features customizable gold seal emblem, editable typography smart objects, and CMYK print-ready separation."
+            desc = verified_desc or f"Prestigious ornamental certificate of achievement and completion template in layered {ext_clean} format ({size_formatted}). Features customizable gold seal emblem, editable typography smart objects, and CMYK print-ready separation."
             tags = geo_tags + ["Certificate", "Gold Foil", "Smart Objects", f"300 DPI {ext_clean}"]
         elif "packaging" in lower or "box" in lower:
-            desc = f"Commercial 3D retail packaging box mockup in layered {ext_clean} format ({size_formatted}) with dedicated GS1 barcode zones, nutritional facts grid, realistic paper texture, and customizable foil accents."
+            desc = verified_desc or f"Commercial 3D retail packaging box mockup in layered {ext_clean} format ({size_formatted}) with dedicated GS1 barcode zones, nutritional facts grid, realistic paper texture, and customizable foil accents."
             tags = ["Packaging", "Barcode Zone", "300 DPI", f"Layered {ext_clean}"]
         elif "ticket" in lower or "pass" in lower:
             desc = f"Event ticket and conference lanyard pass template in layered {ext_clean} format ({size_formatted}) with perforated tear-off stub, sequential serial numbering fields, and QR / Code 128 barcode zones."
             tags = ["Event Ticket", "Lanyard Pass", "Perforation", f"Layered {ext_clean}"]
         elif "shipping" in lower or "label" in lower:
-            desc = f"Standard 4x6 inch logistics shipping label template in {ext_clean} format ({size_formatted}) with automated Code 128 routing barcode placeholders, AAMVA/GS1 block zones, and thermal printer optimization."
+            desc = verified_desc or f"Standard 4x6 inch logistics shipping label template in {ext_clean} format ({size_formatted}) with automated Code 128 routing barcode placeholders, AAMVA/GS1 block zones, and thermal printer optimization."
             tags = ["Shipping Label", "4x6 Inch", "Code 128", "Logistics"]
         else:
-            desc = f"Professional {loc_str} print-ready master template in layered {ext_clean} format ({size_formatted}). Fully organized with smart object layers, precise alignment grids, and calibrated typography."
+            desc = verified_desc or f"Professional {loc_str} print-ready master template in layered {ext_clean} format ({size_formatted}). Fully organized with smart object layers, precise alignment grids, and calibrated typography."
             tags = geo_tags + ["Master Template", "300 DPI", "Smart Objects", f"Layered {ext_clean}"]
         return desc, tags
 
@@ -6269,6 +6278,14 @@ def get_autonomous_market_products(force_refresh: bool = False):
 
         dynamic_products = []
         by_id = {}
+
+        # Load extracted content metadata manifest (1 single cached R2 read)
+        catalog_meta = {}
+        try:
+            meta_obj = client.get_object(Bucket=bucket, Key="previews/catalog_metadata.json")
+            catalog_meta = json.loads(meta_obj["Body"].read().decode("utf-8"))
+        except Exception:
+            catalog_meta = {}
 
         # Index lightweight preview images (e.g. previews/<stem>.webp or <stem>_preview.jpg) in the same R2 pass
         preview_image_map = {}
@@ -6404,11 +6421,16 @@ def get_autonomous_market_products(force_refresh: bool = False):
             if not clean_title:
                 clean_title = filename
 
+            key_hash = hashlib.md5(file_key.encode("utf-8")).hexdigest()[:12]
+            item_meta = catalog_meta.get(key_hash) or {}
+            content_summary = str(item_meta.get("summary") or "").strip()
+            inner_files_str = " ".join(item_meta.get("inner_files") or []).lower()
+
             # Detect geographic metadata
-            state_match, country_match, continent_match = detect_geo_metadata(file_key, filename)
+            state_match, country_match, continent_match = detect_geo_metadata(file_key + " " + inner_files_str, filename)
 
             # Determine category / section dynamically
-            lower_name = file_key.lower()
+            lower_name = (file_key + " " + inner_files_str).lower()
             if "ai_training" in lower_name or "jobs and answers" in lower_name or any(k in lower_name for k in ["assessment", "screening", "evals_assessment", "qualification_guide"]):
                 category = "ai_training"
                 category_label = SECTION_LABELS.get("ai_training", "🧠 AI Training Answers")
@@ -6464,12 +6486,15 @@ def get_autonomous_market_products(force_refresh: bool = False):
             else:
                 price_usd, price_kes = calculate_price_by_heaviness(file_size)
 
-            # Autonomous contextual description and tags generated from file metadata
-            auto_desc, auto_tags = generate_autonomous_file_description(file_key, filename, ext_clean, category, size_formatted, clean_title=clean_title)
+            # Autonomous contextual description and tags generated from actual file metadata
+            auto_desc, auto_tags = generate_autonomous_file_description(
+                file_key, filename, ext_clean, category, size_formatted,
+                clean_title=clean_title,
+                content_summary=content_summary
+            )
 
             # Stable unique ID
-            prod_id = "r2_" + hashlib.md5(file_key.encode("utf-8")).hexdigest()[:12]
-            key_hash = hashlib.md5(file_key.encode("utf-8")).hexdigest()[:12]
+            prod_id = "r2_" + key_hash
 
             # Match optional lightweight preview thumbnail in R2 (0 extra API calls)
             preview_url = ""
