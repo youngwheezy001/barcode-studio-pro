@@ -2476,7 +2476,30 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
     else:
         raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
 
-    amount_kes = max(1, int(round(amount_usd * 130.0)))
+    base_usd = amount_usd
+    recent_cutoff = datetime.utcnow() - timedelta(minutes=15)
+    active_offsets = set()
+    other_pending = db.query(CryptoPayment).filter(
+        CryptoPayment.crypto_currency == "MPESA_STK",
+        CryptoPayment.status == "pending",
+        CryptoPayment.created_at >= recent_cutoff,
+        CryptoPayment.amount_usd >= base_usd,
+        CryptoPayment.amount_usd < base_usd + 0.50
+    ).all()
+    for op in other_pending:
+        diff = round(float(op.amount_usd) - base_usd, 2)
+        if 0.01 <= diff <= 0.35:
+            active_offsets.add(diff)
+
+    cent_offset = 0.01
+    for step in range(1, 36):
+        cand = round(step * 0.01, 2)
+        if cand not in active_offsets:
+            cent_offset = cand
+            break
+
+    final_amount_usd = round(base_usd + cent_offset, 2)
+    amount_kes = max(1, int(round(final_amount_usd * 130.0)))
     access_token = await _get_mpesa_access_token()
 
     eat_now = datetime.utcnow() + timedelta(hours=3)
@@ -2520,7 +2543,7 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
             user_email=current_user.email,
             package_id=payload.package_id,
             tokens=tokens,
-            amount_usd=amount_usd,
+            amount_usd=final_amount_usd,
             crypto_currency="MPESA_STK",
             network=f"M-Pesa STK ({MPESA_ENV})",
             wallet_address=phone,
@@ -4172,11 +4195,29 @@ def get_user_orders(current_user: User = Depends(get_current_user), db: Session 
         CryptoPayment.user_id == current_user.id,
         CryptoPayment.status.in_(["confirmed", "approved"])
     ).order_by(CryptoPayment.id.desc()).all()
+    # Build sequential numbering across all confirmed/approved orders (no gaps from expired/uncompleted attempts)
+    mock_emails = ["wozepeh36122931@gmail.com", "comrad4byte@gmail.com"]
+    confirmed_ids_asc = [
+        row[0] for row in db.query(CryptoPayment.id).filter(
+            CryptoPayment.crypto_currency != "MOCK_TEST",
+            func.lower(CryptoPayment.user_email).not_in(mock_emails),
+            ~func.lower(CryptoPayment.user_email).like("%@barcodestudio.pro"),
+            ~func.lower(CryptoPayment.user_email).like("%@example.com"),
+            CryptoPayment.status.in_(["confirmed", "approved"])
+        ).order_by(CryptoPayment.id.asc()).all()
+    ]
+    seq_by_order_id = {oid: idx + 1 for idx, oid in enumerate(confirmed_ids_asc)}
+
     return {
         "orders": [
             {
                 "id": o.id,
-                "invoice_number": o.invoice_number or f"INV-2026-{o.id:05d}",
+                "order_number": seq_by_order_id.get(o.id),
+                "invoice_number": (
+                    f"INV-{o.created_at.year if o.created_at else 2026}-{seq_by_order_id[o.id]:05d}"
+                    if o.id in seq_by_order_id
+                    else (o.invoice_number or f"INV-2026-{o.id:05d}")
+                ),
                 "package_id": o.package_id,
                 "tokens": o.tokens,
                 "amount_usd": o.amount_usd,
@@ -4254,11 +4295,29 @@ def list_crypto_orders(q: Optional[str] = None, current_user: User = Depends(get
             seen_pending_users.add(o.user_id)
         display_orders.append(o)
 
+    # Build sequential numbering across all confirmed/approved orders (no gaps from expired/uncompleted attempts)
+    mock_emails = ["wozepeh36122931@gmail.com", "comrad4byte@gmail.com"]
+    confirmed_ids_asc = [
+        row[0] for row in db.query(CryptoPayment.id).filter(
+            CryptoPayment.crypto_currency != "MOCK_TEST",
+            func.lower(CryptoPayment.user_email).not_in(mock_emails),
+            ~func.lower(CryptoPayment.user_email).like("%@barcodestudio.pro"),
+            ~func.lower(CryptoPayment.user_email).like("%@example.com"),
+            CryptoPayment.status.in_(["confirmed", "approved"])
+        ).order_by(CryptoPayment.id.asc()).all()
+    ]
+    seq_by_order_id = {oid: idx + 1 for idx, oid in enumerate(confirmed_ids_asc)}
+
     return {
         "orders": [
             {
                 "id": o.id,
-                "invoice_number": o.invoice_number or f"INV-2026-{o.id:05d}",
+                "order_number": seq_by_order_id.get(o.id),
+                "invoice_number": (
+                    f"INV-{o.created_at.year if o.created_at else 2026}-{seq_by_order_id[o.id]:05d}"
+                    if o.id in seq_by_order_id
+                    else (o.invoice_number or f"INV-2026-{o.id:05d}")
+                ),
                 "user_id": o.user_id,
                 "user_email": o.user_email,
                 "package_id": o.package_id,
@@ -4394,6 +4453,7 @@ def list_admin_clients(current_user: User = Depends(get_current_user), db: Sessi
     client_list = []
     total_tokens_circulating = 0
     active_count = 0
+    client_seq = 0
 
     for u in users:
         email_clean = u.email.strip().lower()
@@ -4407,6 +4467,9 @@ def list_admin_clients(current_user: User = Depends(get_current_user), db: Sessi
 
         is_admin = u.role == "admin" or email_clean in ADMIN_EMAILS
         display_tokens = 999999 if is_admin else u.tokens
+        if not is_admin:
+            client_seq += 1
+        assigned_client_num = None if is_admin else client_seq
 
         order_count = 0 if is_admin else order_counts.get(email_clean, 0)
         total_spent = 0.0 if is_admin else round(spent_totals.get(email_clean, 0.0), 2)
@@ -4430,6 +4493,7 @@ def list_admin_clients(current_user: User = Depends(get_current_user), db: Sessi
 
         client_list.append({
             "id": u.id,
+            "client_number": assigned_client_num,
             "email": u.email,
             "role": "admin" if is_admin else u.role,
             "tokens": display_tokens,
