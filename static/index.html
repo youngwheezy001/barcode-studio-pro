@@ -3329,9 +3329,9 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
         </section>
 
         <!-- Right Column: Real-Time Card Inspection Studio & Exact Screenshot Dimensions Monitor -->
-        <section class="w-full xl:w-[48%] bg-[#0a0e19] rounded-2xl border border-slate-800/80 p-3.5 sm:p-5 flex flex-col overflow-y-auto shadow-2xl gap-3 text-slate-100">
-            
-            <div class="flex flex-col gap-2.5">
+        <section id="card-inspection-studio-section" class="relative overflow-hidden w-full xl:w-[48%] bg-[#0a0e19] rounded-2xl border border-slate-800/80 p-3.5 sm:p-5 flex flex-col overflow-y-auto shadow-2xl gap-3 text-slate-100">
+            <canvas id="card-studio-snow-canvas" class="absolute inset-x-0 top-0 w-full h-44 pointer-events-none z-0 opacity-90"></canvas>
+            <div class="flex flex-col gap-2.5 relative z-10">
                 <!-- Monitor Header -->
                 <div class="flex justify-between items-center pb-1">
                     <div class="flex items-center gap-2 sm:gap-3">
@@ -21270,6 +21270,51 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }, false);
         })();
 
+        // Gentle snow animation on top of the dark Card Inspection Studio header
+        (function initCardStudioSnow() {
+            const canvas = document.getElementById('card-studio-snow-canvas');
+            if (!canvas || !canvas.getContext) return;
+            const ctx = canvas.getContext('2d');
+            let flakes = [];
+            function resize() {
+                const w = canvas.clientWidth || 600;
+                const h = canvas.clientHeight || 176;
+                canvas.width = w;
+                canvas.height = h;
+                const count = Math.max(24, Math.min(48, Math.floor(w / 14)));
+                flakes = Array.from({ length: count }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 0.7 + Math.random() * 1.4,
+                    vy: 0.22 + Math.random() * 0.45,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    a: 0.35 + Math.random() * 0.55
+                }));
+            }
+            function tick() {
+                const w = canvas.width;
+                const h = canvas.height;
+                if (w > 0 && h > 0) {
+                    ctx.clearRect(0, 0, w, h);
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.x += f.vx;
+                        f.y += f.vy;
+                        if (f.y > h + 2) { f.y = -2; f.x = Math.random() * w; }
+                        if (f.x < -2) f.x = w + 2;
+                        if (f.x > w + 2) f.x = -2;
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255,255,255,${f.a.toFixed(2)})`;
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+            window.addEventListener('resize', resize, { passive: true });
+            resize();
+            requestAnimationFrame(tick);
+        })();
 </script>
 </body>
 </html>

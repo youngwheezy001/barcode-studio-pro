@@ -1244,8 +1244,7 @@ def head_root():
     """Instant 200 OK for root HEAD probes."""
     return Response(status_code=200)
 
-@app.on_event("startup")
-def on_startup():
+def _run_startup_backup_restore_and_sync():
     db = SessionLocal()
     try:
         restore_users_from_backup(db)
@@ -1256,8 +1255,18 @@ def on_startup():
         sync_orders_to_backup(force=True)
         sync_transfers_to_backup(force=True)
         sync_commissions_to_backup(force=True)
+    except Exception as exc:
+        print(f"[SERVER NOTICE] Background backup sync notice: {exc}")
     finally:
         db.close()
+
+@app.on_event("startup")
+async def on_startup():
+    """Run DB backup restore/sync in background so Render wakes from hibernation instantaneously."""
+    try:
+        asyncio.create_task(asyncio.to_thread(_run_startup_backup_restore_and_sync))
+    except Exception as exc:
+        print(f"[SERVER NOTICE] Could not schedule backup sync: {exc}")
 
 @app.on_event("shutdown")
 def on_shutdown():
