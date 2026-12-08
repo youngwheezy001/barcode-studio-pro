@@ -1141,6 +1141,10 @@ class SecurityHeadersMiddleware:
 
 app.add_middleware(SecurityHeadersMiddleware)
 
+async def _delayed_r2_prewarm():
+    await asyncio.sleep(5)
+    await asyncio.to_thread(get_autonomous_market_products, False)
+
 @app.on_event("startup")
 async def on_app_startup():
     """Fast non-blocking startup handler to guarantee immediate port binding."""
@@ -1149,6 +1153,10 @@ async def on_app_startup():
         init_db_schema_and_seeds()
     except Exception as exc:
         print(f"[SERVER WARNING] Startup database initialization notice: {exc}")
+    try:
+        _get_cached_index()
+    except Exception:
+        pass
     print("[SERVER] Startup complete - port binding active. Health probes listening at /health, /ping, /status.")
     try:
         asyncio.create_task(background_payment_poller())
@@ -1156,9 +1164,9 @@ async def on_app_startup():
     except Exception as exc:
         print(f"[SERVER NOTICE] Could not start background payment poller: {exc}")
     try:
-        # Pre-warm autonomous market products from Cloudflare R2 into memory on boot
-        asyncio.create_task(asyncio.to_thread(get_autonomous_market_products, False))
-        print("[SERVER] Pre-warming Cloudflare R2 autonomous market cache in background...")
+        # Pre-warm autonomous market products after initial boot so first page load gets 100% CPU
+        asyncio.create_task(_delayed_r2_prewarm())
+        print("[SERVER] Scheduled Cloudflare R2 autonomous market cache warm-up...")
     except Exception as exc:
         print(f"[SERVER NOTICE] Could not pre-warm R2 market cache: {exc}")
 
@@ -1260,11 +1268,15 @@ def _run_startup_backup_restore_and_sync():
     finally:
         db.close()
 
+async def _delayed_backup_sync():
+    await asyncio.sleep(3)
+    await asyncio.to_thread(_run_startup_backup_restore_and_sync)
+
 @app.on_event("startup")
 async def on_startup():
     """Run DB backup restore/sync in background so Render wakes from hibernation instantaneously."""
     try:
-        asyncio.create_task(asyncio.to_thread(_run_startup_backup_restore_and_sync))
+        asyncio.create_task(_delayed_backup_sync())
     except Exception as exc:
         print(f"[SERVER NOTICE] Could not schedule backup sync: {exc}")
 
