@@ -2453,31 +2453,33 @@ def get_mpesa_config():
     }
 
 def _compute_next_mpesa_quote(db: Session, base_usd: float) -> tuple[float, int]:
-    """Increment by +1 KES (+2, +3...) for concurrent pending M-Pesa STK orders and reflect in USD."""
+    """Check ALL pending/submitted orders (2-hour window) across all methods and pick a unique KES & USD cent amount."""
     base_kes = max(1, int(round(base_usd * 130.0)))
-    recent_cutoff = datetime.utcnow() - timedelta(minutes=15)
-    active_kes_offsets = set()
+    pending_cutoff = datetime.utcnow() - timedelta(hours=2)
+    occupied_kes = set()
+    occupied_usd = set()
     other_pending = db.query(CryptoPayment).filter(
-        CryptoPayment.crypto_currency == "MPESA_STK",
-        CryptoPayment.status == "pending",
-        CryptoPayment.created_at >= recent_cutoff,
+        CryptoPayment.status.in_(["pending", "submitted"]),
+        CryptoPayment.created_at >= pending_cutoff,
         CryptoPayment.amount_usd >= base_usd,
-        CryptoPayment.amount_usd < base_usd + 0.50
+        CryptoPayment.amount_usd < base_usd + 1.00
     ).all()
     for op in other_pending:
-        op_kes = int(round(float(op.amount_usd) * 130.0))
-        diff_kes = op_kes - base_kes
-        if 1 <= diff_kes <= 50:
-            active_kes_offsets.add(diff_kes)
+        op_usd = round(float(op.amount_usd or 0), 2)
+        op_kes = int(round(op_usd * 130.0))
+        occupied_usd.add(op_usd)
+        occupied_kes.add(op_kes)
 
-    kes_offset = 1
-    for step in range(1, 51):
-        if step not in active_kes_offsets:
-            kes_offset = step
+    amount_kes = base_kes + 1
+    final_amount_usd = round(amount_kes / 130.0, 2)
+    for step in range(1, 100):
+        cand_kes = base_kes + step
+        cand_usd = round(cand_kes / 130.0, 2)
+        if cand_kes not in occupied_kes and cand_usd not in occupied_usd and cand_usd > round(base_usd, 2):
+            amount_kes = cand_kes
+            final_amount_usd = cand_usd
             break
 
-    amount_kes = base_kes + kes_offset
-    final_amount_usd = round(amount_kes / 130.0, 2)
     return final_amount_usd, amount_kes
 
 @app.get("/api/mpesa/quote", summary="Preview unique KES & USD quote for M-Pesa STK checkout")
