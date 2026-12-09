@@ -11944,18 +11944,31 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
         }
 
-        function updatePaystackUI() {
+        async function updatePaystackUI() {
             let amtUsd = 18.0;
             if (typeof selectedPackage !== 'undefined' && selectedPackage && selectedPackage.price) {
                 amtUsd = selectedPackage.price;
             } else if (typeof cryptoPackages !== 'undefined' && cryptoPackages[selectedPackageId]) {
                 amtUsd = cryptoPackages[selectedPackageId].amount_usd || 18.0;
             }
-            const amtKes = Math.round(amtUsd * 130);
+            let dispKes = Math.round(amtUsd * 130) + 1;
+            let dispUsd = Number((dispKes / 130).toFixed(2));
             const elUsd = document.getElementById('paystack-price-usd');
             const elKes = document.getElementById('paystack-price-kes');
-            if (elUsd) elUsd.textContent = `$${amtUsd.toFixed(2)}`;
-            if (elKes) elKes.textContent = `(~ KES ${amtKes.toLocaleString()})`;
+            if (elUsd) elUsd.textContent = `$${dispUsd.toFixed(2)}`;
+            if (elKes) elKes.textContent = `(~ KES ${dispKes.toLocaleString()})`;
+            try {
+                if (typeof selectedPackageId !== 'undefined' && selectedPackageId) {
+                    const qRes = await fetch(`${API_BASE}/api/mpesa/quote?package_id=${encodeURIComponent(selectedPackageId)}`);
+                    if (qRes.ok) {
+                        const qData = await qRes.json();
+                        if (qData && typeof qData.amount_usd === 'number' && typeof qData.amount_kes === 'number') {
+                            if (elUsd) elUsd.textContent = `$${Number(qData.amount_usd).toFixed(2)}`;
+                            if (elKes) elKes.textContent = `(~ KES ${Number(qData.amount_kes).toLocaleString()})`;
+                        }
+                    }
+                }
+            } catch (e) {}
         }
 
         function handlePaystackComingSoon() {
@@ -12001,9 +12014,17 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 try { data = JSON.parse(rawText); } catch (e) { data = { detail: rawText || `Server error (HTTP ${res.status})` }; }
                 if (!res.ok) throw new Error(data.detail || `Could not send M-Pesa STK prompt (HTTP ${res.status}).`);
 
+                if (typeof data.amount_usd === 'number' && typeof data.amount_kes === 'number') {
+                    const elUsd = document.getElementById('paystack-price-usd');
+                    const elKes = document.getElementById('paystack-price-kes');
+                    if (elUsd) elUsd.textContent = `$${Number(data.amount_usd).toFixed(2)}`;
+                    if (elKes) elKes.textContent = `(~ KES ${Number(data.amount_kes).toLocaleString()})`;
+                }
                 if (statusBox) {
+                    const usdTxt = (typeof data.amount_usd === 'number') ? `$${Number(data.amount_usd).toFixed(2)} (` : '';
+                    const usdClose = (typeof data.amount_usd === 'number') ? ')' : '';
                     statusBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800';
-                    statusBox.textContent = `STK prompt sent to ${data.phone} for KES ${data.amount_kes}. Enter your M-Pesa PIN on your phone...`;
+                    statusBox.textContent = `STK prompt sent to ${data.phone} for ${usdTxt}KES ${data.amount_kes}${usdClose}. Enter your M-Pesa PIN on your phone...`;
                 }
                 showToast('M-Pesa STK prompt sent! Check your phone and enter your PIN.', 'success');
                 pollMpesaStkStatus(data.checkout_request_id);

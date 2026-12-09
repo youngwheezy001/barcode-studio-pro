@@ -2452,6 +2452,52 @@ def get_mpesa_config():
         "usd_to_kes_rate": 130.0,
     }
 
+def _compute_next_mpesa_quote(db: Session, base_usd: float) -> tuple[float, int]:
+    """Increment by +1 KES (+2, +3...) for concurrent pending M-Pesa STK orders and reflect in USD."""
+    base_kes = max(1, int(round(base_usd * 130.0)))
+    recent_cutoff = datetime.utcnow() - timedelta(minutes=15)
+    active_kes_offsets = set()
+    other_pending = db.query(CryptoPayment).filter(
+        CryptoPayment.crypto_currency == "MPESA_STK",
+        CryptoPayment.status == "pending",
+        CryptoPayment.created_at >= recent_cutoff,
+        CryptoPayment.amount_usd >= base_usd,
+        CryptoPayment.amount_usd < base_usd + 0.50
+    ).all()
+    for op in other_pending:
+        op_kes = int(round(float(op.amount_usd) * 130.0))
+        diff_kes = op_kes - base_kes
+        if 1 <= diff_kes <= 50:
+            active_kes_offsets.add(diff_kes)
+
+    kes_offset = 1
+    for step in range(1, 51):
+        if step not in active_kes_offsets:
+            kes_offset = step
+            break
+
+    amount_kes = base_kes + kes_offset
+    final_amount_usd = round(amount_kes / 130.0, 2)
+    return final_amount_usd, amount_kes
+
+@app.get("/api/mpesa/quote", summary="Preview unique KES & USD quote for M-Pesa STK checkout")
+def get_mpesa_quote(package_id: str = "s_10", db: Session = Depends(get_db)):
+    get_autonomous_market_products(force_refresh=False)
+    prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == package_id), None)
+    if prod:
+        base_usd = float(prod["price_usd"])
+    elif package_id in TOKEN_PACKAGES:
+        base_usd = float(TOKEN_PACKAGES[package_id]["amount_usd"])
+    else:
+        raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
+    final_usd, amount_kes = _compute_next_mpesa_quote(db, base_usd)
+    return {
+        "package_id": package_id,
+        "base_usd": round(base_usd, 2),
+        "amount_usd": final_usd,
+        "amount_kes": amount_kes,
+    }
+
 @app.post("/api/mpesa/stk-push", summary="Initiate Direct Safaricom Daraja M-Pesa STK Push")
 @limiter.limit("20/minute")
 async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -2476,30 +2522,7 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
     else:
         raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
 
-    base_usd = amount_usd
-    recent_cutoff = datetime.utcnow() - timedelta(minutes=15)
-    active_offsets = set()
-    other_pending = db.query(CryptoPayment).filter(
-        CryptoPayment.crypto_currency == "MPESA_STK",
-        CryptoPayment.status == "pending",
-        CryptoPayment.created_at >= recent_cutoff,
-        CryptoPayment.amount_usd >= base_usd,
-        CryptoPayment.amount_usd < base_usd + 0.50
-    ).all()
-    for op in other_pending:
-        diff = round(float(op.amount_usd) - base_usd, 2)
-        if 0.01 <= diff <= 0.35:
-            active_offsets.add(diff)
-
-    cent_offset = 0.01
-    for step in range(1, 36):
-        cand = round(step * 0.01, 2)
-        if cand not in active_offsets:
-            cent_offset = cand
-            break
-
-    final_amount_usd = round(base_usd + cent_offset, 2)
-    amount_kes = max(1, int(round(final_amount_usd * 130.0)))
+    final_amount_usd, amount_kes = _compute_next_mpesa_quote(db, amount_usd)
     access_token = await _get_mpesa_access_token()
 
     eat_now = datetime.utcnow() + timedelta(hours=3)
@@ -2558,6 +2581,7 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
             "status": "success",
             "checkout_request_id": checkout_request_id,
             "merchant_request_id": data.get("MerchantRequestID"),
+            "amount_usd": final_amount_usd,
             "amount_kes": amount_kes,
             "phone": phone,
             "customer_message": data.get("CustomerMessage") or "Success. Request accepted for processing.",
