@@ -11944,6 +11944,18 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
         }
 
+        function getMpesaClientId() {
+            if (typeof currentUser !== 'undefined' && currentUser && currentUser.id) {
+                return `u_${currentUser.id}`;
+            }
+            let cid = localStorage.getItem('bsp_mpesa_cid');
+            if (!cid) {
+                cid = 'g_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+                localStorage.setItem('bsp_mpesa_cid', cid);
+            }
+            return cid;
+        }
+
         async function updatePaystackUI() {
             let amtUsd = 18.0;
             if (typeof selectedPackage !== 'undefined' && selectedPackage && selectedPackage.price) {
@@ -11959,7 +11971,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (elKes) elKes.textContent = `(~ KES ${dispKes.toLocaleString()})`;
             try {
                 if (typeof selectedPackageId !== 'undefined' && selectedPackageId) {
-                    const qRes = await fetch(`${API_BASE}/api/mpesa/quote?package_id=${encodeURIComponent(selectedPackageId)}&_=${Date.now()}`, { cache: 'no-store' });
+                    const qUrl = `${API_BASE}/api/mpesa/quote?package_id=${encodeURIComponent(selectedPackageId)}&client_id=${encodeURIComponent(getMpesaClientId())}&_=${Date.now()}`;
+                    let qRes = await fetch(qUrl, { cache: 'no-store' });
+                    if (!qRes.ok) {
+                        await new Promise(r => setTimeout(r, 1200));
+                        qRes = await fetch(`${qUrl}r`, { cache: 'no-store' });
+                    }
                     if (qRes.ok) {
                         const qData = await qRes.json();
                         if (qData && typeof qData.amount_usd === 'number' && typeof qData.amount_kes === 'number') {
@@ -12007,7 +12024,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const res = await fetch(`${API_BASE}/api/mpesa/stk-push`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
-                    body: JSON.stringify({ package_id: selectedPackageId, phone_number: phone })
+                    body: JSON.stringify({ package_id: selectedPackageId, phone_number: phone, client_id: getMpesaClientId() })
                 });
                 const rawText = await res.text();
                 let data = {};

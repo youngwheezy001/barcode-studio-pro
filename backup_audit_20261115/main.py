@@ -2442,6 +2442,7 @@ def _confirm_mpesa_order(db: Session, checkout_request_id: str, receipt_number: 
 class MpesaStkPushRequest(BaseModel):
     package_id: str = "s_10"
     phone_number: str
+    client_id: Optional[str] = None
 
 @app.get("/api/mpesa/config", summary="Get Direct Safaricom Daraja M-Pesa readiness")
 def get_mpesa_config():
@@ -2452,10 +2453,20 @@ def get_mpesa_config():
         "usd_to_kes_rate": 130.0,
     }
 
-def _compute_next_mpesa_quote(db: Session, base_usd: float) -> tuple[float, int]:
-    """Check ALL pending/submitted orders (2-hour window) across all methods and pick a unique KES & USD cent amount."""
+_MPESA_ACTIVE_QUOTES: dict[tuple[str, float], dict] = {}
+
+def _compute_next_mpesa_quote(db: Session, base_usd: float, client_key: str = "") -> tuple[float, int]:
+    """Check ALL pending/submitted orders (2-hour window) and active live quotes across clients, picking a unique KES & USD cent amount."""
+    now_ts = time.time()
+    base_key = round(float(base_usd), 2)
     base_kes = max(1, int(round(base_usd * 130.0)))
     pending_cutoff = datetime.utcnow() - timedelta(hours=2)
+
+    # Prune expired live quote holds (15-minute TTL)
+    expired_keys = [k for k, v in _MPESA_ACTIVE_QUOTES.items() if v.get("expires_at", 0) <= now_ts]
+    for k in expired_keys:
+        _MPESA_ACTIVE_QUOTES.pop(k, None)
+
     occupied_kes = set()
     occupied_usd = set()
     other_pending = db.query(CryptoPayment).filter(
@@ -2470,20 +2481,40 @@ def _compute_next_mpesa_quote(db: Session, base_usd: float) -> tuple[float, int]
         occupied_usd.add(op_usd)
         occupied_kes.add(op_kes)
 
+    for (q_client, q_base), q_info in _MPESA_ACTIVE_QUOTES.items():
+        if q_base == base_key and (not client_key or q_client != client_key):
+            occupied_usd.add(round(float(q_info["amount_usd"]), 2))
+            occupied_kes.add(int(q_info["amount_kes"]))
+
+    if client_key and (client_key, base_key) in _MPESA_ACTIVE_QUOTES:
+        existing_q = _MPESA_ACTIVE_QUOTES[(client_key, base_key)]
+        eq_usd = round(float(existing_q["amount_usd"]), 2)
+        eq_kes = int(existing_q["amount_kes"])
+        if eq_kes not in occupied_kes and eq_usd not in occupied_usd and eq_usd > base_key:
+            existing_q["expires_at"] = now_ts + 900.0
+            return eq_usd, eq_kes
+
     amount_kes = base_kes + 1
     final_amount_usd = round(amount_kes / 130.0, 2)
     for step in range(1, 100):
         cand_kes = base_kes + step
         cand_usd = round(cand_kes / 130.0, 2)
-        if cand_kes not in occupied_kes and cand_usd not in occupied_usd and cand_usd > round(base_usd, 2):
+        if cand_kes not in occupied_kes and cand_usd not in occupied_usd and cand_usd > base_key:
             amount_kes = cand_kes
             final_amount_usd = cand_usd
             break
 
+    if client_key:
+        _MPESA_ACTIVE_QUOTES[(client_key, base_key)] = {
+            "amount_usd": final_amount_usd,
+            "amount_kes": amount_kes,
+            "expires_at": now_ts + 900.0,
+        }
+
     return final_amount_usd, amount_kes
 
 @app.get("/api/mpesa/quote", summary="Preview unique KES & USD quote for M-Pesa STK checkout")
-def get_mpesa_quote(package_id: str = "s_10", db: Session = Depends(get_db)):
+def get_mpesa_quote(package_id: str = "s_10", client_id: str = "", db: Session = Depends(get_db)):
     if package_id in TOKEN_PACKAGES:
         base_usd = float(TOKEN_PACKAGES[package_id]["amount_usd"])
     else:
@@ -2493,7 +2524,7 @@ def get_mpesa_quote(package_id: str = "s_10", db: Session = Depends(get_db)):
             base_usd = float(prod["price_usd"])
         else:
             raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
-    final_usd, amount_kes = _compute_next_mpesa_quote(db, base_usd)
+    final_usd, amount_kes = _compute_next_mpesa_quote(db, base_usd, client_key=(client_id or "").strip())
     return {
         "package_id": package_id,
         "base_usd": round(base_usd, 2),
@@ -2526,7 +2557,8 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
         else:
             raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
 
-    final_amount_usd, amount_kes = _compute_next_mpesa_quote(db, amount_usd)
+    mpesa_client_key = (payload.client_id or f"u_{current_user.id}").strip()
+    final_amount_usd, amount_kes = _compute_next_mpesa_quote(db, amount_usd, client_key=mpesa_client_key)
     access_token = await _get_mpesa_access_token()
 
     eat_now = datetime.utcnow() + timedelta(hours=3)
