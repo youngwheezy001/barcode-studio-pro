@@ -11959,7 +11959,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (elKes) elKes.textContent = `(~ KES ${dispKes.toLocaleString()})`;
             try {
                 if (typeof selectedPackageId !== 'undefined' && selectedPackageId) {
-                    const qRes = await fetch(`${API_BASE}/api/mpesa/quote?package_id=${encodeURIComponent(selectedPackageId)}`);
+                    const qRes = await fetch(`${API_BASE}/api/mpesa/quote?package_id=${encodeURIComponent(selectedPackageId)}&_=${Date.now()}`, { cache: 'no-store' });
                     if (qRes.ok) {
                         const qData = await qRes.json();
                         if (qData && typeof qData.amount_usd === 'number' && typeof qData.amount_kes === 'number') {

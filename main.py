@@ -2484,14 +2484,15 @@ def _compute_next_mpesa_quote(db: Session, base_usd: float) -> tuple[float, int]
 
 @app.get("/api/mpesa/quote", summary="Preview unique KES & USD quote for M-Pesa STK checkout")
 def get_mpesa_quote(package_id: str = "s_10", db: Session = Depends(get_db)):
-    get_autonomous_market_products(force_refresh=False)
-    prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == package_id), None)
-    if prod:
-        base_usd = float(prod["price_usd"])
-    elif package_id in TOKEN_PACKAGES:
+    if package_id in TOKEN_PACKAGES:
         base_usd = float(TOKEN_PACKAGES[package_id]["amount_usd"])
     else:
-        raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
+        get_autonomous_market_products(force_refresh=False)
+        prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == package_id), None)
+        if prod:
+            base_usd = float(prod["price_usd"])
+        else:
+            raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
     final_usd, amount_kes = _compute_next_mpesa_quote(db, base_usd)
     return {
         "package_id": package_id,
@@ -2510,19 +2511,20 @@ async def mpesa_stk_push(request: Request, payload: MpesaStkPushRequest, current
         )
 
     phone = _normalize_ke_phone(payload.phone_number)
-    get_autonomous_market_products(force_refresh=False)
-    prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(payload.package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == payload.package_id), None)
-    if prod:
-        amount_usd = float(prod["price_usd"])
-        tokens = 0
-        desc_label = str(prod["title"])[:20]
-    elif payload.package_id in TOKEN_PACKAGES:
+    if payload.package_id in TOKEN_PACKAGES:
         pkg = TOKEN_PACKAGES[payload.package_id]
         amount_usd = float(pkg["amount_usd"])
         tokens = int(pkg["tokens"])
         desc_label = f"{tokens} Barcode Sets"
     else:
-        raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
+        get_autonomous_market_products(force_refresh=False)
+        prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(payload.package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == payload.package_id), None)
+        if prod:
+            amount_usd = float(prod["price_usd"])
+            tokens = 0
+            desc_label = str(prod["title"])[:20]
+        else:
+            raise HTTPException(status_code=400, detail="Invalid package or marketplace item selected.")
 
     final_amount_usd, amount_kes = _compute_next_mpesa_quote(db, amount_usd)
     access_token = await _get_mpesa_access_token()
