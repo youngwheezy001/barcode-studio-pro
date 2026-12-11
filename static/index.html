@@ -8542,21 +8542,29 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             // Join with LF (\n) and terminate with CR (\r)
             let dlSubfile = 'DL' + dlElements.join('\n') + '\r';
 
-            // 2. Secondary Subfile: ZC (Security / Audit Track)
+            // 2. Secondary Subfile: ZC (Security / Audit Track) or FL ZF (Safe Driver)
             let zcSubfile = '';
+            let secDesignator = '';
             if (includeZC) {
+                secDesignator = 'ZC';
                 const zcVal = (zcFieldA && zcFieldA !== '000000000') ? zcFieldA : 'NONE';
                 if (selectedVersion === '09' || selectedVersion === '10') {
                     zcSubfile = `ZCZCA${zcVal}\r`;
                 } else {
                     zcSubfile = `ZCZCA${zcVal}\nZCB${zcFieldB || '000000000'}\r`;
                 }
+            } else if (baseState === 'FL') {
+                secDesignator = 'ZF';
+                const safeDriverEl = document.getElementById('aamva-safe-driver');
+                const safeDriverTxt = (safeDriverEl && safeDriverEl.value === 'No') ? '' : 'SAFE DRIVER';
+                zcSubfile = `ZFZFA\nZFB\nZFC${safeDriverTxt}\nZFD\nZFE\nZFF\nZFG\nZFH\nZFI\nZFJ\nZFK\r`;
             }
 
             // 3. Dynamic Header & Subfile Offset / Length Math
             // BASE_HEADER_LENGTH = 21 ('@\n\x1e\rANSI ' [9] + IIN [6] + Version [2] + JurVer [2] + Entries [2] = 21)
             // SUBFILE_ENTRY_LENGTH = 10 (Designator [2] + Offset [4] + Length [4] = 10)
-            const numEntries = includeZC ? 2 : 1;
+            const hasSec = Boolean(secDesignator && zcSubfile);
+            const numEntries = hasSec ? 2 : 1;
             const headerLen = 21 + (numEntries * 10);
 
             const encoder = new TextEncoder();
@@ -8567,10 +8575,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
             let zcOffset = 0;
             let zcLen = 0;
-            if (includeZC) {
+            if (hasSec) {
                 zcOffset = dlOffset + dlLen;
                 zcLen = encoder.encode(zcSubfile).length;
-                directoryEntries += `ZC${String(zcOffset).padStart(4, '0')}${String(zcLen).padStart(4, '0')}`;
+                directoryEntries += `${secDesignator}${String(zcOffset).padStart(4, '0')}${String(zcLen).padStart(4, '0')}`;
             }
 
             const header = `@\n\x1e\rANSI ${profile.iin}${selectedVersion}${profile.jurver}${String(numEntries).padStart(2, '0')}${directoryEntries}`;

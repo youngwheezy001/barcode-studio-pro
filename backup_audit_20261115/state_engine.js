@@ -32,7 +32,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "AL_2022",
@@ -55,7 +56,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -84,7 +86,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -113,7 +116,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "AZ_2023",
@@ -135,7 +139,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -159,12 +164,13 @@ const STATE_HIERARCHY = {
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
-        "has_real_id": false,
+        "has_real_id": true,
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -194,7 +200,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "CA_2024",
@@ -217,8 +224,9 @@ const STATE_HIERARCHY = {
         "has_suffix": true,
         "has_limited_term": true,
         "default_dd": "",
-        "has_real_id": false,
-        "has_address2": false
+        "has_real_id": true,
+        "has_address2": false,
+        "has_veteran": true
       }
     ]
   },
@@ -248,7 +256,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "CO_2022",
@@ -271,7 +280,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
-        "has_suffix": false
+        "has_suffix": false,
+        "has_veteran": true
       }
     ]
   },
@@ -300,7 +310,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "CT_2023",
@@ -324,7 +335,8 @@ const STATE_HIERARCHY = {
         "has_real_id": true,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -354,7 +366,8 @@ const STATE_HIERARCHY = {
         "has_real_id": true,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -384,15 +397,25 @@ const STATE_HIERARCHY = {
         "has_revision_date": true,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "03162017", "label": "03/16/2017"},
-          {"value": "05012019", "label": "05/01/2019"},
-          {"value": "03012020", "label": "03/01/2020"}
+          {
+            "value": "03162017",
+            "label": "03/16/2017"
+          },
+          {
+            "value": "05012019",
+            "label": "05/01/2019"
+          },
+          {
+            "value": "03012020",
+            "label": "03/01/2020"
+          }
         ],
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "FL_2021",
@@ -417,7 +440,8 @@ const STATE_HIERARCHY = {
         "has_real_id": true,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -448,7 +472,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "GA_2019",
@@ -472,7 +497,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
-        "has_suffix": false
+        "has_suffix": false,
+        "has_veteran": true
       },
       {
         "slug": "GA_2021",
@@ -497,7 +523,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": true,
         "has_address2": false,
-        "has_suffix": false
+        "has_suffix": false,
+        "has_veteran": true
       }
     ]
   },
@@ -528,7 +555,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -557,7 +585,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "ID_2023",
@@ -574,12 +603,13 @@ const STATE_HIERARCHY = {
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
-        "has_real_id": false,
+        "has_real_id": true,
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -608,7 +638,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": true,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "IL_2024",
@@ -631,7 +662,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": true,
         "verified": true,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -655,12 +687,13 @@ const STATE_HIERARCHY = {
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
-        "has_real_id": false,
+        "has_real_id": true,
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -689,7 +722,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "IA_2017",
@@ -711,7 +745,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -740,7 +775,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -769,7 +805,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "KY_2018",
@@ -791,7 +828,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -822,7 +860,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": true,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -851,7 +890,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -876,8 +916,14 @@ const STATE_HIERARCHY = {
         "has_audit": false,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "06202016", "label": "06/20/2016"},
-          {"value": "08262019", "label": "08/26/2019"}
+          {
+            "value": "06202016",
+            "label": "06/20/2016"
+          },
+          {
+            "value": "08262019",
+            "label": "08/26/2019"
+          }
         ],
         "default_dd": "",
         "has_real_id": false,
@@ -885,7 +931,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "MD_2021",
@@ -902,7 +949,10 @@ const STATE_HIERARCHY = {
         "has_audit": false,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "12052021", "label": "12/05/2021"}
+          {
+            "value": "12052021",
+            "label": "12/05/2021"
+          }
         ],
         "default_dd": "",
         "has_real_id": false,
@@ -910,7 +960,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -939,7 +990,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -964,8 +1016,14 @@ const STATE_HIERARCHY = {
         "has_audit": false,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "01212011", "label": "01/21/2011"},
-          {"value": "08162021", "label": "08/16/2021"}
+          {
+            "value": "01212011",
+            "label": "01/21/2011"
+          },
+          {
+            "value": "08162021",
+            "label": "08/16/2021"
+          }
         ],
         "sample_icn": "D000429497042197001152024",
         "sample_dd": "1059385019257",
@@ -975,7 +1033,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "MI_2024",
@@ -993,7 +1052,10 @@ const STATE_HIERARCHY = {
         "has_audit": false,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "01022024", "label": "01/02/2024"}
+          {
+            "value": "01022024",
+            "label": "01/02/2024"
+          }
         ],
         "sample_icn": "D000429497042197001152024",
         "sample_dd": "1200100000123",
@@ -1003,7 +1065,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1032,7 +1095,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1057,8 +1121,14 @@ const STATE_HIERARCHY = {
         "has_audit": false,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "02222016", "label": "02/22/2016"},
-          {"value": "05142021", "label": "05/14/2021"}
+          {
+            "value": "02222016",
+            "label": "02/22/2016"
+          },
+          {
+            "value": "05142021",
+            "label": "05/14/2021"
+          }
         ],
         "default_dd": "",
         "has_real_id": true,
@@ -1066,7 +1136,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "MS_2023",
@@ -1084,7 +1155,10 @@ const STATE_HIERARCHY = {
         "has_audit": false,
         "has_rev_date": true,
         "rev_dates": [
-          {"value": "09152023", "label": "09/15/2023"}
+          {
+            "value": "09152023",
+            "label": "09/15/2023"
+          }
         ],
         "default_dd": "",
         "has_real_id": false,
@@ -1092,7 +1166,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "has_suffix": false,
         "verified": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1122,7 +1197,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "MO_2020",
@@ -1145,7 +1221,8 @@ const STATE_HIERARCHY = {
         "has_real_id": true,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1175,7 +1252,8 @@ const STATE_HIERARCHY = {
         "has_race": false,
         "default_dd": "",
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1205,7 +1283,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "NE_2021",
@@ -1228,7 +1307,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1258,7 +1338,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": true,
         "has_race": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "NV_2021",
@@ -1281,7 +1362,8 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": true,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1311,7 +1393,8 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "NH_2024",
@@ -1329,11 +1412,12 @@ const STATE_HIERARCHY = {
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
-        "has_real_id": false,
+        "has_real_id": true,
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1364,7 +1448,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "NJ_2023",
@@ -1389,7 +1474,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -1419,7 +1505,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1448,7 +1535,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "NY_2022",
@@ -1471,7 +1559,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1501,7 +1590,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "NC_2024",
@@ -1525,7 +1615,8 @@ const STATE_HIERARCHY = {
         "has_real_id": true,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -1556,7 +1647,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "ND_2023",
@@ -1580,7 +1672,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1611,7 +1704,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_race": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "OH_2021",
@@ -1636,7 +1730,8 @@ const STATE_HIERARCHY = {
         "has_real_id": true,
         "has_address2": false,
         "has_race": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -1666,7 +1761,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1728,7 +1824,8 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "PA_2022",
@@ -1752,7 +1849,8 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "PA_2024",
@@ -1777,7 +1875,8 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -1803,11 +1902,12 @@ const STATE_HIERARCHY = {
         "has_weight_range": false,
         "has_audit": false,
         "default_dd": "",
-        "has_real_id": false,
+        "has_real_id": true,
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "RI_2022",
@@ -1830,7 +1930,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1860,7 +1961,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1890,7 +1992,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1920,7 +2023,8 @@ const STATE_HIERARCHY = {
         "has_address2": true,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -1950,7 +2054,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "TX_2020",
@@ -1973,7 +2078,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": false,
         "has_address2": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "TX_2025",
@@ -1997,7 +2103,8 @@ const STATE_HIERARCHY = {
         "default_dd": "",
         "has_real_id": true,
         "has_address2": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -2027,7 +2134,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "UT_2021",
@@ -2050,7 +2158,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -2075,7 +2184,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -2105,7 +2215,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "VA_2023",
@@ -2129,7 +2240,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": true
+        "is_new": true,
+        "has_veteran": true
       }
     ]
   },
@@ -2159,7 +2271,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_race": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "WA_2025",
@@ -2212,7 +2325,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -2243,7 +2357,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       },
       {
         "slug": "WI_2023",
@@ -2267,7 +2382,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -2298,7 +2414,8 @@ const STATE_HIERARCHY = {
         "has_address2": false,
         "has_race": false,
         "has_suffix": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -2714,7 +2831,8 @@ const STATE_HIERARCHY = {
         "has_real_id": false,
         "has_address2": false,
         "has_race": false,
-        "is_new": false
+        "is_new": false,
+        "has_veteran": true
       }
     ]
   },
@@ -2729,7 +2847,11 @@ const STATE_HIERARCHY = {
         "slug": "UK_ENG",
         "label": "England (DVLA Great Britain)",
         "rev_header": "UK DVLA Great Britain",
-        "scanners": ["Scandit", "Veriscan", "FIDScan"],
+        "scanners": [
+          "Scandit",
+          "Veriscan",
+          "FIDScan"
+        ],
         "verified": true,
         "term_years": 10,
         "has_icn": false,
@@ -2757,7 +2879,11 @@ const STATE_HIERARCHY = {
         "slug": "UK_SCO",
         "label": "Scotland (DVLA Great Britain)",
         "rev_header": "UK DVLA Great Britain",
-        "scanners": ["Scandit", "Veriscan", "FIDScan"],
+        "scanners": [
+          "Scandit",
+          "Veriscan",
+          "FIDScan"
+        ],
         "verified": true,
         "term_years": 10,
         "has_icn": false,
@@ -2785,7 +2911,11 @@ const STATE_HIERARCHY = {
         "slug": "UK_WAL",
         "label": "Wales / Cymru (DVLA Great Britain)",
         "rev_header": "UK DVLA Great Britain",
-        "scanners": ["Scandit", "Veriscan", "FIDScan"],
+        "scanners": [
+          "Scandit",
+          "Veriscan",
+          "FIDScan"
+        ],
         "verified": true,
         "term_years": 10,
         "has_icn": false,
@@ -2813,7 +2943,10 @@ const STATE_HIERARCHY = {
         "slug": "UK_NIR",
         "label": "Northern Ireland (DVA)",
         "rev_header": "UK DVA Northern Ireland",
-        "scanners": ["Scandit", "Veriscan"],
+        "scanners": [
+          "Scandit",
+          "Veriscan"
+        ],
         "verified": true,
         "term_years": 10,
         "has_icn": false,
