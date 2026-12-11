@@ -3257,7 +3257,7 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                             <label for="include-zc" class="cursor-pointer font-medium text-slate-700">Include Subfile ZC (Security Checksum / Audit Track)</label>
                         </div>
                         <p class="text-[11px] text-slate-400 leading-snug mt-1 pl-5">
-                            Optional 2nd subfile (<code class="text-slate-500 font-mono">ZC</code> / <code class="text-slate-500 font-mono">ZCA</code>) added to the 2D PDF417 header (<code class="text-slate-500 font-mono">02</code> entries) for state audit/security tracking. Keep <strong class="text-slate-500">unchecked</strong> for standard <code class="text-slate-500 font-mono">DL</code>-only states and Florida (<code class="text-slate-500 font-mono">ZF</code> Safe Driver); check only when matching a template or imported XML that explicitly uses <code class="text-slate-500 font-mono">ZC</code>.
+                            Optional 2nd subfile (<code class="text-slate-500 font-mono">ZC</code> / <code class="text-slate-500 font-mono">ZCA</code>) added to the 2D PDF417 header for state audit/security tracking. Keep <strong class="text-slate-500">unchecked</strong> for standard <code class="text-slate-500 font-mono">DL</code>-only states; Florida's <code class="text-slate-500 font-mono">ZF</code> Safe Driver subfile is always preserved automatically.
                         </p>
                         <input type="text" id="zc-field-a" value="0002303378" class="hidden">
                         <input type="text" id="zc-field-b" value="000000000" class="hidden">
@@ -8545,47 +8545,44 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             // Join with LF (\n) and terminate with CR (\r)
             let dlSubfile = 'DL' + dlElements.join('\n') + '\r';
 
-            // 2. Secondary Subfile: ZC (Security / Audit Track) or FL ZF (Safe Driver)
-            let zcSubfile = '';
-            let secDesignator = '';
-            if (includeZC) {
-                secDesignator = 'ZC';
-                const zcVal = (zcFieldA && zcFieldA !== '000000000') ? zcFieldA : 'NONE';
-                if (selectedVersion === '09' || selectedVersion === '10') {
-                    zcSubfile = `ZCZCA${zcVal}\r`;
-                } else {
-                    zcSubfile = `ZCZCA${zcVal}\nZCB${zcFieldB || '000000000'}\r`;
-                }
-            } else if (baseState === 'FL') {
-                secDesignator = 'ZF';
+            // 2. Build ordered AAMVA subfiles (DL + optional FL ZF + optional ZC)
+            const subfiles = [{ designator: 'DL', content: dlSubfile }];
+            if (baseState === 'FL') {
                 const safeDriverEl = document.getElementById('aamva-safe-driver');
                 const safeDriverTxt = (safeDriverEl && safeDriverEl.value === 'No') ? '' : 'SAFE DRIVER';
-                zcSubfile = `ZFZFA\nZFB\nZFC${safeDriverTxt}\nZFD\nZFE\nZFF\nZFG\nZFH\nZFI\nZFJ\nZFK\r`;
+                const zfSubfile = `ZFZFA\nZFB\nZFC${safeDriverTxt}\nZFD\nZFE\nZFF\nZFG\nZFH\nZFI\nZFJ\nZFK\r`;
+                subfiles.push({ designator: 'ZF', content: zfSubfile });
+            }
+            if (includeZC) {
+                const zcVal = (zcFieldA && zcFieldA !== '000000000') ? zcFieldA : 'NONE';
+                const zcSubfile = (selectedVersion === '09' || selectedVersion === '10')
+                    ? `ZCZCA${zcVal}\r`
+                    : `ZCZCA${zcVal}\nZCB${zcFieldB || '000000000'}\r`;
+                subfiles.push({ designator: 'ZC', content: zcSubfile });
             }
 
             // 3. Dynamic Header & Subfile Offset / Length Math
             // BASE_HEADER_LENGTH = 21 ('@\n\x1e\rANSI ' [9] + IIN [6] + Version [2] + JurVer [2] + Entries [2] = 21)
             // SUBFILE_ENTRY_LENGTH = 10 (Designator [2] + Offset [4] + Length [4] = 10)
-            const hasSec = Boolean(secDesignator && zcSubfile);
-            const numEntries = hasSec ? 2 : 1;
+            const numEntries = subfiles.length;
             const headerLen = 21 + (numEntries * 10);
 
             const encoder = new TextEncoder();
-            const dlOffset = headerLen;
-            const dlLen = encoder.encode(dlSubfile).length;
-
-            let directoryEntries = `DL${String(dlOffset).padStart(4, '0')}${String(dlLen).padStart(4, '0')}`;
-
-            let zcOffset = 0;
-            let zcLen = 0;
-            if (hasSec) {
-                zcOffset = dlOffset + dlLen;
-                zcLen = encoder.encode(zcSubfile).length;
-                directoryEntries += `${secDesignator}${String(zcOffset).padStart(4, '0')}${String(zcLen).padStart(4, '0')}`;
+            let runningOffset = headerLen;
+            let directoryEntries = '';
+            let bodyStream = '';
+            let dlOffset = headerLen, dlLen = 0, zcOffset = 0, zcLen = 0;
+            for (const sf of subfiles) {
+                const sfLen = encoder.encode(sf.content).length;
+                if (sf.designator === 'DL') { dlOffset = runningOffset; dlLen = sfLen; }
+                if (sf.designator === 'ZC') { zcOffset = runningOffset; zcLen = sfLen; }
+                directoryEntries += `${sf.designator}${String(runningOffset).padStart(4, '0')}${String(sfLen).padStart(4, '0')}`;
+                runningOffset += sfLen;
+                bodyStream += sf.content;
             }
 
             const header = `@\n\x1e\rANSI ${profile.iin}${selectedVersion}${profile.jurver}${String(numEntries).padStart(2, '0')}${directoryEntries}`;
-            const fullStream = header + dlSubfile + zcSubfile;
+            const fullStream = header + bodyStream;
             window.CURRENT_AAMVA_RAW_PAYLOAD = fullStream;
 
             document.getElementById('input-pdf417').value = fullStream;
