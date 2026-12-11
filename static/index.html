@@ -3254,10 +3254,10 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                     <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
                         <div class="flex items-center gap-2">
                             <input type="checkbox" id="include-zc" class="w-3.5 h-3.5 text-accent cursor-pointer" onchange="compileAAMVA()">
-                            <label for="include-zc" class="cursor-pointer font-medium text-slate-700">Include Subfile ZC (Security Checksum / Audit Track)</label>
+                            <label for="include-zc" class="cursor-pointer font-medium text-slate-700">Include Extra Audit Track (Subfile ZC)</label>
                         </div>
                         <p class="text-[11px] text-slate-400 leading-snug mt-1 pl-5">
-                            Optional 2nd subfile (<code class="text-slate-500 font-mono">ZC</code> / <code class="text-slate-500 font-mono">ZCA</code>) added to the 2D PDF417 header for state audit/security tracking. Keep <strong class="text-slate-500">unchecked</strong> for standard <code class="text-slate-500 font-mono">DL</code>-only states; Florida's <code class="text-slate-500 font-mono">ZF</code> Safe Driver subfile is always preserved automatically.
+                            <strong class="text-slate-500">Leave unticked</strong> for normal cards (Florida Safe Driver is already included automatically). Only tick this if your template or imported XML specifically needs an extra <code class="text-slate-500 font-mono">ZC</code> audit code.
                         </p>
                         <input type="text" id="zc-field-a" value="0002303378" class="hidden">
                         <input type="text" id="zc-field-b" value="000000000" class="hidden">
