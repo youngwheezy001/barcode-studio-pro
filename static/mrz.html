@@ -148,6 +148,54 @@
                         <button type="button" onclick="applyMrzPreset('uk_visa')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-blue-500 text-slate-700 hover:text-blue-600 rounded-lg font-semibold text-[11px] transition shadow-xs flex items-center gap-1">
                             <span>🇬🇧</span><span>UK Visa</span>
                         </button>
+                        <button type="button" onclick="applyMrzPreset('aus_passport')" class="px-2.5 py-1 bg-white border border-emerald-300 hover:border-blue-500 text-emerald-800 hover:text-blue-600 rounded-lg font-semibold text-[11px] transition shadow-xs flex items-center gap-1">
+                            <span>🇦🇺</span><span>Australia</span>
+                        </button>
+                        <button type="button" onclick="applyMrzPreset('nga_passport')" class="px-2.5 py-1 bg-white border border-emerald-300 hover:border-blue-500 text-emerald-800 hover:text-blue-600 rounded-lg font-semibold text-[11px] transition shadow-xs flex items-center gap-1">
+                            <span>🇳🇬</span><span>Nigeria</span>
+                        </button>
+                        <select id="mrz-country-preset" onchange="if(this.value) applyMrzPreset(this.value)" class="px-2 py-1 bg-white border border-slate-300 hover:border-blue-500 text-slate-700 rounded-lg font-semibold text-[11px] outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                            <option value="">🌍 By Continent / Country...</option>
+                            <optgroup label="🌍 Africa">
+                                <option value="nga_passport">🇳🇬 Nigeria Passport (NGA • TD3)</option>
+                                <option value="nga_id">🇳🇬 Nigeria National ID (NGA • TD1)</option>
+                                <option value="ken_passport">🇰🇪 Kenya Passport (KEN • TD3)</option>
+                                <option value="zaf_passport">🇿🇦 South Africa Passport (ZAF • TD3)</option>
+                                <option value="gha_passport">🇬🇭 Ghana Passport (GHA • TD3)</option>
+                                <option value="egy_passport">🇪🇬 Egypt Passport (EGY • TD3)</option>
+                            </optgroup>
+                            <optgroup label="🌏 Oceania">
+                                <option value="aus_passport">🇦🇺 Australia Passport (AUS • TD3)</option>
+                                <option value="nzl_passport">🇳🇿 New Zealand Passport (NZL • TD3)</option>
+                            </optgroup>
+                            <optgroup label="🌎 Americas">
+                                <option value="us_passport">🇺🇸 United States Passport (USA • TD3)</option>
+                                <option value="ca_passport">🇨🇦 Canada Passport (CAN • TD3)</option>
+                                <option value="ca_pr">🍁 Canada PR Card (CAN • TD1)</option>
+                                <option value="mex_passport">🇲🇽 Mexico Passport (MEX • TD3)</option>
+                                <option value="bra_passport">🇧🇷 Brazil Passport (BRA • TD3)</option>
+                            </optgroup>
+                            <optgroup label="🌍 Europe">
+                                <option value="gbr_passport">🇬🇧 United Kingdom Passport (GBR • TD3)</option>
+                                <option value="uk_visa">🇬🇧 UK Visa Vignette (GBR • MRV-B)</option>
+                                <option value="de_id">🇩🇪 Germany ID Card (DEU • TD1)</option>
+                                <option value="deu_passport">🇩🇪 Germany Passport (DEU • TD3)</option>
+                                <option value="fra_passport">🇫🇷 France Passport (FRA • TD3)</option>
+                                <option value="esp_passport">🇪🇸 Spain Passport (ESP • TD3)</option>
+                                <option value="ita_passport">🇮🇹 Italy Passport (ITA • TD3)</option>
+                                <option value="nld_passport">🇳🇱 Netherlands Passport (NLD • TD3)</option>
+                                <option value="che_passport">🇨🇭 Switzerland Passport (CHE • TD3)</option>
+                            </optgroup>
+                            <optgroup label="🌏 Asia &amp; Middle East">
+                                <option value="ind_passport">🇮🇳 India Passport (IND • TD3)</option>
+                                <option value="jpn_passport">🇯🇵 Japan Passport (JPN • TD3)</option>
+                                <option value="kor_passport">🇰🇷 South Korea Passport (KOR • TD3)</option>
+                                <option value="sgp_passport">🇸🇬 Singapore Passport (SGP • TD3)</option>
+                                <option value="are_passport">🇦🇪 UAE Passport (ARE • TD3)</option>
+                                <option value="chn_passport">🇨🇳 China Passport (CHN • TD3)</option>
+                                <option value="phl_passport">🇵🇭 Philippines Passport (PHL • TD3)</option>
+                            </optgroup>
+                        </select>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="randomizeFields()" class="px-2.5 py-1 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 rounded-lg font-bold text-[11px] transition flex items-center gap-1">
@@ -605,7 +653,55 @@
             compileMrz();
         }
 
+        const MRZ_COUNTRY_PRESETS = {
+            nga_passport: { type: 'TD3', docType: 'P', country: 'NGA', nat: 'NGA', docNum: 'A09482715', surname: 'ADEBAYO', given: 'CHUKWUEMEKA', dob: '1991-04-18', sex: 'M', exp: '2031-04-18', opt: '' },
+            nga_id:       { type: 'TD1', docType: 'ID', country: 'NGA', nat: 'NGA', docNum: 'N84729103', surname: 'OKAFOR', given: 'AMARA', dob: '1994-09-12', sex: 'F', exp: '2032-09-12', opt: 'NIN284719204' },
+            ken_passport: { type: 'TD3', docType: 'P', country: 'KEN', nat: 'KEN', docNum: 'AK0482915', surname: 'MWANGI', given: 'WANJIKU', dob: '1993-07-22', sex: 'F', exp: '2033-07-22', opt: '' },
+            zaf_passport: { type: 'TD3', docType: 'P', country: 'ZAF', nat: 'ZAF', docNum: 'A04829173', surname: 'DLAMINI', given: 'THABO', dob: '1989-02-14', sex: 'M', exp: '2030-02-14', opt: '' },
+            gha_passport: { type: 'TD3', docType: 'P', country: 'GHA', nat: 'GHA', docNum: 'G2948173', surname: 'MENSAH', given: 'KWAME', dob: '1990-11-05', sex: 'M', exp: '2032-11-05', opt: '' },
+            egy_passport: { type: 'TD3', docType: 'P', country: 'EGY', nat: 'EGY', docNum: 'A19482735', surname: 'HASSAN', given: 'OMAR', dob: '1987-06-30', sex: 'M', exp: '2031-06-30', opt: '' },
+            aus_passport: { type: 'TD3', docType: 'P', country: 'AUS', nat: 'AUS', docNum: 'PA4829173', surname: 'MITCHELL', given: 'OLIVIA GRACE', dob: '1992-08-19', sex: 'F', exp: '2034-08-19', opt: '' },
+            nzl_passport: { type: 'TD3', docType: 'P', country: 'NZL', nat: 'NZL', docNum: 'LA482917', surname: 'TAYLOR', given: 'LIAM', dob: '1990-05-11', sex: 'M', exp: '2033-05-11', opt: '' },
+            mex_passport: { type: 'TD3', docType: 'P', country: 'MEX', nat: 'MEX', docNum: 'G39482715', surname: 'HERNANDEZ', given: 'SOFIA', dob: '1993-03-27', sex: 'F', exp: '2033-03-27', opt: '' },
+            bra_passport: { type: 'TD3', docType: 'P', country: 'BRA', nat: 'BRA', docNum: 'AA849271', surname: 'SILVA', given: 'LUCAS', dob: '1988-12-03', sex: 'M', exp: '2031-12-03', opt: '' },
+            gbr_passport: { type: 'TD3', docType: 'P', country: 'GBR', nat: 'GBR', docNum: '533849271', surname: 'HARRISON', given: 'CHARLOTTE', dob: '1991-09-08', sex: 'F', exp: '2033-09-08', opt: '' },
+            deu_passport: { type: 'TD3', docType: 'P', country: 'DEU', nat: 'DEU', docNum: 'C01X00T47', surname: 'MUELLER', given: 'LUKAS', dob: '1986-01-25', sex: 'M', exp: '2032-01-25', opt: '' },
+            fra_passport: { type: 'TD3', docType: 'P', country: 'FRA', nat: 'FRA', docNum: '23AA48291', surname: 'MARTIN', given: 'CAMILLE', dob: '1994-06-15', sex: 'F', exp: '2034-06-15', opt: '' },
+            esp_passport: { type: 'TD3', docType: 'P', country: 'ESP', nat: 'ESP', docNum: 'PAA482917', surname: 'LOPEZ', given: 'MATEO', dob: '1989-10-10', sex: 'M', exp: '2033-10-10', opt: '' },
+            ita_passport: { type: 'TD3', docType: 'P', country: 'ITA', nat: 'ITA', docNum: 'YA4829173', surname: 'ROSSI', given: 'GIULIA', dob: '1992-04-02', sex: 'F', exp: '2032-04-02', opt: '' },
+            nld_passport: { type: 'TD3', docType: 'P', country: 'NLD', nat: 'NLD', docNum: 'NP4829173', surname: 'DE VRIES', given: 'DAAN', dob: '1990-07-17', sex: 'M', exp: '2033-07-17', opt: '' },
+            che_passport: { type: 'TD3', docType: 'P', country: 'CHE', nat: 'CHE', docNum: 'X4829173', surname: 'KELLER', given: 'ELENA', dob: '1991-11-29', sex: 'F', exp: '2031-11-29', opt: '' },
+            ind_passport: { type: 'TD3', docType: 'P', country: 'IND', nat: 'IND', docNum: 'Z4829173', surname: 'SHARMA', given: 'AARAV', dob: '1992-05-06', sex: 'M', exp: '2032-05-06', opt: '' },
+            jpn_passport: { type: 'TD3', docType: 'P', country: 'JPN', nat: 'JPN', docNum: 'TZ4829173', surname: 'TANAKA', given: 'YUKI', dob: '1993-08-21', sex: 'F', exp: '2033-08-21', opt: '' },
+            kor_passport: { type: 'TD3', docType: 'P', country: 'KOR', nat: 'KOR', docNum: 'M48291735', surname: 'KIM', given: 'MINJUN', dob: '1991-01-13', sex: 'M', exp: '2031-01-13', opt: '' },
+            sgp_passport: { type: 'TD3', docType: 'P', country: 'SGP', nat: 'SGP', docNum: 'K4829173A', surname: 'TAN', given: 'WEI LING', dob: '1994-03-09', sex: 'F', exp: '2034-03-09', opt: '' },
+            are_passport: { type: 'TD3', docType: 'P', country: 'ARE', nat: 'ARE', docNum: 'G4829173', surname: 'AL MANSOORI', given: 'RASHID', dob: '1989-12-19', sex: 'M', exp: '2031-12-19', opt: '' },
+            chn_passport: { type: 'TD3', docType: 'P', country: 'CHN', nat: 'CHN', docNum: 'E48291735', surname: 'ZHANG', given: 'WEI', dob: '1990-09-24', sex: 'M', exp: '2032-09-24', opt: '' },
+            phl_passport: { type: 'TD3', docType: 'P', country: 'PHL', nat: 'PHL', docNum: 'P4829173A', surname: 'REYES', given: 'MARIA', dob: '1995-02-07', sex: 'F', exp: '2035-02-07', opt: '' }
+        };
+
         function applyMrzPreset(preset) {
+            if (MRZ_COUNTRY_PRESETS[preset]) {
+                const p = MRZ_COUNTRY_PRESETS[preset];
+                setMrzFormat(p.type);
+                selectSpecimen('us_passport');
+                document.getElementById('mrz-doc-type').value = p.docType;
+                document.getElementById('mrz-country').value = p.country;
+                document.getElementById('mrz-doc-number').value = p.docNum;
+                document.getElementById('mrz-surname').value = p.surname;
+                document.getElementById('mrz-given-names').value = p.given;
+                document.getElementById('mrz-nationality').value = p.nat;
+                document.getElementById('mrz-dob').value = p.dob;
+                document.getElementById('mrz-sex').value = p.sex;
+                document.getElementById('mrz-expiry').value = p.exp;
+                document.getElementById('mrz-optional-data').value = p.opt || '';
+                document.getElementById('mrz-optional-data-2').value = '';
+                const sel = document.getElementById('mrz-country-preset');
+                if (sel) sel.value = preset;
+                compileMrz();
+                showToast(`Loaded ${p.country} (${p.type}) ICAO 9303 template`);
+                return;
+            }
             if (preset === 'us_passport') {
                 setMrzFormat('TD3');
                 selectSpecimen('us_passport');
