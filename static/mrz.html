@@ -684,7 +684,13 @@
             if (MRZ_COUNTRY_PRESETS[preset]) {
                 const p = MRZ_COUNTRY_PRESETS[preset];
                 setMrzFormat(p.type);
-                selectSpecimen('us_passport');
+                const targetSpec = (p.type === 'TD1') ? 'de_id' : 'us_passport';
+                selectSpecimen(targetSpec);
+                const cardEl = document.getElementById(`card-${targetSpec}`);
+                const imgKey = (preset === 'nga_id') ? 'nga_passport' : preset;
+                if (cardEl) {
+                    cardEl.style.background = `#ffffff url('/static/mrz_templates/${imgKey}_specimen.webp') no-repeat center / cover`;
+                }
                 document.getElementById('mrz-doc-type').value = p.docType;
                 document.getElementById('mrz-country').value = p.country;
                 document.getElementById('mrz-doc-number').value = p.docNum;
@@ -703,6 +709,8 @@
                 return;
             }
             if (preset === 'us_passport') {
+                const usCard = document.getElementById('card-us_passport');
+                if (usCard) usCard.style.background = `#ffffff url('/static/mrz_templates/us_passport_specimen.webp') no-repeat center / cover`;
                 setMrzFormat('TD3');
                 selectSpecimen('us_passport');
                 document.getElementById('mrz-doc-type').value = 'P';
@@ -717,6 +725,8 @@
                 document.getElementById('mrz-optional-data').value = 'A1234567';
                 document.getElementById('mrz-optional-data-2').value = '';
             } else if (preset === 'de_id') {
+                const deCard = document.getElementById('card-de_id');
+                if (deCard) deCard.style.background = `#ffffff url('/static/mrz_templates/de_id_specimen.webp') no-repeat center / cover`;
                 setMrzFormat('TD1');
                 selectSpecimen('de_id');
                 document.getElementById('mrz-doc-type').value = 'ID';

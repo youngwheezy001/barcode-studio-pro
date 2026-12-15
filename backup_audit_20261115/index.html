@@ -19198,7 +19198,15 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (MRZ_COUNTRY_PRESETS[preset]) {
                 const p = MRZ_COUNTRY_PRESETS[preset];
                 setMrzType(p.type);
-                selectMrzSpecimen('us_passport', false);
+                const targetCardId = (p.type === 'TD1') ? 'de_id' : 'us_passport';
+                selectMrzSpecimen(targetCardId, false);
+                const cardEl = document.getElementById(`specimen-card-${targetCardId}`);
+                const imgKey = (preset === 'nga_id') ? 'nga_passport' : preset;
+                if (cardEl) {
+                    cardEl.style.background = `#ffffff url("mrz_templates/${imgKey}_specimen.webp") no-repeat center / cover`;
+                }
+                const badgeEl = document.getElementById('mrz-specimen-badge');
+                if (badgeEl) badgeEl.textContent = `${p.country} • ${p.type}`;
                 document.getElementById('mrz-doc-type').value = p.docType;
                 document.getElementById('mrz-country').value = p.country;
                 document.getElementById('mrz-doc-number').value = p.docNum;
