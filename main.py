@@ -131,13 +131,81 @@ _backup_scheduled = {
     "commissions": False,
 }
 
-def _atomic_json_write(filepath: Path, data: list):
-    """Writes data to a temporary file and atomically replaces destination to guarantee zero file corruption."""
+_R2_BACKUP_FILENAMES = {"users_data.json", "orders_data.json", "transfers_data.json", "commissions_data.json"}
+_R2_BACKUP_UPLOAD_GUARD = set()
+
+def _upload_backup_to_r2(filename: str, payload_bytes: bytes, record_count: int):
     try:
+        if not os.getenv("R2_ACCESS_KEY_ID") or not os.getenv("R2_BUCKET_NAME"):
+            return
+        client = get_r2_client()
+        bucket = os.getenv("R2_BUCKET_NAME")
+        key = f"db_backups/{filename}"
+        # Never overwrite a larger cloud users/orders backup with a smaller fresh-seed dataset
+        if filename in ("users_data.json", "orders_data.json"):
+            try:
+                existing = client.get_object(Bucket=bucket, Key=key)
+                existing_data = json.loads(existing["Body"].read().decode("utf-8"))
+                if isinstance(existing_data, list) and len(existing_data) > record_count:
+                    return
+            except Exception:
+                pass
+        client.put_object(Bucket=bucket, Key=key, Body=payload_bytes, ContentType="application/json")
+    except Exception as e:
+        print(f"[R2 BACKUP WARNING] Failed to upload {filename}: {e}")
+
+def _pull_db_backups_from_r2():
+    try:
+        if not os.getenv("R2_ACCESS_KEY_ID") or not os.getenv("R2_BUCKET_NAME"):
+            return
+        client = get_r2_client()
+        bucket = os.getenv("R2_BUCKET_NAME")
+        file_map = {
+            "users_data.json": USERS_BACKUP_FILE,
+            "orders_data.json": ORDERS_BACKUP_FILE,
+            "transfers_data.json": TRANSFERS_BACKUP_FILE,
+            "commissions_data.json": COMMISSIONS_BACKUP_FILE,
+        }
+        for fname, local_path in file_map.items():
+            try:
+                obj = client.get_object(Bucket=bucket, Key=f"db_backups/{fname}")
+                raw = obj["Body"].read()
+                r2_data = json.loads(raw.decode("utf-8"))
+                if not isinstance(r2_data, list) or len(r2_data) == 0:
+                    continue
+                local_count = 0
+                if local_path.exists():
+                    try:
+                        local_data = json.loads(local_path.read_text(encoding="utf-8"))
+                        if isinstance(local_data, list):
+                            local_count = len(local_data)
+                    except Exception:
+                        local_count = 0
+                if len(r2_data) > local_count:
+                    tmp_path = local_path.with_suffix(".r2tmp")
+                    tmp_path.write_bytes(raw)
+                    tmp_path.replace(local_path)
+                    print(f"[R2 RESTORE] Pulled {fname} ({len(r2_data)} records) from R2.")
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"[R2 RESTORE WARNING] {e}")
+
+def _atomic_json_write(filepath: Path, data: list):
+    """Writes data to a temporary file, replaces destination atomically, and mirrors DB backups to R2."""
+    try:
+        raw_str = json.dumps(data, indent=2)
         tmp_path = filepath.with_suffix(".tmp")
         with open(tmp_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+            f.write(raw_str)
         tmp_path.replace(filepath)
+        if filepath.name in _R2_BACKUP_FILENAMES and len(data) > 0:
+            raw_bytes = raw_str.encode("utf-8")
+            threading.Thread(
+                target=_upload_backup_to_r2,
+                args=(filepath.name, raw_bytes, len(data)),
+                daemon=True
+            ).start()
     except Exception as e:
         print(f"Warning: Failed atomic JSON write for {filepath.name}: {e}")
 
@@ -532,8 +600,8 @@ def restore_orders_from_backup(db: Session):
                 continue
             existing = db.query(CryptoPayment).filter(CryptoPayment.id == item["id"]).first()
             if not existing:
-                c_at = datetime.fromisoformat(item["created_at"]) if item.get("created_at") else datetime.utcnow()
-                cf_at = datetime.fromisoformat(item["confirmed_at"]) if item.get("confirmed_at") else None
+                c_at = datetime.fromisoformat(str(item["created_at"]).rstrip("Z")).replace(tzinfo=None) if item.get("created_at") else datetime.utcnow()
+                cf_at = datetime.fromisoformat(str(item["confirmed_at"]).rstrip("Z")).replace(tzinfo=None) if item.get("confirmed_at") else None
                 # Do not restore stale pending orders older than 2 hours
                 if item.get("status") in ("pending", "submitted"):
                     if c_at < datetime.utcnow() - timedelta(days=14):
@@ -1253,6 +1321,7 @@ def head_root():
     return Response(status_code=200)
 
 def _run_startup_backup_restore_and_sync():
+    _pull_db_backups_from_r2()
     db = SessionLocal()
     try:
         restore_users_from_backup(db)
