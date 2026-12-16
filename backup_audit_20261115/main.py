@@ -598,7 +598,12 @@ def restore_orders_from_backup(db: Session):
             email = (item.get("user_email") or "").strip().lower()
             if not email or email.endswith("@barcodestudio.pro") or item.get("crypto_currency") == "MOCK_TEST" or email in ["wozepeh36122931@gmail.com", "comrad4byte@gmail.com"]:
                 continue
-            existing = db.query(CryptoPayment).filter(CryptoPayment.id == item["id"]).first()
+            txh = (item.get("tx_hash") or "").strip()
+            existing = None
+            if txh:
+                existing = db.query(CryptoPayment).filter(CryptoPayment.tx_hash == txh).first()
+            if not existing and item.get("id") is not None:
+                existing = db.query(CryptoPayment).filter(CryptoPayment.id == item["id"]).first()
             if not existing:
                 c_at = datetime.fromisoformat(str(item["created_at"]).rstrip("Z")).replace(tzinfo=None) if item.get("created_at") else datetime.utcnow()
                 cf_at = datetime.fromisoformat(str(item["confirmed_at"]).rstrip("Z")).replace(tzinfo=None) if item.get("confirmed_at") else None
@@ -606,17 +611,18 @@ def restore_orders_from_backup(db: Session):
                 if item.get("status") in ("pending", "submitted"):
                     if c_at < datetime.utcnow() - timedelta(days=14):
                         continue
+                matched_user = db.query(User).filter(func.lower(User.email) == email).first()
+                resolved_uid = matched_user.id if matched_user else (item.get("user_id") or 1)
                 o = CryptoPayment(
-                    id=item["id"],
-                    user_id=item["user_id"],
-                    user_email=item["user_email"],
+                    user_id=resolved_uid,
+                    user_email=email,
                     package_id=item["package_id"],
                     tokens=item["tokens"],
                     amount_usd=item["amount_usd"],
                     crypto_currency=item["crypto_currency"],
                     network=item["network"],
                     wallet_address=item["wallet_address"],
-                    tx_hash=item.get("tx_hash"),
+                    tx_hash=txh or None,
                     status=item.get("status", "pending"),
                     created_at=c_at,
                     confirmed_at=cf_at

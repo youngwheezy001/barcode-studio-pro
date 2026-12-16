@@ -421,5 +421,68 @@
     "referral_code": null,
     "referred_by_id": null,
     "affiliate_balance": 0.0
+  },
+  {
+    "email": "bonadurermargaret.m@gmail.com",
+    "hashed_password": "$2b$10$cCY9nlYg4d71T9I0dstHRewV0gcayQk4tMZRbnPPvY0vkZtH1UoZy",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "christopher.wells743@gmail.com",
+    "hashed_password": "$2b$10$5Y8pdIRdYGdqlc36ZYLRyuUkjQV6ABSk7fdCYbP1DWbNLvfR42JIi",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "taskszaus@gmail.com",
+    "hashed_password": "$2b$10$1HN7B/XsH1xn5JhbidHNWeEe1PMQwBCwjGf.a3DJntEHg1lEGTw9y",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "rjunelucion33@gmail.com",
+    "hashed_password": "$2b$10$BzUWFXOrsjFFqK4irNseNe8OR1S4r2m/34nVrwQgsU.vFNP3Kzzd.",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "marcusandre278@gmail.com",
+    "hashed_password": "$2b$10$tzQf3wxfeupkbwvu0y3BEeVnJmOYxxtuLYVXZdNpFtdcqsYFkmYUW",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "faiththuku6656@gmail.com",
+    "hashed_password": "$2b$10$VbA6ypF/pFYZsEIU2yRBsOU7XJ2wdZY88N3Dkut.qupTnL7jMilmq",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "monroes2220@gmail.com",
+    "hashed_password": "$2b$10$d8SEA0Ir.mZesH..0njyxup9oeuyoN6qgh1/5qLbJufMqB2WzdbrG",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
   }
 ]
