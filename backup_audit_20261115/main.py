@@ -5185,12 +5185,17 @@ def dispatch_password_reset_email(to_email: str, code: str) -> dict:
             try:
                 print(f"[RESEND] Dispatching reset email to '{to_email}' via Resend HTTPS API...")
                 from_addr = get_resend_from_address()
-                resend_payload = json.dumps({
+                reply_to = (os.getenv("SMTP_USER") or os.getenv("REPLY_TO_EMAIL") or "").strip()
+                payload_obj = {
                     "from": from_addr,
                     "to": [to_email],
                     "subject": subject,
+                    "text": text_content,
                     "html": html_content
-                }).encode("utf-8")
+                }
+                if reply_to:
+                    payload_obj["reply_to"] = reply_to
+                resend_payload = json.dumps(payload_obj).encode("utf-8")
                 resend_req = urllib.request.Request(
                     "https://api.resend.com/emails",
                     data=resend_payload,
@@ -5448,7 +5453,16 @@ def change_user_password(req: ChangePasswordRequest, current_user: User = Depend
 def dispatch_sets_transferred_email(to_email: str, from_email: str, tokens: int, new_balance: int, message: str = "") -> dict:
     """Dispatches instant email notification to recipient when another client transfers sets."""
     try:
-        subject = f"🎁 You Received {tokens} Barcode Set{'s' if tokens > 1 else ''} on Barcode Studio Pro!"
+        subject = f"Barcode Studio Pro: {tokens} Barcode Set{'s' if tokens > 1 else ''} credited to your account"
+        text_content = (
+            f"Hello,\n\n"
+            f"{from_email} transferred {tokens} Barcode Set{'s' if tokens > 1 else ''} "
+            f"({tokens * 2} barcodes) to your Barcode Studio Pro account.\n"
+            + (f"Note: {message}\n" if message else "")
+            + f"Your new available balance: {new_balance} Sets.\n\n"
+            f"Sign in anytime at: https://barcode-studio-pro.onrender.com\n\n"
+            f"- Barcode Studio Pro"
+        )
         note_html = f'<p style="background: #0f172a; border-left: 3px solid #6366f1; padding: 12px 16px; color: #cbd5e1; font-style: italic; margin: 18px 0; border-radius: 4px;">"{message}"</p>' if message else ""
         html_content = f"""<!DOCTYPE html>
 <html>
@@ -5483,12 +5497,17 @@ def dispatch_sets_transferred_email(to_email: str, from_email: str, tokens: int,
         if resend_key:
             try:
                 from_addr = get_resend_from_address()
-                resend_payload = json.dumps({
+                reply_to = (os.getenv("SMTP_USER") or os.getenv("REPLY_TO_EMAIL") or "").strip()
+                payload_obj = {
                     "from": from_addr,
                     "to": [to_email],
                     "subject": subject,
+                    "text": text_content,
                     "html": html_content
-                }).encode("utf-8")
+                }
+                if reply_to:
+                    payload_obj["reply_to"] = reply_to
+                resend_payload = json.dumps(payload_obj).encode("utf-8")
                 resend_req = urllib.request.Request(
                     "https://api.resend.com/emails",
                     data=resend_payload,
