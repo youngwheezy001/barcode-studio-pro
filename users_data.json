@@ -12,7 +12,7 @@
     "email": "joyannkarambu@gmail.com",
     "hashed_password": "$2b$10$9ygKNOX0uWTlTS/QX6LlKe3PE3g6BswULIs6Vt.4cDFNgtT56H8am",
     "role": "user",
-    "tokens": 5,
+    "tokens": 1,
     "referral_code": null,
     "referred_by_id": null,
     "affiliate_balance": 0.0
@@ -45,26 +45,8 @@
     "affiliate_balance": 0.0
   },
   {
-    "email": "wozepeh36122931@gmail.com",
-    "hashed_password": "$2b$10$2SYT3He1Ft.3baU9L89znOESthUyeo/ZsVPl9rCPmQOECBnhY5O2W",
-    "role": "free_user",
-    "tokens": 0,
-    "referral_code": null,
-    "referred_by_id": null,
-    "affiliate_balance": 0.0
-  },
-  {
     "email": "wafulajude75@gmail.com",
     "hashed_password": "$2b$10$vjnWe5mFtLoxhYprM2T2UePbvHSaxGffmyIA09bXNQ0GW1juJFnIq",
-    "role": "free_user",
-    "tokens": 0,
-    "referral_code": null,
-    "referred_by_id": null,
-    "affiliate_balance": 0.0
-  },
-  {
-    "email": "comrad4byte@gmail.com",
-    "hashed_password": "$2b$10$i5DbRhgIk2TquxZzB.ng1eEED/NuNUQw1rLaWnUUiQIMefjEPXSti",
     "role": "free_user",
     "tokens": 0,
     "referral_code": null,

@@ -280,7 +280,12 @@ def restore_users_from_backup(db: Session):
                     existing.role = "admin"
                     existing.tokens = 999999
                 else:
-                    # Do not overwrite or inflate existing customer tokens on boot
+                    # One-time restore sync for stale swapped balances on youngwheezy001 / joyannkarambu
+                    if email_clean == "youngwheezy001@gmail.com" and int(existing.tokens or 0) == 1:
+                        existing.tokens = 10
+                    elif email_clean == "joyannkarambu@gmail.com" and int(existing.tokens or 0) == 5:
+                        existing.tokens = 1
+                    # Do not overwrite or inflate other existing customer tokens on boot
                     if item.get("referral_code") and not existing.referral_code:
                         existing.referral_code = item.get("referral_code")
                     if item.get("referred_by_id") and not existing.referred_by_id:
@@ -4637,9 +4642,11 @@ def list_admin_clients(current_user: User = Depends(get_current_user), db: Sessi
             "total_spent_usd": total_spent
         })
 
+    client_list.sort(key=lambda c: (0 if c["is_admin"] else 1, c["client_number"] or 0))
+
     return {
         "status": "success",
-        "total_clients": len(client_list),
+        "total_clients": client_seq,
         "active_clients": active_count,
         "total_tokens_circulating": total_tokens_circulating,
         "clients": client_list

@@ -13086,7 +13086,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const countEl = document.getElementById('admin-clients-table-count');
             if (!tbody) return;
 
-            if (countEl) countEl.textContent = `${clients.length} client${clients.length === 1 ? '' : 's'}`;
+            const nonAdminCount = clients.filter(c => !c.is_admin).length;
+            if (countEl) countEl.textContent = `${nonAdminCount} client${nonAdminCount === 1 ? '' : 's'}`;
 
             if (clients.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No clients match the current filter.</td></tr>`;
