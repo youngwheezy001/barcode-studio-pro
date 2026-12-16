@@ -21,7 +21,403 @@
     "email": "youngwheezy001@gmail.com",
     "hashed_password": "$2b$10$E7wX1WnXI/nMxozjJlgicelF9eez/iDKydElDvqnJYfBvf7qb4cT2",
     "role": "user",
+    "tokens": 10,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "congestinamutuku10@gmail.com",
+    "hashed_password": "$2b$10$H5KpdqruHU10bZR0TicLNeBdDoKoh2GBl2du4vuX6pTUuIQXfyHcm",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "eddiadan0@gmail.com",
+    "hashed_password": "$2b$10$NPPU070BK2cH8h.mrk41.urd2seknPQTvikxObvVaIZWG34fj0xG6",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "wozepeh36122931@gmail.com",
+    "hashed_password": "$2b$10$2SYT3He1Ft.3baU9L89znOESthUyeo/ZsVPl9rCPmQOECBnhY5O2W",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "wafulajude75@gmail.com",
+    "hashed_password": "$2b$10$vjnWe5mFtLoxhYprM2T2UePbvHSaxGffmyIA09bXNQ0GW1juJFnIq",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "comrad4byte@gmail.com",
+    "hashed_password": "$2b$10$i5DbRhgIk2TquxZzB.ng1eEED/NuNUQw1rLaWnUUiQIMefjEPXSti",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "ndirangucollins9@gmail.com",
+    "hashed_password": "$2b$10$9CQUJQscC8iTEmvIOv2CbORSBgJl4/a0SkSBehgT/uNA4Jg0GdeAS",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "bighamrandall158@gmail.com",
+    "hashed_password": "$2b$10$nAKPSHT1CuF7OccrthpGAeUYcaGRDqXIp536.On33oa32gW1X0slW",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "rockykim9@gmail.com",
+    "hashed_password": "$2b$10$lzM1nuE2nKivxPeBZw/gg.pSpy1cZaYItiYxQW45uzaUA3JSyjzPm",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "njorogenjau402@gmail.com",
+    "hashed_password": "$2b$10$2P1F/JCvjKrVBDhCScmXf.nrnh1h7qppK2d7CzKdE8ILXqKWEYaYe",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "kogene7295@artegin.com",
+    "hashed_password": "$2b$10$mqfF/xocxJYYf/ujxmgW5umr8lWPRx1H1ZAOejTE/izKfEgPhiJZ6",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "relitglen@gmail.com",
+    "hashed_password": "$2b$10$5ZOuqfF84AoRa6D56cq6QeDXAQq.qnC1QjDMBnX.Vlriy9a8L/2uq",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "ewusibright5@gmail.com",
+    "hashed_password": "$2b$10$sgTW4K6aiDHYM.7wDh6LiOxql84UGz8q7HvVLIhzPsnmzV8EI68a6",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "jamesj2073@gmail.com",
+    "hashed_password": "$2b$10$eMqDLB3Ni3QZ6vdig.qkaOXabhXxH/Mc2RagpiDuLxNwD1rPgcDwq",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "christuskibet656@gmail.com",
+    "hashed_password": "$2b$10$TdqGGVvNW6gcK9kb4Q4SAexWsBUnjJvFhwyOfSU5vtW59aKj6zp8i",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "a0mandahorton@gmail.com",
+    "hashed_password": "$2b$10$L.aAgCnPDhEyrvRwbZe0YuvhDoqpdJd6XF05cEn5wjIrg631oJd9O",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "kenyanoxide001@gmail.com",
+    "hashed_password": "$2b$10$HVRlmuIGpFTfNJeTur5o8OlNO68ERa2KcKgnCurSai.knWrmyn/Na",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "promiseilam04@gmail.com",
+    "hashed_password": "$2b$10$qrS/84UAsLjbKiKzJyMWnOGpEHRXF5eS1S5hic/L2hK2jLpHKfVcu",
+    "role": "free_user",
+    "tokens": 3,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "waxik24957@pcgamecard.com",
+    "hashed_password": "$2b$10$OgjaUUE4yTQ3ZqBVCQKabORTzT2wsw5GFr3grGM2Bt2K898EWxas6",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "jaymohkarisoiiii@gmail.com",
+    "hashed_password": "$2b$10$/lhme1WdWQU5FrLv8vYIkOvfz6hbxkW./4.MuYgakaid.0FC2xNDS",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "pracmel156@gmail.com",
+    "hashed_password": "$2b$10$jLtDLvD3ZmGxX1bMF9mwaO.V6xpAKfxPYrBAoNgb9IgI2TZVT5s4G",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "alexmember002@gmail.com",
+    "hashed_password": "$2b$10$23hoAq8cuIfiOT3Xku9s7efvU06O/Vnk09mrDxozEa.8IrpOwH/iW",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "kimetit84@gmail.com",
+    "hashed_password": "$2b$10$2r9aGTTojMiBtgg1dl9XSOCs4JByIh6ONSwmCxgtsvvkJrWZMaY7i",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "ks2857336@gmail.com",
+    "hashed_password": "$2b$10$az256Oij2d32ts82k37zgO33nv7yb1u5ZWIMeMeD20XDFelvLLEZC",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "alexmrotty32@gmail.com",
+    "hashed_password": "$2b$10$euKzyjizJ4Eql3W5UVguYu12VHHR0Cq7ChWHc8yEcB24k6ux7U40.",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "denzelamani20@gmail.com",
+    "hashed_password": "$2b$10$XhPlNJn7/iIKdhtvjt7uy.2TP1gkE5wBVPemOO2DziwGUhqsBjqXu",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "flixrhino3@gmail.com",
+    "hashed_password": "$2b$10$QyHp2glWVES7HvrvNYd5TezcY3UMs1XGqFyiRBLellZ9//jE8ocQy",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "ronobarna@gmail.com",
+    "hashed_password": "$2b$10$3bepwapv1uMqYMGgDzwrwu7cyaAzzkZIOI20U25TBcl1ZIHK3Cf5.",
+    "role": "free_user",
+    "tokens": 5,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "fellythesir@gmail.com",
+    "hashed_password": "$2b$10$cHB2.yfOWiZlNGi.OwhfFu712ZDOIXl2P9/SumPzSfZXRjfNy4dL.",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "jonthan747garcia@gmail.com",
+    "hashed_password": "$2b$10$5hcDrs.EHf8juRmWJw9EK..OIQdC4v5M1mCLBiBtNnUbS4lzFo/yy",
+    "role": "free_user",
     "tokens": 1,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "arrelolajacob7@gmail.com",
+    "hashed_password": "$2b$10$S9u8qAmfDIJNdBB/o9.P7eTOARwDFJGkm8px9KZbtPmyI/iotyXbO",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "felixbarkibir6661@gmail.com",
+    "hashed_password": "$2b$10$kVmzrVcBiBXyeBim/H2xZubw4wW0k9bTBTyQskE0MAwkrkkl2iCI2",
+    "role": "free_user",
+    "tokens": 4,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "theeroadman12@gmail.com",
+    "hashed_password": "$2b$10$o.PqxVheVYgEZcH/pnkjqef6IY4AO3qddMqdr1qOACPmi5s79scfq",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "roxolauren74@gmail.com",
+    "hashed_password": "$2b$10$82NwS4/OQvhZ.UqCuqb.Me3Cz87M587PsGzOoxjGMNBSNHo.QSVJW",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "k3n254@gmail.com",
+    "hashed_password": "$2b$10$VDU43MusaBQ0xSibnTiuiOZJZs/FM0omT.72IwRPjeEHHcc4XeehW",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "barcodestudiopro@gmail.com",
+    "hashed_password": "$2b$10$Y8npdOFML045Ne3QCDWS5ucGPllAoBxqmlKKr6grGcygsQ7fkRKK.",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "alisabahy8@gmail.com",
+    "hashed_password": "$2b$10$vnXFPXuc2tByMgWaj6B5q.wS4HLX5cdwUScEXJMTMGierWSjquJ/.",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "thandanicjmathe@gmail.com",
+    "hashed_password": "$2b$10$1HlZjsnUkUXaxsrgVxrNSOzSzrhFJiVrqYWpMrOm/Eks8yltxTvxe",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "patrick691duncan@gmail.com",
+    "hashed_password": "$2b$10$VdFHGSfHwY5nPk6Y6Firguevp48BFrCF8YGROZpGKlOGH0C8NSz/.",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "raphaelodhiambo517@gmail.com",
+    "hashed_password": "$2b$10$KqW9olkLQ7S/KhWPCFCyrOpok4ZWwrSXOcQtB7MaEKp3Voc/fuBnW",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "sivadunut@gmail.com",
+    "hashed_password": "$2b$10$XAsE0sQEZ1hL0kBaBZ/CZemRvW1/2XTTscLTZsz4coGYnICZ4IEOK",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "allantonix161@gmail.com",
+    "hashed_password": "$2b$10$5PP6QtcHGprBDH7JZ2YRJOtAeYBYuaqCBvMrHtu9BYrMvJxfw2702",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "otienicharles754@gmail.com",
+    "hashed_password": "$2b$10$eavdbFfOLniTWP9bdySaKuLRXgztu.oKSmx1vXKyPH/zRZ1r4CU7u",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "harrisonbarasa123@gmail.com",
+    "hashed_password": "$2b$10$PLmWR8LkeKISD78X52zE.eGaAJBYssWCt5lxmToK2voitV4i7Allq",
+    "role": "free_user",
+    "tokens": 0,
+    "referral_code": null,
+    "referred_by_id": null,
+    "affiliate_balance": 0.0
+  },
+  {
+    "email": "kelvin7muriithi@gmail.com",
+    "hashed_password": "$2b$10$3QM1on/hwWO.AmQqPZ5wF.GuhkPR.b4aYL2GUPeHedWFyUBQhxYOS",
+    "role": "free_user",
+    "tokens": 0,
     "referral_code": null,
     "referred_by_id": null,
     "affiliate_balance": 0.0
