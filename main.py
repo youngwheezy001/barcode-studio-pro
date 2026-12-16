@@ -1172,11 +1172,86 @@ app = FastAPI(
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
 
+_LAST_ADMIN_ALERT_TS: dict[str, float] = {}
+
+def _diagnose_system_error(err_text: str) -> str:
+    low = (err_text or "").lower()
+    if "could not translate host name" in low or "operationalerror" in low or "connection refused" in low:
+        return "Check DATABASE_URL in Render Environment and verify your Supabase PostgreSQL project is Healthy."
+    if "r2" in low or "cloudflare" in low or "endpoint" in low:
+        return "Check R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME in Render Environment."
+    if "mpesa" in low or "safaricom" in low:
+        return "Check MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, and MPESA_PASSKEY in Render Environment."
+    return "Open Render Dashboard -> barcode-studio-pro -> Logs to inspect the full stacktrace."
+
+def _send_admin_alert_worker(issue_title: str, error_detail: str, fix_hint: str):
+    try:
+        admin_to = ADMIN_EMAILS[0] if ADMIN_EMAILS else "mwangilewis205@gmail.com"
+        subject = f"[ALERT] Barcode Studio Pro: {issue_title}"
+        body_txt = (
+            f"Barcode Studio Pro System Alert\n"
+            f"Issue: {issue_title}\n"
+            f"Time (UTC): {datetime.utcnow().isoformat()}\n\n"
+            f"Error Detail:\n{error_detail[:800]}\n\n"
+            f"How to Fix:\n{fix_hint}\n"
+        )
+        resend_key = (os.getenv("RESEND_API_KEY") or os.getenv("RESEND_KEY") or "").strip().strip("'\"")
+        if resend_key:
+            try:
+                req = urllib.request.Request(
+                    "https://api.resend.com/emails",
+                    data=json.dumps({
+                        "from": get_resend_from_address(),
+                        "to": [admin_to],
+                        "subject": subject,
+                        "text": body_txt
+                    }).encode("utf-8"),
+                    headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json", "User-Agent": "BarcodeStudioPro/2.0"}
+                )
+                with urllib.request.urlopen(req, timeout=10):
+                    pass
+            except Exception:
+                pass
+        tg_token = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
+        tg_chat = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
+        if tg_token and tg_chat:
+            try:
+                tg_req = urllib.request.Request(
+                    f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                    data=json.dumps({"chat_id": tg_chat, "text": body_txt}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"}
+                )
+                with urllib.request.urlopen(tg_req, timeout=8):
+                    pass
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+def send_admin_system_alert(issue_title: str, error_detail: str, fix_hint: str = ""):
+    now_ts = time.time()
+    last_ts = _LAST_ADMIN_ALERT_TS.get(issue_title, 0.0)
+    if now_ts - last_ts < 900:  # 15-minute cooldown per alert type
+        return
+    _LAST_ADMIN_ALERT_TS[issue_title] = now_ts
+    hint = fix_hint or _diagnose_system_error(error_detail)
+    threading.Thread(target=_send_admin_alert_worker, args=(issue_title, error_detail, hint), daemon=True).start()
+
 @app.exception_handler(RateLimitExceeded)
 async def custom_rate_limit_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(
         status_code=429,
         content={"detail": "Too many requests. Please wait a minute before requesting another code."}
+    )
+
+@app.exception_handler(Exception)
+async def global_unhandled_exception_handler(request: Request, exc: Exception):
+    err_str = f"{request.method} {request.url.path} -> {type(exc).__name__}: {exc}"
+    print(f"[SERVER 500 ALERT] {err_str}")
+    send_admin_system_alert(f"Server 500 on {request.url.path}", err_str)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error. The administrator has been notified."}
     )
 
 app.add_middleware(
@@ -1224,6 +1299,18 @@ async def _delayed_r2_prewarm():
     await asyncio.sleep(5)
     await asyncio.to_thread(get_autonomous_market_products, False)
 
+async def _db_health_watchdog():
+    await asyncio.sleep(30)
+    while True:
+        try:
+            def _ping_db():
+                with engine.connect() as c:
+                    c.execute(text("SELECT 1"))
+            await asyncio.to_thread(_ping_db)
+        except Exception as db_exc:
+            send_admin_system_alert("Database Connectivity Issue", str(db_exc))
+        await asyncio.sleep(600)
+
 @app.on_event("startup")
 async def on_app_startup():
     """Fast non-blocking startup handler to guarantee immediate port binding."""
@@ -1245,6 +1332,7 @@ async def on_app_startup():
     try:
         # Pre-warm autonomous market products after initial boot so first page load gets 100% CPU
         asyncio.create_task(_delayed_r2_prewarm())
+        asyncio.create_task(_db_health_watchdog())
         print("[SERVER] Scheduled Cloudflare R2 autonomous market cache warm-up...")
     except Exception as exc:
         print(f"[SERVER NOTICE] Could not pre-warm R2 market cache: {exc}")

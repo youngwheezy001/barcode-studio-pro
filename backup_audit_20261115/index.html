@@ -21474,6 +21474,33 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             resize();
             requestAnimationFrame(tick);
         })();
+
+        // Non-Admin DevTools & View-Source Deterrent (Admin accounts remain unrestricted)
+        (function initClientSourceProtection() {
+            function isAdm() {
+                return typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin';
+            }
+            document.addEventListener('contextmenu', function (e) {
+                if (isAdm()) return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                e.preventDefault();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (isAdm()) return;
+                const k = (e.key || '').toUpperCase();
+                const isDevToolsKey = (k === 'F12')
+                    || ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'I' || k === 'J' || k === 'C'))
+                    || ((e.ctrlKey || e.metaKey) && k === 'U');
+                if (isDevToolsKey) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (typeof showToast === 'function') {
+                        showToast('Source inspection is restricted to Admin accounts.', 'warning');
+                    }
+                }
+            }, true);
+        })();
 </script>
 </body>
 </html>
