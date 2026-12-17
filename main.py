@@ -2075,6 +2075,71 @@ PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "pk_test_931f97f2f9347830
 class PaystackInitRequest(BaseModel):
     package_id: str = "s_10"
     currency: Optional[str] = "KES"
+    client_id: Optional[str] = None
+
+_PAYSTACK_ACTIVE_QUOTES: dict[tuple[str, float], dict] = {}
+
+def _compute_next_paystack_quote(db: Session, base_usd: float, client_key: str = "") -> tuple[float, int]:
+    """Check ALL pending/submitted orders (2-hour window) and active live quotes across clients, picking a unique +$0.01 cent & KES amount."""
+    now_ts = time.time()
+    base_key = round(float(base_usd), 2)
+    pending_cutoff = datetime.utcnow() - timedelta(hours=2)
+
+    for qmap in (_PAYSTACK_ACTIVE_QUOTES,):
+        expired = [k for k, v in qmap.items() if v.get("expires_at", 0) <= now_ts]
+        for k in expired:
+            qmap.pop(k, None)
+
+    occupied_usd = set()
+    occupied_kes = set()
+    other_pending = db.query(CryptoPayment).filter(
+        CryptoPayment.status.in_(["pending", "submitted"]),
+        CryptoPayment.created_at >= pending_cutoff,
+        CryptoPayment.amount_usd >= base_usd,
+        CryptoPayment.amount_usd < base_usd + 1.00
+    ).all()
+    for op in other_pending:
+        op_usd = round(float(op.amount_usd or 0), 2)
+        occupied_usd.add(op_usd)
+        occupied_kes.add(int(round(op_usd * 130.0)))
+
+    for (q_client, q_base), q_info in _PAYSTACK_ACTIVE_QUOTES.items():
+        if q_base == base_key and (not client_key or q_client != client_key):
+            occupied_usd.add(round(float(q_info["amount_usd"]), 2))
+            occupied_kes.add(int(q_info["amount_kes"]))
+
+    if "_MPESA_ACTIVE_QUOTES" in globals():
+        for (_, q_base), q_info in _MPESA_ACTIVE_QUOTES.items():
+            if q_base == base_key:
+                occupied_usd.add(round(float(q_info["amount_usd"]), 2))
+                occupied_kes.add(int(q_info["amount_kes"]))
+
+    if client_key and (client_key, base_key) in _PAYSTACK_ACTIVE_QUOTES:
+        existing_q = _PAYSTACK_ACTIVE_QUOTES[(client_key, base_key)]
+        eq_usd = round(float(existing_q["amount_usd"]), 2)
+        eq_kes = int(existing_q["amount_kes"])
+        if eq_usd not in occupied_usd and eq_kes not in occupied_kes and eq_usd > base_key:
+            existing_q["expires_at"] = now_ts + 900.0
+            return eq_usd, eq_kes
+
+    final_usd = round(base_key + 0.01, 2)
+    final_kes = max(1, int(round(final_usd * 130.0)))
+    for step in range(1, 100):
+        cand_usd = round(base_key + (step * 0.01), 2)
+        cand_kes = max(1, int(round(cand_usd * 130.0)))
+        if cand_usd not in occupied_usd and cand_kes not in occupied_kes:
+            final_usd = cand_usd
+            final_kes = cand_kes
+            break
+
+    if client_key:
+        _PAYSTACK_ACTIVE_QUOTES[(client_key, base_key)] = {
+            "amount_usd": final_usd,
+            "amount_kes": final_kes,
+            "expires_at": now_ts + 900.0,
+        }
+
+    return final_usd, final_kes
 
 def credit_paystack_successful_order(db: Session, reference: str, user_id: int, package_id: str, tokens: int, amount_usd: float, channel: str = "paystack"):
     """Atomically credits tokens to user account upon confirmed Paystack M-Pesa or Card charge."""
@@ -2130,28 +2195,50 @@ def get_paystack_config():
         "supported_channels": ["card", "apple_pay", "google_pay"]
     }
 
+@app.get("/api/paystack/quote", summary="Preview unique +$0.01 cent & KES quote for Paystack Cards checkout")
+def get_paystack_quote(package_id: str = "s_10", client_id: str = "", db: Session = Depends(get_db)):
+    if package_id in TOKEN_PACKAGES:
+        base_usd = float(TOKEN_PACKAGES[package_id]["amount_usd"])
+    else:
+        get_autonomous_market_products(force_refresh=False)
+        prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == package_id), None)
+        if prod:
+            base_usd = float(prod["price_usd"])
+        else:
+            raise HTTPException(status_code=400, detail="Invalid token package or market item selected")
+    final_usd, amount_kes = _compute_next_paystack_quote(db, base_usd, client_key=(client_id or "").strip())
+    return {
+        "package_id": package_id,
+        "base_usd": round(base_usd, 2),
+        "amount_usd": final_usd,
+        "amount_kes": amount_kes,
+    }
+
 @app.post("/api/paystack/initialize", summary="Initialize Paystack Checkout for Barcode Sets")
 @limiter.limit("20/minute")
-async def paystack_initialize(request: Request, payload: PaystackInitRequest, current_user: User = Depends(get_current_user)):
-    prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(payload.package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == payload.package_id), None)
-    if prod:
-        amount_usd = float(prod["price_usd"])
-        tokens = 0
-    elif payload.package_id in TOKEN_PACKAGES:
+async def paystack_initialize(request: Request, payload: PaystackInitRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if payload.package_id in TOKEN_PACKAGES:
         pkg = TOKEN_PACKAGES[payload.package_id]
-        amount_usd = float(pkg["amount_usd"])
+        base_usd = float(pkg["amount_usd"])
         tokens = int(pkg["tokens"])
     else:
-        raise HTTPException(status_code=400, detail="Invalid token package or market item selected")
+        get_autonomous_market_products(force_refresh=False)
+        prod = _R2_PRODUCTS_CACHE.get("by_id", {}).get(payload.package_id) or next((p for p in FALLBACK_MARKET_PRODUCTS if p["id"] == payload.package_id), None)
+        if prod:
+            base_usd = float(prod["price_usd"])
+            tokens = 0
+        else:
+            raise HTTPException(status_code=400, detail="Invalid token package or market item selected")
+
+    ps_client_key = (payload.client_id or f"u_{current_user.id}").strip()
+    amount_usd, amount_kes = _compute_next_paystack_quote(db, base_usd, client_key=ps_client_key)
 
     currency = (payload.currency or "KES").upper()
     if currency == "KES":
-        usd_to_kes = 130.0
-        amount_kes = round(amount_usd * usd_to_kes, 2)
         amount_subunits = int(amount_kes * 100)
     else:
         currency = "USD"
-        amount_subunits = int(amount_usd * 100)
+        amount_subunits = int(round(amount_usd * 100))
 
     reference = f"bsp_ps_{int(datetime.utcnow().timestamp())}_{current_user.id}_{payload.package_id}"
     host = request.headers.get("origin") or request.headers.get("referer") or "https://barcode-studio-pro.onrender.com"

@@ -12012,18 +12012,32 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }, 60);
         }
 
-        function updateCardsUI() {
+        async function updateCardsUI() {
             let amtUsd = 18.0;
             if (typeof selectedPackage !== 'undefined' && selectedPackage && selectedPackage.price) {
                 amtUsd = selectedPackage.price;
             } else if (typeof cryptoPackages !== 'undefined' && cryptoPackages[selectedPackageId]) {
                 amtUsd = cryptoPackages[selectedPackageId].amount_usd || 18.0;
             }
-            const dispKes = Math.round(amtUsd * 130);
+            const fallbackUsd = Number((amtUsd + 0.01).toFixed(2));
+            const fallbackKes = Math.round(fallbackUsd * 130);
             const elUsd = document.getElementById('cards-price-usd');
             const elKes = document.getElementById('cards-price-kes');
-            if (elUsd) elUsd.textContent = `$${Number(amtUsd).toFixed(2)}`;
-            if (elKes) elKes.textContent = `(~ KES ${dispKes.toLocaleString()})`;
+            if (elUsd) elUsd.textContent = `$${fallbackUsd.toFixed(2)}`;
+            if (elKes) elKes.textContent = `(~ KES ${fallbackKes.toLocaleString()})`;
+            try {
+                if (typeof selectedPackageId !== 'undefined' && selectedPackageId) {
+                    const qUrl = `${API_BASE}/api/paystack/quote?package_id=${encodeURIComponent(selectedPackageId)}&client_id=${encodeURIComponent(getMpesaClientId())}&_=${Date.now()}`;
+                    const qRes = await fetch(qUrl, { cache: 'no-store' });
+                    if (qRes.ok) {
+                        const qData = await qRes.json();
+                        if (qData && typeof qData.amount_usd === 'number' && typeof qData.amount_kes === 'number') {
+                            if (elUsd) elUsd.textContent = `$${Number(qData.amount_usd).toFixed(2)}`;
+                            if (elKes) elKes.textContent = `(~ KES ${Number(qData.amount_kes).toLocaleString()})`;
+                        }
+                    }
+                }
+            } catch (e) {}
         }
 
         function switchPayTab(tab) {
@@ -12313,7 +12327,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     headers: reqHeaders,
                     body: JSON.stringify({
                         package_id: selectedPackageId,
-                        currency: 'KES'
+                        currency: 'KES',
+                        client_id: getMpesaClientId()
                     })
                 });
                 const data = await res.json();
