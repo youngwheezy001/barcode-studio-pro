@@ -13,7 +13,7 @@ import re
 import threading
 
 from fastapi import FastAPI, Depends, HTTPException, status, Request, Response, Body, BackgroundTasks
-from fastapi.responses import FileResponse, RedirectResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, JSONResponse, StreamingResponse, HTMLResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -138,7 +138,13 @@ def _upload_backup_to_r2(filename: str, payload_bytes: bytes, record_count: int)
     try:
         if not os.getenv("R2_ACCESS_KEY_ID") or not os.getenv("R2_BUCKET_NAME"):
             return
+        if "get_r2_client" not in globals():
+            time.sleep(1.5)
+        if "get_r2_client" not in globals():
+            return
         client = get_r2_client()
+        if client is None:
+            return
         bucket = os.getenv("R2_BUCKET_NAME")
         key = f"db_backups/{filename}"
         # Never overwrite a larger cloud users/orders backup with a smaller fresh-seed dataset
@@ -3970,7 +3976,7 @@ async def poll_binance_api_deposits(pending_orders: list, db: Session, api_key: 
 
 
 @app.get("/api/admin/orders/quick-approve", summary="1-click admin order approval from Telegram or email")
-def quick_approve_order(order_id: int, key: str, db: Session = Depends(get_db)):
+async def quick_approve_order(order_id: int, key: str, db: Session = Depends(get_db)):
     if key.strip() not in [ADMIN_SECRET_KEY, "AdminSecret2026!", "admin2026"]:
         raise HTTPException(status_code=403, detail="Invalid admin authorization key")
     order = db.query(CryptoPayment).filter(CryptoPayment.id == order_id).first()
@@ -3995,7 +4001,7 @@ def quick_approve_order(order_id: int, key: str, db: Session = Depends(get_db)):
         <div style="max-width: 480px; margin: 0 auto; background: #1e293b; padding: 32px; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
         <h2 style="color: #10b981; margin: 0 0 12px 0;">✅ Order #{order.id} Confirmed & Delivered!</h2>
         <p style="color: #94a3b8; margin: 6px 0;">Customer: <strong style="color: #f8fafc;">{order.user_email}</strong></p>
-        <p style="color: #94a3b8; margin: 6px 0;">Package / Asset: <strong style="color: #38bdf8;">{order.package_name or order.package_id}</strong></p>
+        <p style="color: #94a3b8; margin: 6px 0;">Package / Asset: <strong style="color: #38bdf8;">{_resolve_order_package_name(order.package_id, order.tokens)}</strong></p>
         <p style="color: #94a3b8; margin: 6px 0;">Amount: <strong style="color: #10b981;">${order.amount_usd} USD</strong></p>
         <p style="color: #38bdf8; font-size: 13px; margin: 18px 0;">The order is confirmed and assets/tokens are available immediately to the client.</p>
         <a href="/" style="display: inline-block; background: #2563eb; color: white; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px;">Open Studio Dashboard</a>
@@ -4255,7 +4261,7 @@ async def binance_deposit_webhook(req: BinanceDepositWebhookRequest, db: Session
     db.refresh(matched_order)
     sync_users_to_backup(db)
     sync_orders_to_backup(db)
-    asyncio.create_task(send_sale_notification(matched_order))
+    asyncio.create_task(send_sale_notification(matched))
 
     print(f"[AUTONOMOUS BINANCE WEBHOOK] Successfully credited {matched_order.tokens} tokens to {matched_order.user_email} (Order #{matched_order.id}, ${amount})")
 
@@ -4271,7 +4277,7 @@ async def binance_deposit_webhook(req: BinanceDepositWebhookRequest, db: Session
     }
 
 @app.post("/api/admin/crypto/auto-match", summary="Admin CRM: 1-click match deposit to pending client order")
-def admin_auto_match_deposit(amount: float = Body(..., embed=True), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+async def admin_auto_match_deposit(amount: float = Body(..., embed=True), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Admin quick-action to instantly match an incoming deposit amount to a client's pending order."""
     if current_user.role not in ["admin", "pro_user"] and current_user.email.lower() not in ADMIN_EMAILS:
         raise HTTPException(status_code=403, detail="Admin authorization required")
@@ -4304,7 +4310,7 @@ def admin_auto_match_deposit(amount: float = Body(..., embed=True), current_user
     db.refresh(matched)
     sync_users_to_backup(db)
     sync_orders_to_backup(db)
-    asyncio.create_task(send_sale_notification(matched_order))
+    asyncio.create_task(send_sale_notification(matched))
 
     return {
         "status": "success",
@@ -5238,6 +5244,13 @@ def dispatch_password_reset_email(to_email: str, code: str) -> dict:
     """Dispatches password reset verification email via Google HTTPS Relay or Gmail SMTP with safe fallback."""
     try:
         subject = f"Your Password Reset Code: {code} - Barcode Studio Pro"
+        text_content = (
+            f"Hello,\n\n"
+            f"You requested to reset the password for your Barcode Studio Pro account ({to_email}).\n\n"
+            f"Your 6-Digit Verification Code: {code}\n\n"
+            f"This code expires in 15 minutes. If you did not request this, you can safely ignore this email.\n\n"
+            f"- Barcode Studio Pro"
+        )
         html_content = f"""
         <!DOCTYPE html>
         <html>
