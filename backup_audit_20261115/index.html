@@ -923,17 +923,50 @@
                     <span id="checkout-summary-text" class="font-extrabold text-slate-900 text-sm">10 Barcode Sets (PDF417 + Code 128) for $18.00</span>
                 </div>
 
-                <!-- Payment Method Tabs: Mobile Money / Cards (Paystack) vs Crypto -->
-                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-bold">
-                    <button type="button" id="tab-btn-crypto" onclick="switchPayTab('crypto')" class="py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-900 bg-white shadow-sm border border-slate-200">
+                <!-- Payment Method Tabs: Crypto vs M-Pesa STK (Direct) vs Cards / Apple & Google Pay (Paystack) -->
+                <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-bold">
+                    <button type="button" id="tab-btn-crypto" onclick="switchPayTab('crypto')" class="py-2 px-2 rounded-lg flex items-center justify-center gap-1 transition text-slate-900 bg-white shadow-sm border border-slate-200">
                         <span>🪙</span>
-                        <span>Cryptocurrency (Active)</span>
+                        <span>Crypto</span>
                     </button>
-                    <button type="button" id="tab-btn-paystack" onclick="switchPayTab('paystack')" class="py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-500 hover:text-slate-700">
+                    <button type="button" id="tab-btn-paystack" onclick="switchPayTab('paystack')" class="py-2 px-2 rounded-lg flex items-center justify-center gap-1 transition text-slate-500 hover:text-slate-700">
                         <span>📱</span>
                         <span>M-Pesa STK</span>
-                        <span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded font-extrabold ml-1">Direct</span>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1 py-0.5 rounded font-extrabold">Direct</span>
                     </button>
+                    <button type="button" id="tab-btn-cards" onclick="switchPayTab('cards')" class="py-2 px-2 rounded-lg flex items-center justify-center gap-1 transition text-slate-500 hover:text-slate-700">
+                        <span>💳</span>
+                        <span>Cards / Pay</span>
+                        <span class="text-[9px] bg-blue-100 text-blue-800 border border-blue-300 px-1 py-0.5 rounded font-extrabold">Live</span>
+                    </button>
+                </div>
+
+                <!-- View 3: Paystack International Cards, Apple Pay & Google Pay -->
+                <div id="pay-view-cards" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col gap-3 hidden">
+                    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-900 px-3 py-2 rounded-xl text-xs font-bold">
+                        <span class="flex items-center gap-1.5">
+                            <span>💳 Cards, Apple Pay &amp; Google Pay (Paystack)</span>
+                        </span>
+                        <span class="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded font-extrabold">Instant Credit</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500 font-semibold">Total Due:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="cards-price-usd" class="font-black text-slate-900">$18.00</span>
+                                <span id="cards-price-kes" class="text-[11px] font-bold text-blue-700">(~ KES 2,340)</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-slate-600">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Visa / Mastercard</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Apple Pay</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Google Pay</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Pay securely via Paystack using Visa, Mastercard, Apple Pay, or Google Pay. Your sets unlock immediately after confirmation.</p>
+                        <button type="button" id="paystack-checkout-btn" onclick="initiatePaystackCheckout()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>💳 Pay with Card / Apple Pay / Google Pay &rarr;</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- View 1: Direct Safaricom Daraja M-Pesa STK Push -->
@@ -11964,6 +11997,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (summaryEl) summaryEl.textContent = `${tokens} Barcode Set${tokens > 1 ? 's' : ''} (PDF417 + Code 128) for $${price.toFixed(2)}`;
 
             updatePaystackUI();
+            if (typeof updateCardsUI === 'function') updateCardsUI();
             updateCryptoUI();
             if (currentUser) {
                 initOrRefreshCryptoOrder();
@@ -11971,39 +12005,57 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
             // Auto-scroll modal smoothly to payment section so it is immediately visible on all screens
             setTimeout(() => {
-                const payTarget = document.getElementById(currentPayTab === 'crypto' ? 'pay-view-crypto' : 'pay-view-paystack');
+                const payTarget = document.getElementById(currentPayTab === 'crypto' ? 'pay-view-crypto' : (currentPayTab === 'cards' ? 'pay-view-cards' : 'pay-view-paystack'));
                 if (payTarget) {
                     payTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             }, 60);
         }
 
+        function updateCardsUI() {
+            let amtUsd = 18.0;
+            if (typeof selectedPackage !== 'undefined' && selectedPackage && selectedPackage.price) {
+                amtUsd = selectedPackage.price;
+            } else if (typeof cryptoPackages !== 'undefined' && cryptoPackages[selectedPackageId]) {
+                amtUsd = cryptoPackages[selectedPackageId].amount_usd || 18.0;
+            }
+            const dispKes = Math.round(amtUsd * 130);
+            const elUsd = document.getElementById('cards-price-usd');
+            const elKes = document.getElementById('cards-price-kes');
+            if (elUsd) elUsd.textContent = `$${Number(amtUsd).toFixed(2)}`;
+            if (elKes) elKes.textContent = `(~ KES ${dispKes.toLocaleString()})`;
+        }
+
         function switchPayTab(tab) {
             currentPayTab = tab || 'crypto';
             const viewPaystack = document.getElementById('pay-view-paystack');
+            const viewCards = document.getElementById('pay-view-cards');
             const viewCrypto = document.getElementById('pay-view-crypto');
             const btnPaystack = document.getElementById('tab-btn-paystack');
+            const btnCards = document.getElementById('tab-btn-cards');
             const btnCrypto = document.getElementById('tab-btn-crypto');
+
+            const activeCls = "py-2 px-2 rounded-lg flex items-center justify-center gap-1 transition text-slate-900 bg-white shadow-sm border border-slate-200";
+            const inactiveCls = "py-2 px-2 rounded-lg flex items-center justify-center gap-1 transition text-slate-500 hover:text-slate-700";
+
+            if (viewPaystack) viewPaystack.classList.add('hidden');
+            if (viewCards) viewCards.classList.add('hidden');
+            if (viewCrypto) viewCrypto.classList.add('hidden');
+            if (btnPaystack) btnPaystack.className = inactiveCls;
+            if (btnCards) btnCards.className = inactiveCls;
+            if (btnCrypto) btnCrypto.className = inactiveCls;
 
             if (currentPayTab === 'paystack') {
                 if (viewPaystack) viewPaystack.classList.remove('hidden');
-                if (viewCrypto) viewCrypto.classList.add('hidden');
-                if (btnPaystack) {
-                    btnPaystack.className = "py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-900 bg-white shadow-sm border border-slate-200";
-                }
-                if (btnCrypto) {
-                    btnCrypto.className = "py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-500 hover:text-slate-700";
-                }
+                if (btnPaystack) btnPaystack.className = activeCls;
                 updatePaystackUI();
+            } else if (currentPayTab === 'cards') {
+                if (viewCards) viewCards.classList.remove('hidden');
+                if (btnCards) btnCards.className = activeCls;
+                updateCardsUI();
             } else {
-                if (viewPaystack) viewPaystack.classList.add('hidden');
                 if (viewCrypto) viewCrypto.classList.remove('hidden');
-                if (btnCrypto) {
-                    btnCrypto.className = "py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-900 bg-white shadow-sm border border-slate-200";
-                }
-                if (btnPaystack) {
-                    btnPaystack.className = "py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition text-slate-500 hover:text-slate-700";
-                }
+                if (btnCrypto) btnCrypto.className = activeCls;
                 updateCryptoUI();
             }
         }
@@ -12277,7 +12329,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 showToast(err.message || 'Payment initialization error', 'error');
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerHTML = '<span>⚡ Pay with M-Pesa / Card &rarr;</span>';
+                    btn.innerHTML = '<span>💳 Pay with Card / Apple Pay / Google Pay &rarr;</span>';
                 }
             }
         }
@@ -14696,6 +14748,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
 
             updatePaystackUI();
+            if (typeof updateCardsUI === 'function') updateCardsUI();
             updateCryptoUI();
 
             closePsdMarketModal();

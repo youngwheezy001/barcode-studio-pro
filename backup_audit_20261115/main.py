@@ -2127,7 +2127,7 @@ def get_paystack_config():
         "public_key": PAYSTACK_PUBLIC_KEY,
         "is_live": PAYSTACK_PUBLIC_KEY.startswith("pk_live_"),
         "usd_to_kes_rate": 130.0,
-        "supported_channels": ["mobile_money", "card"]
+        "supported_channels": ["card", "apple_pay", "google_pay"]
     }
 
 @app.post("/api/paystack/initialize", summary="Initialize Paystack Checkout for Barcode Sets")
@@ -2180,7 +2180,7 @@ async def paystack_initialize(request: Request, payload: PaystackInitRequest, cu
                             "amount_usd": amount_usd,
                             "currency": currency
                         },
-                        "channels": ["card", "mobile_money"]
+                        "channels": ["card"]
                     }
                 )
                 data = res.json()
