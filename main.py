@@ -1297,7 +1297,9 @@ class SecurityHeadersMiddleware:
                 headers["X-XSS-Protection"] = "1; mode=block"
                 headers["Permissions-Policy"] = "camera=(self), microphone=()"
                 path = scope.get("path", "")
-                if path == "/" or path.endswith(".html") or path.endswith(".js") or path.endswith(".css") or path.startswith("/api/"):
+                if path == "/api/market/products" and "cache-control" in headers:
+                    pass
+                elif path == "/" or path.endswith(".html") or path.endswith(".js") or path.endswith(".css") or path.startswith("/api/"):
                     headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
                     headers["Pragma"] = "no-cache"
                     headers["Expires"] = "0"
@@ -7070,14 +7072,18 @@ def get_autonomous_market_products(force_refresh: bool = False):
 def list_market_products(refresh: bool = False):
     products, is_live, err = get_autonomous_market_products(force_refresh=refresh)
     bucket = (os.getenv("R2_BUCKET_NAME") or os.getenv("AWS_BUCKET_NAME") or os.getenv("R2_BUCKET") or "").strip()
-    return {
-        "status": "success",
-        "products": products,
-        "count": len(products),
-        "r2_storage_connected": is_live,
-        "bucket": bucket or "Not configured",
-        "error": err
-    }
+    cache_hdr = "no-store" if refresh else "public, max-age=120, stale-while-revalidate=600"
+    return JSONResponse(
+        content={
+            "status": "success",
+            "products": products,
+            "count": len(products),
+            "r2_storage_connected": is_live,
+            "bucket": bucket or "Not configured",
+            "error": err
+        },
+        headers={"Cache-Control": cache_hdr}
+    )
 
 @app.get("/api/market/download/{product_id}", summary="Download resource via Cloudflare R2 presigned URL")
 def download_market_product(request: Request, product_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):

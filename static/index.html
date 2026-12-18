@@ -42,10 +42,11 @@
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-    <!-- Google Fonts for Authentic Cursive State Watermark -->
+    <!-- Google Fonts for Authentic Cursive State Watermark (non-render-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"></noscript>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- JsBarcode for 1D barcodes (Code 128) -->
@@ -14217,6 +14218,57 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             return '';
         }
 
+        const _prefetchedPsdPreviewUrls = new Set();
+        let _r2PreviewPreconnected = false;
+
+        function prefetchPsdPreview(productId) {
+            const p = (cachedMarketProducts || []).find(item => item.id === productId);
+            if (!p) return;
+            const url = p.preview_url || resolvePsdFallbackTemplateImage(p);
+            if (!url || _prefetchedPsdPreviewUrls.has(url)) return;
+            _prefetchedPsdPreviewUrls.add(url);
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+        }
+
+        function warmPsdPreviewOriginAndBatch(products) {
+            if (!Array.isArray(products) || products.length === 0) return;
+            if (!_r2PreviewPreconnected) {
+                const firstUrl = products.find(p => p && p.preview_url)?.preview_url;
+                if (firstUrl) {
+                    try {
+                        const origin = new URL(firstUrl).origin;
+                        const link = document.createElement('link');
+                        link.rel = 'preconnect';
+                        link.href = origin;
+                        link.crossOrigin = 'anonymous';
+                        document.head.appendChild(link);
+                        _r2PreviewPreconnected = true;
+                    } catch (e) {}
+                }
+            }
+            const runWarm = () => {
+                let count = 0;
+                for (const p of products) {
+                    if (count >= 12) break;
+                    const url = p && (p.preview_url || resolvePsdFallbackTemplateImage(p));
+                    if (url && !_prefetchedPsdPreviewUrls.has(url)) {
+                        _prefetchedPsdPreviewUrls.add(url);
+                        const img = new Image();
+                        img.decoding = 'async';
+                        img.src = url;
+                        count++;
+                    }
+                }
+            };
+            if (typeof requestIdleCallback === 'function') {
+                requestIdleCallback(runWarm, { timeout: 1500 });
+            } else {
+                setTimeout(runWarm, 150);
+            }
+        }
+
         function openPsdPreviewModal(productId) {
             const p = (cachedMarketProducts || []).find(item => item.id === productId);
             if (!p) return;
@@ -14304,8 +14356,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
                 if (imgSrc) {
                     stageEl.innerHTML = `
-                        <div class="relative w-full flex items-center justify-center">
-                            <img id="psd-preview-img" src="${imgSrc}" alt="${safeTitle}" class="max-h-[380px] w-auto rounded-lg shadow-lg object-contain border border-white/10" onerror="this.parentElement.outerHTML = decodeURIComponent('${encodeURIComponent(fallbackCardHtml)}')" />
+                        <div class="relative w-full min-h-[220px] flex items-center justify-center">
+                            <div id="psd-preview-loader" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-300">
+                                <div class="w-7 h-7 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
+                                <span class="text-[11px] font-semibold tracking-wide text-slate-300">Loading preview...</span>
+                            </div>
+                            <img id="psd-preview-img" src="${imgSrc}" alt="${safeTitle}" decoding="async" fetchpriority="high" class="max-h-[380px] w-auto rounded-lg shadow-lg object-contain border border-white/10 opacity-0 transition-opacity duration-150" onload="this.classList.remove('opacity-0'); const ld=document.getElementById('psd-preview-loader'); if(ld) ld.remove();" onerror="this.parentElement.outerHTML = decodeURIComponent('${encodeURIComponent(fallbackCardHtml)}')" />
                             <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
                                 <span class="px-3 py-1 rounded-full bg-black/55 text-white/90 text-[10px] font-black tracking-widest uppercase border border-white/25 -rotate-12 select-none">
                                     PREVIEW &bull; WATERMARKED
@@ -14313,6 +14369,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             </div>
                         </div>
                     `;
+                    const prevImgEl = document.getElementById('psd-preview-img');
+                    if (prevImgEl && prevImgEl.complete && prevImgEl.naturalWidth > 0) {
+                        prevImgEl.classList.remove('opacity-0');
+                        const ld = document.getElementById('psd-preview-loader');
+                        if (ld) ld.remove();
+                    }
                 } else {
                     stageEl.innerHTML = fallbackCardHtml;
                 }
@@ -14321,24 +14383,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             modal.classList.remove('hidden');
         }
 
+        let _marketWarmStarted = false;
         async function loadAutonomousMarketProducts(forceRefresh = false) {
             const grid = document.getElementById('psd-templates-grid');
             const badge = document.getElementById('psd-market-status-badge');
             const banner = document.getElementById('psd-market-banner-text');
-
-            if (currentUser) {
-                try {
-                    const purRes = await fetch(`${API_BASE}/api/market/my-purchased-ids`, { headers: { ...getAuthHeader() } });
-                    if (purRes.ok) {
-                        const purData = await purRes.json();
-                        userPurchasedProductIds = new Set(purData.purchased_ids || []);
-                    }
-                } catch (pe) {
-                    console.warn('[PURCHASED IDS LOAD]', pe);
-                }
-            } else {
-                userPurchasedProductIds = new Set();
-            }
 
             // 0ms instant display from memory if already loaded
             if (!forceRefresh && cachedMarketProducts && cachedMarketProducts.length > 0) {
@@ -14351,11 +14400,21 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
             try {
                 const url = forceRefresh ? `${API_BASE}/api/market/products?refresh=true` : `${API_BASE}/api/market/products`;
-                const res = await fetch(url);
-                const data = await res.json();
+                const purPromise = currentUser
+                    ? fetch(`${API_BASE}/api/market/my-purchased-ids`, { headers: { ...getAuthHeader() } }).then(r => r.ok ? r.json() : null).catch(() => null)
+                    : Promise.resolve(null);
+                const prodPromise = fetch(url).then(r => r.json());
+
+                const [purData, data] = await Promise.all([purPromise, prodPromise]);
+                if (currentUser && purData && Array.isArray(purData.purchased_ids)) {
+                    userPurchasedProductIds = new Set(purData.purchased_ids);
+                } else if (!currentUser) {
+                    userPurchasedProductIds = new Set();
+                }
 
                 if (data && data.products && data.products.length > 0) {
                     cachedMarketProducts = data.products;
+                    warmPsdPreviewOriginAndBatch(data.products);
 
                     if (badge) {
                         if (data.r2_storage_connected) {
@@ -14380,6 +14439,22 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 console.warn('[MARKET LOAD NOTICE]', err);
             }
         }
+
+        // Silently pre-warm PSD Market catalog & preview origin in the background after initial page load
+        window.addEventListener('load', () => {
+            if (_marketWarmStarted) return;
+            _marketWarmStarted = true;
+            const doWarm = () => {
+                if (!cachedMarketProducts || cachedMarketProducts.length === 0) {
+                    loadAutonomousMarketProducts(false);
+                }
+            };
+            if (typeof requestIdleCallback === 'function') {
+                requestIdleCallback(doWarm, { timeout: 2500 });
+            } else {
+                setTimeout(doWarm, 1200);
+            }
+        });
 
         function populateRegionFilterDropdown(products, selectedContinent) {
             const select = document.getElementById('psd-region-filter');
@@ -14458,7 +14533,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const btnText = isPurchased ? '<span>⬇️ Download (Purchased)</span>' : '<span>⚡ Download / Buy</span>';
 
                 return `
-                <div onclick="openPsdPreviewModal('${p.id}')" class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer"
+                <div onclick="openPsdPreviewModal('${p.id}')" onmouseenter="prefetchPsdPreview('${p.id}')" ontouchstart="prefetchPsdPreview('${p.id}')" class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer"
                      data-product-id="${p.id}"
                      data-category="${category}"
                      data-title="${safeTitle}"
