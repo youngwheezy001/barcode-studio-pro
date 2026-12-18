@@ -2443,6 +2443,12 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                         <span>Admin Clients CRM</span>
                     </button>
 
+                    <!-- Admin Client Ratings Button -->
+                    <button type="button" id="admin-feedback-btn" onclick="openAdminFeedbackModal(); closeUserMenu();" class="hidden w-full text-left text-xs font-bold text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/20 px-3 py-2 rounded-lg transition items-center gap-2 cursor-pointer">
+                        <span class="text-sm">⭐</span>
+                        <span>Client Ratings</span>
+                    </button>
+
                     <!-- Security & Password Button -->
                     <button type="button" id="user-password-btn" onclick="openPasswordModal(); closeUserMenu();" class="hidden w-full text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800 px-3 py-2 rounded-lg transition items-center gap-2 cursor-pointer">
                         <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
@@ -15175,6 +15181,16 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         adminClientsBtn.classList.remove('flex');
                     }
                 }
+                const adminFeedbackBtn = document.getElementById('admin-feedback-btn');
+                if (adminFeedbackBtn) {
+                    if (isAdmin) {
+                        adminFeedbackBtn.classList.remove('hidden');
+                        adminFeedbackBtn.classList.add('flex');
+                    } else {
+                        adminFeedbackBtn.classList.add('hidden');
+                        adminFeedbackBtn.classList.remove('flex');
+                    }
+                }
 
                 if (isAdmin) {
                     const shortName = (currentUser.email || '').split('@')[0];
@@ -20464,7 +20480,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             window.history.replaceState({}, document.title, cleanUrl);
                             const parts = paystackRef.split('_');
                             const pkgId = parts.slice(4).join('_') || '';
-                            if (pkgId && !pkgId.match(/^(xxs|xs|s|m|l|xl|xxl|mega)/i)) {
+                            if (pkgId && !pkgId.match(/^(xxs|xs|s|m|l|xl|xxl|xxxl|mega)/i)) {
                                 buyPsdTemplate(pkgId, 'Purchased Asset', 0);
                             }
                         } else {
@@ -21569,6 +21585,135 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 }
             }, true);
         })();
+</script>
+
+<!-- Floating Side "Rate Us" Button & Feedback Modals (Non-intrusive) -->
+<button type="button" id="floating-rate-us-btn" onclick="openRateUsModal()" class="fixed bottom-4 right-4 z-40 bg-slate-900/90 hover:bg-slate-800 text-white border border-amber-400/50 shadow-lg rounded-full px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm transition cursor-pointer" title="Rate Barcode Studio Pro & share suggestions">
+    <span class="text-amber-400">★</span>
+    <span>Rate Us</span>
+</button>
+
+<div id="rate-us-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-sm p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900">Rate Barcode Studio Pro</h3>
+                <p class="text-[11px] text-slate-500">Tell us how we&apos;re doing or what to improve.</p>
+            </div>
+            <button type="button" onclick="closeRateUsModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">&times;</button>
+        </div>
+        <div class="flex items-center justify-center gap-2 py-1" id="rate-us-stars">
+            <button type="button" onclick="setRateUsStars(1)" class="rate-star-btn text-2xl text-slate-300 hover:scale-110 transition cursor-pointer">★</button>
+            <button type="button" onclick="setRateUsStars(2)" class="rate-star-btn text-2xl text-slate-300 hover:scale-110 transition cursor-pointer">★</button>
+            <button type="button" onclick="setRateUsStars(3)" class="rate-star-btn text-2xl text-slate-300 hover:scale-110 transition cursor-pointer">★</button>
+            <button type="button" onclick="setRateUsStars(4)" class="rate-star-btn text-2xl text-slate-300 hover:scale-110 transition cursor-pointer">★</button>
+            <button type="button" onclick="setRateUsStars(5)" class="rate-star-btn text-2xl text-amber-400 hover:scale-110 transition cursor-pointer">★</button>
+        </div>
+        <p id="rate-us-label" class="text-center text-[11px] font-bold text-amber-600 -mt-1">5 / 5 Stars — Excellent!</p>
+        <div>
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Your Message / Suggestions (Optional)</label>
+            <textarea id="rate-us-message" rows="3" placeholder="What do you love, or what can we improve?" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-accent resize-none"></textarea>
+        </div>
+        <button type="button" id="rate-us-submit-btn" onclick="submitRateUsFeedback()" class="w-full bg-accent hover:bg-accent-hover text-white font-bold py-2.5 rounded-xl text-xs transition shadow cursor-pointer">Submit Rating</button>
+    </div>
+</div>
+
+<div id="admin-feedback-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">⭐ Client Ratings &amp; Suggestions</h3>
+                <p id="admin-feedback-summary" class="text-[11px] text-slate-500">Loading ratings...</p>
+            </div>
+            <button type="button" onclick="closeAdminFeedbackModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+        </div>
+        <div id="admin-feedback-list" class="p-4 overflow-y-auto flex flex-col gap-2.5 text-xs"></div>
+    </div>
+</div>
+
+<script>
+    let _selectedRateStars = 5;
+    function setRateUsStars(n) {
+        _selectedRateStars = n;
+        const btns = document.querySelectorAll('#rate-us-stars .rate-star-btn');
+        btns.forEach((b, idx) => {
+            b.classList.toggle('text-amber-400', idx < n);
+            b.classList.toggle('text-slate-300', idx >= n);
+        });
+        const labels = { 1: 'Needs Work', 2: 'Fair', 3: 'Good', 4: 'Very Good', 5: 'Excellent!' };
+        const lbl = document.getElementById('rate-us-label');
+        if (lbl) lbl.textContent = `${n} / 5 Stars — ${labels[n] || ''}`;
+    }
+    function openRateUsModal() {
+        setRateUsStars(5);
+        const m = document.getElementById('rate-us-modal');
+        if (m) m.classList.remove('hidden');
+    }
+    function closeRateUsModal() {
+        const m = document.getElementById('rate-us-modal');
+        if (m) m.classList.add('hidden');
+    }
+    async function submitRateUsFeedback() {
+        const btn = document.getElementById('rate-us-submit-btn');
+        const msg = (document.getElementById('rate-us-message')?.value || '').trim();
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+        try {
+            const headers = { 'Content-Type': 'application/json', ...(typeof getAuthHeader === 'function' ? getAuthHeader() : {}) };
+            const res = await fetch(`${API_BASE}/api/feedback`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ rating: _selectedRateStars, message: msg })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Could not submit rating');
+            if (typeof showToast === 'function') showToast('Thank you! Your rating has been sent to the admin.', 'success');
+            const ta = document.getElementById('rate-us-message');
+            if (ta) ta.value = '';
+            closeRateUsModal();
+        } catch (err) {
+            if (typeof showToast === 'function') showToast(err.message || 'Rating failed', 'error');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = 'Submit Rating'; }
+        }
+    }
+    function openAdminFeedbackModal() {
+        const m = document.getElementById('admin-feedback-modal');
+        if (m) { m.classList.remove('hidden'); loadAdminFeedback(); }
+    }
+    function closeAdminFeedbackModal() {
+        const m = document.getElementById('admin-feedback-modal');
+        if (m) m.classList.add('hidden');
+    }
+    async function loadAdminFeedback() {
+        const listEl = document.getElementById('admin-feedback-list');
+        const sumEl = document.getElementById('admin-feedback-summary');
+        if (!listEl) return;
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/feedback`, { headers: getAuthHeader() });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Failed to load ratings');
+            if (sumEl) sumEl.textContent = `${data.total || 0} rating(s) • Average: ${data.average_rating || 0} / 5 ★`;
+            const items = data.feedback || [];
+            if (!items.length) {
+                listEl.innerHTML = '<div class="text-center text-slate-400 py-6">No client ratings yet.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(f => {
+                const stars = '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating);
+                const dt = f.created_at ? new Date(f.created_at).toLocaleString() : '';
+                return `<div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold text-slate-800">${f.user_email}</span>
+                        <span class="text-amber-500 font-bold tracking-wider">${stars}</span>
+                    </div>
+                    <p class="text-slate-700 whitespace-pre-wrap">${f.message || '<span class="italic text-slate-400">No written comment</span>'}</p>
+                    <div class="text-[10px] text-slate-400 mt-1">${dt}</div>
+                </div>`;
+            }).join('');
+        } catch (err) {
+            listEl.innerHTML = `<div class="text-rose-500 font-bold p-3">${err.message}</div>`;
+        }
+    }
 </script>
 </body>
 </html>

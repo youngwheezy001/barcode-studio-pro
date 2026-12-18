@@ -400,6 +400,15 @@ class SetTransfer(Base):
     is_read = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+class ClientFeedback(Base):
+    __tablename__ = "client_feedback"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=True, index=True)
+    user_email = Column(String, nullable=False, default="anonymous@client")
+    rating = Column(Integer, nullable=False)
+    message = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
 def ensure_db_schema():
     """Ensure SQLite and PostgreSQL schema have all required columns."""
     try:
@@ -4405,6 +4414,70 @@ async def admin_auto_match_deposit(amount: float = Body(..., embed=True), curren
         "order_id": matched.id,
         "user_email": matched.user_email,
         "tokens_added": matched.tokens
+    }
+
+# --- CLIENT RATE US & IMPROVEMENT FEEDBACK ENDPOINTS ---
+class ClientFeedbackRequest(BaseModel):
+    rating: int
+    message: Optional[str] = ""
+
+@app.post("/api/feedback", summary="Submit client 5-star rating and improvement message")
+@limiter.limit("10/minute")
+def submit_client_feedback(request: Request, payload: ClientFeedbackRequest, db: Session = Depends(get_db)):
+    stars = int(payload.rating)
+    if stars < 1 or stars > 5:
+        raise HTTPException(status_code=400, detail="Rating must be between 1 and 5 stars.")
+    msg_clean = (payload.message or "").strip()[:1500]
+    uid = None
+    uemail = "Guest Client"
+    auth_hdr = request.headers.get("Authorization") or ""
+    if auth_hdr.lower().startswith("bearer "):
+        tok = auth_hdr.split(" ", 1)[1].strip()
+        try:
+            decoded = jwt.decode(tok, SECRET_KEY, algorithms=[ALGORITHM])
+            sub = (decoded.get("sub") or "").strip().lower()
+            if sub:
+                u = db.query(User).filter(func.lower(User.email) == sub).first()
+                if u:
+                    uid = u.id
+                    uemail = u.email
+        except Exception:
+            pass
+    fb = ClientFeedback(user_id=uid, user_email=uemail, rating=stars, message=msg_clean)
+    db.add(fb)
+    db.commit()
+    db.refresh(fb)
+    try:
+        star_bar = ("★" * stars) + ("☆" * (5 - stars))
+        send_admin_system_alert(
+            f"Client Rating ({stars}/5 {star_bar})",
+            f"From: {uemail}\nRating: {stars}/5\nMessage: {msg_clean or '(No written comment)'}",
+            "Open Admin Menu -> Client Ratings to review all client feedback."
+        )
+    except Exception:
+        pass
+    return {"status": "success", "id": fb.id, "rating": stars, "message": "Thank you for your feedback!"}
+
+@app.get("/api/admin/feedback", summary="Admin CRM: List all client ratings & feedback messages")
+def list_admin_feedback(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if current_user.role not in ["admin", "pro_user"] and current_user.email.lower() not in ADMIN_EMAILS:
+        raise HTTPException(status_code=403, detail="Admin authorization required")
+    rows = db.query(ClientFeedback).order_by(ClientFeedback.id.desc()).limit(200).all()
+    avg_rating = round(sum(r.rating for r in rows) / len(rows), 2) if rows else 0.0
+    return {
+        "status": "success",
+        "total": len(rows),
+        "average_rating": avg_rating,
+        "feedback": [
+            {
+                "id": r.id,
+                "user_email": r.user_email,
+                "rating": r.rating,
+                "message": r.message or "",
+                "created_at": (r.created_at.isoformat() + "Z") if r.created_at else None,
+            }
+            for r in rows
+        ],
     }
 
 # --- BATCH CSV / BULK GENERATION ENDPOINTS ---
