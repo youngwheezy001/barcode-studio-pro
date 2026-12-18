@@ -1137,18 +1137,18 @@
     </div>
 
     <!-- Admin Crypto Orders Modal -->
-    <div id="admin-crypto-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col gap-3 max-h-[85vh]">
-            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-                <div class="flex items-center gap-2">
+    <div id="admin-crypto-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white border border-slate-200 p-3.5 sm:p-6 rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col gap-2.5 sm:gap-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-200 pb-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                     <span class="text-lg">🪙</span>
-                    <h3 class="text-sm font-bold text-slate-900">Admin Crypto Payment Ledger &amp; Approvals</h3>
-                    <span class="flex items-center gap-1.5 ml-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900">Admin Crypto Payment Ledger &amp; Approvals</h3>
+                    <span class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Live Sync Active (2s)</span>
                     </span>
                 </div>
-                <button onclick="closeAdminCryptoModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+                <button onclick="closeAdminCryptoModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none shrink-0">&times;</button>
             </div>
             <p class="text-xs text-slate-500">Review incoming customer crypto payments, verify TxID hashes on blockchain explorers, and 1-click approve token credits.</p>
             
@@ -1160,7 +1160,7 @@
                 <button type="button" onclick="document.getElementById('admin-order-search').value=''; handleAdminOrderSearch('');" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 rounded-lg text-xs font-semibold cursor-pointer">Clear</button>
             </div>
             
-            <div class="overflow-x-auto flex-1 border border-slate-200 rounded-xl">
+            <div class="overflow-auto min-h-[260px] flex-1 border border-slate-200 rounded-xl">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px]">
                         <tr>
@@ -1193,51 +1193,51 @@
     </div>
 
     <!-- Admin Clients Database CRM Modal -->
-    <div id="admin-clients-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-full max-w-5xl flex flex-col gap-3 max-h-[90vh]">
-            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-xl">👥</span>
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-900">Clients &amp; Account Balances Management Database</h3>
-                        <p class="text-[11px] text-slate-500">Live database registry of client accounts, persistent token balances, and order histories.</p>
+    <div id="admin-clients-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white border border-slate-200 p-3.5 sm:p-6 rounded-2xl shadow-2xl w-full max-w-5xl flex flex-col gap-2.5 sm:gap-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-200 pb-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="text-xl hidden sm:inline">👥</span>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-bold text-slate-900">Clients &amp; Account Balances Management Database</h3>
+                        <p class="text-[10px] sm:text-[11px] text-slate-500">Live database registry of client accounts, persistent token balances, and order histories.</p>
                     </div>
-                    <span class="flex items-center gap-1.5 ml-2 bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs">
+                    <span class="flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs">
                         <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
                         <span>Auto-Backup Synced</span>
                     </span>
                 </div>
-                <button onclick="closeAdminClientsModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+                <button onclick="closeAdminClientsModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none shrink-0">&times;</button>
             </div>
 
             <!-- KPI Summary Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Registered Clients</span>
-                        <div id="clients-kpi-total" class="text-xl font-extrabold text-slate-800">0</div>
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-3 shrink-0">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 sm:p-3 flex items-center justify-between gap-1">
+                    <div class="min-w-0">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 block truncate">Total Clients</span>
+                        <div id="clients-kpi-total" class="text-base sm:text-xl font-extrabold text-slate-800">0</div>
                     </div>
-                    <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">👥</div>
+                    <div class="hidden sm:flex w-9 h-9 rounded-lg bg-blue-100 text-blue-600 items-center justify-center font-bold text-sm">👥</div>
                 </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Clients (&gt;0 Sets)</span>
-                        <div id="clients-kpi-active" class="text-xl font-extrabold text-emerald-600">0</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 sm:p-3 flex items-center justify-between gap-1">
+                    <div class="min-w-0">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 block truncate">Active (&gt;0 Sets)</span>
+                        <div id="clients-kpi-active" class="text-base sm:text-xl font-extrabold text-emerald-600">0</div>
                     </div>
-                    <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm">⚡</div>
+                    <div class="hidden sm:flex w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 items-center justify-center font-bold text-sm">⚡</div>
                 </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Circulating Barcode Sets</span>
-                        <div id="clients-kpi-tokens" class="text-xl font-extrabold text-amber-600">0</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 sm:p-3 flex items-center justify-between gap-1">
+                    <div class="min-w-0">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 block truncate">Total Sets</span>
+                        <div id="clients-kpi-tokens" class="text-base sm:text-xl font-extrabold text-amber-600">0</div>
                     </div>
-                    <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-sm">🪙</div>
+                    <div class="hidden sm:flex w-9 h-9 rounded-lg bg-amber-100 text-amber-600 items-center justify-center font-bold text-sm">🪙</div>
                 </div>
             </div>
 
             <!-- Search and Filter Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-200 shrink-0">
+                <div class="flex items-center gap-2 flex-1 min-w-[180px]">
                     <svg class="w-4 h-4 text-slate-400 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     <input type="text" id="admin-clients-search" oninput="filterAdminClients()" placeholder="Search clients by email, account ID, or role..." class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500">
                 </div>
@@ -1255,7 +1255,7 @@
             </div>
             
             <!-- Clients Table -->
-            <div class="overflow-x-auto flex-1 border border-slate-200 rounded-xl">
+            <div class="overflow-auto min-h-[260px] flex-1 border border-slate-200 rounded-xl">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px]">
                         <tr>
@@ -5357,7 +5357,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
     </div>
 
     <!-- Sleek Minimal Legal Footer -->
-    <footer class="shrink-0 py-2 px-6 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 z-10 select-none">
+    <footer class="shrink-0 pt-2.5 pb-20 sm:py-2 px-4 sm:px-6 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 z-10 select-none">
         <div class="flex items-center gap-3">
             <span class="font-semibold text-slate-300">&copy; 2026 Barcode Studio Pro. All rights reserved.</span>
             <span class="text-slate-600">&bull;</span>
