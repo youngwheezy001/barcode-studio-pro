@@ -443,8 +443,8 @@
     </div>
 
     <!-- PSD & Template Market Modal -->
-    <div id="psd-market-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto flex flex-col gap-4 animate-in fade-in zoom-in duration-150">
+    <div id="psd-market-modal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto flex flex-col gap-4">
             <!-- Modal Header -->
             <div class="flex justify-between items-center border-b border-slate-200 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -518,7 +518,7 @@
 
                     <!-- Instant Search Input -->
                     <div class="sm:col-span-5 relative">
-                        <input type="text" id="psd-search-input" autocomplete="off" oninput="searchPsdTemplates(this.value)" placeholder="Instant search (e.g. Texas, CA, NY, UK, 1040)..." class="w-full text-xs px-3 py-1.5 pl-8 pr-7 rounded-lg border border-slate-200 focus:outline-none focus:border-purple-500 shadow-xs">
+                        <input type="text" id="psd-search-input" autocomplete="off" oninput="debouncedSearchPsdTemplates(this.value)" placeholder="Instant search (e.g. Texas, CA, NY, UK, 1040)..." class="w-full text-xs px-3 py-1.5 pl-8 pr-7 rounded-lg border border-slate-200 focus:outline-none focus:border-purple-500 shadow-xs">
                         <span class="absolute left-2.5 top-2 text-xs text-slate-400">🔍</span>
                         <button type="button" id="psd-search-clear-btn" onclick="document.getElementById('psd-search-input').value=''; searchPsdTemplates('');" class="hidden absolute right-2 top-1.5 text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer" title="Clear search">&times;</button>
                     </div>
@@ -14384,14 +14384,43 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         }
 
         let _marketWarmStarted = false;
+        let _marketLastFetchedAt = 0;
+        let _marketRenderedSig = '';
+        let _cachedPsdCardEntries = [];
+        let _psdSearchTimer = null;
+
+        function debouncedSearchPsdTemplates(val) {
+            if (_psdSearchTimer) clearTimeout(_psdSearchTimer);
+            const clearBtn = document.getElementById('psd-search-clear-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !(val && val.trim()));
+            _psdSearchTimer = setTimeout(() => {
+                _psdSearchTimer = null;
+                searchPsdTemplates(val);
+            }, 45);
+        }
+
+        function _computeMarketSignature(products) {
+            if (!Array.isArray(products) || products.length === 0) return '0';
+            const purSig = userPurchasedProductIds ? Array.from(userPurchasedProductIds).sort().join(',') : '';
+            return `${products.length}|${products[0].id || ''}|${products[products.length - 1].id || ''}|${purSig}`;
+        }
+
         async function loadAutonomousMarketProducts(forceRefresh = false) {
             const grid = document.getElementById('psd-templates-grid');
             const badge = document.getElementById('psd-market-status-badge');
             const banner = document.getElementById('psd-market-banner-text');
 
-            // 0ms instant display from memory if already loaded
+            const nowMs = Date.now();
+            // 0ms instant display from memory if already loaded (skip redundant DOM rebuild if already rendered)
             if (!forceRefresh && cachedMarketProducts && cachedMarketProducts.length > 0) {
-                renderMarketProductsGrid(cachedMarketProducts);
+                const sig = _computeMarketSignature(cachedMarketProducts);
+                if (_marketRenderedSig !== sig) {
+                    renderMarketProductsGrid(cachedMarketProducts);
+                }
+                // Skip redundant network fetch if catalog was fetched within the last 60s
+                if ((nowMs - _marketLastFetchedAt) < 60000) {
+                    return;
+                }
             }
 
             if (forceRefresh) {
@@ -14413,6 +14442,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 }
 
                 if (data && data.products && data.products.length > 0) {
+                    _marketLastFetchedAt = Date.now();
                     cachedMarketProducts = data.products;
                     warmPsdPreviewOriginAndBatch(data.products);
 
@@ -14430,7 +14460,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         banner.innerHTML = `<strong>Autonomous Cloudflare R2 Connected:</strong> ${data.count} item(s) synchronized live from bucket <code>${data.bucket || 'R2'}</code>. Direct signed downloads generated on demand.`;
                     }
 
-                    renderMarketProductsGrid(data.products);
+                    const newSig = _computeMarketSignature(data.products);
+                    if (forceRefresh || _marketRenderedSig !== newSig) {
+                        renderMarketProductsGrid(data.products);
+                    }
                     if (forceRefresh) {
                         showToast(`Successfully synced ${data.count} items from Cloudflare R2!`, 'success');
                     }
@@ -14533,7 +14566,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const btnText = isPurchased ? '<span>⬇️ Download (Purchased)</span>' : '<span>⚡ Download / Buy</span>';
 
                 return `
-                <div onclick="openPsdPreviewModal('${p.id}')" onmouseenter="prefetchPsdPreview('${p.id}')" ontouchstart="prefetchPsdPreview('${p.id}')" class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer"
+                <div onclick="openPsdPreviewModal('${p.id}')" onmouseenter="prefetchPsdPreview('${p.id}')" ontouchstart="prefetchPsdPreview('${p.id}')" style="content-visibility:auto;contain-intrinsic-size:210px;" class="psd-item-card bg-slate-50 border border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col justify-between transition hover:shadow-md cursor-pointer"
                      data-product-id="${p.id}"
                      data-category="${category}"
                      data-title="${safeTitle}"
@@ -14572,6 +14605,35 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 </div>
                 `;
             }).join('');
+
+            _marketRenderedSig = _computeMarketSignature(products);
+            // Pre-index card elements & search text once so filtering/typing never touches DOM attributes or textContent
+            _cachedPsdCardEntries = [];
+            const cardEls = grid.querySelectorAll('.psd-item-card');
+            for (let i = 0; i < cardEls.length; i++) {
+                const el = cardEls[i];
+                const title = (el.getAttribute('data-title') || '').toLowerCase();
+                const searchAttr = (el.getAttribute('data-search') || '').toLowerCase();
+                const cat = (el.getAttribute('data-category') || '').toLowerCase();
+                const state = (el.getAttribute('data-state') || '').toLowerCase();
+                const country = (el.getAttribute('data-country') || '').toLowerCase();
+                const continent = (el.getAttribute('data-continent') || '').toLowerCase();
+                const searchText = `${title} ${searchAttr} ${cat} ${state} ${country} ${continent}`;
+                const searchTokens = new Set(searchText.split(/[\s_\-\(\)\[\],.\/]+/));
+                el._searchText = searchText;
+                el._searchTokens = searchTokens;
+                el._lastDisplay = '';
+                _cachedPsdCardEntries.push({
+                    el,
+                    pid: el.getAttribute('data-product-id') || '',
+                    cat,
+                    state,
+                    country,
+                    continent,
+                    searchText,
+                    searchTokens
+                });
+            }
 
             // Apply current filters instantaneously
             searchPsdTemplates();
@@ -14643,97 +14705,87 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const terms = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
 
             // Instantaneously expand each keyword using bi-directional alias map
+            const geoEntries = Object.entries(GEO_SEARCH_EXPANSION_MAP);
             const expandedTermsList = terms.map(term => {
                 const expanded = new Set([term]);
                 if (GEO_SEARCH_EXPANSION_MAP[term]) {
                     GEO_SEARCH_EXPANSION_MAP[term].forEach(alias => expanded.add(alias));
-                } else {
-                    for (const [k, setVal] of Object.entries(GEO_SEARCH_EXPANSION_MAP)) {
+                } else if (term.length >= 2) {
+                    for (let i = 0; i < geoEntries.length; i++) {
+                        const k = geoEntries[i][0];
                         if (k.startsWith(term) || term.startsWith(k)) {
-                            setVal.forEach(alias => expanded.add(alias));
+                            geoEntries[i][1].forEach(alias => expanded.add(alias));
                         }
                     }
                 }
                 return Array.from(expanded);
             });
 
-            const cards = document.querySelectorAll('.psd-item-card');
+            if (!_cachedPsdCardEntries || _cachedPsdCardEntries.length === 0) {
+                const cards = document.querySelectorAll('.psd-item-card');
+                _cachedPsdCardEntries = Array.from(cards).map(el => {
+                    const title = (el.getAttribute('data-title') || '').toLowerCase();
+                    const searchAttr = (el.getAttribute('data-search') || '').toLowerCase();
+                    const cat = (el.getAttribute('data-category') || '').toLowerCase();
+                    const state = (el.getAttribute('data-state') || '').toLowerCase();
+                    const country = (el.getAttribute('data-country') || '').toLowerCase();
+                    const continent = (el.getAttribute('data-continent') || '').toLowerCase();
+                    const searchText = `${title} ${searchAttr} ${cat} ${state} ${country} ${continent} ${(el.textContent || '').toLowerCase()}`;
+                    const searchTokens = new Set(searchText.split(/[\s_\-\(\)\[\],.\/]+/));
+                    el._searchText = searchText;
+                    el._searchTokens = searchTokens;
+                    el._lastDisplay = el.style.display || '';
+                    return {
+                        el,
+                        pid: el.getAttribute('data-product-id') || '',
+                        cat,
+                        state,
+                        country,
+                        continent,
+                        searchText,
+                        searchTokens
+                    };
+                });
+            }
+
             let visibleCount = 0;
+            const filterCont = (activeContinentFilter && activeContinentFilter !== 'all') ? activeContinentFilter.toLowerCase() : '';
+            const filterReg = (activeRegionFilter && activeRegionFilter !== 'all') ? activeRegionFilter.toLowerCase() : '';
 
-            cards.forEach(c => {
-                if (!c._searchText) {
-                    const title = (c.getAttribute('data-title') || '').toLowerCase();
-                    const searchAttr = (c.getAttribute('data-search') || '').toLowerCase();
-                    const cat = (c.getAttribute('data-category') || '').toLowerCase();
-                    const state = (c.getAttribute('data-state') || '').toLowerCase();
-                    const country = (c.getAttribute('data-country') || '').toLowerCase();
-                    const continent = (c.getAttribute('data-continent') || '').toLowerCase();
-                    const content = (c.textContent || '').toLowerCase();
-                    c._searchText = `${title} ${searchAttr} ${cat} ${state} ${country} ${continent} ${content}`;
-                    c._searchTokens = new Set(c._searchText.split(/[\s_\-\(\)\[\],.\/]+/));
-                }
-
-                const cardCat = c.getAttribute('data-category') || '';
-                const cardState = (c.getAttribute('data-state') || '').toLowerCase();
-                const cardCountry = (c.getAttribute('data-country') || '').toLowerCase();
-                const cardContinent = (c.getAttribute('data-continent') || '').toLowerCase();
+            for (let i = 0; i < _cachedPsdCardEntries.length; i++) {
+                const item = _cachedPsdCardEntries[i];
+                const c = item.el;
+                let show = true;
 
                 // 1. Category check
-                let categoryMatch = false;
                 if (activePsdCategory === 'purchased') {
-                    const pid = c.getAttribute('data-product-id') || '';
-                    categoryMatch = Boolean(userPurchasedProductIds && userPurchasedProductIds.has(pid));
-                } else {
-                    categoryMatch = (activePsdCategory === 'all' || !activePsdCategory || cardCat === activePsdCategory);
-                }
-                if (!categoryMatch) {
-                    c.style.display = 'none';
-                    return;
+                    show = Boolean(userPurchasedProductIds && userPurchasedProductIds.has(item.pid));
+                } else if (activePsdCategory && activePsdCategory !== 'all') {
+                    show = (item.cat === activePsdCategory);
                 }
 
                 // 2. Continent check
-                let continentMatch = true;
-                if (activeContinentFilter && activeContinentFilter !== 'all') {
-                    const filterCont = activeContinentFilter.toLowerCase();
-                    continentMatch = (cardContinent === filterCont);
-                    if (!continentMatch && filterCont === 'north america' && (cardCountry === 'united states' || cardCountry === 'canada')) {
-                        continentMatch = true;
-                    }
-                }
-                if (!continentMatch) {
-                    c.style.display = 'none';
-                    return;
+                if (show && filterCont) {
+                    show = (item.continent === filterCont) || (filterCont === 'north america' && (item.country === 'united states' || item.country === 'canada'));
                 }
 
                 // 3. Region check
-                let regionMatch = true;
-                if (activeRegionFilter && activeRegionFilter !== 'all') {
-                    const filterReg = activeRegionFilter.toLowerCase();
-                    regionMatch = (cardState === filterReg || cardCountry === filterReg || (c._searchTokens && c._searchTokens.has(filterReg)) || c._searchText.includes(filterReg));
-                }
-                if (!regionMatch) {
-                    c.style.display = 'none';
-                    return;
+                if (show && filterReg) {
+                    show = (item.state === filterReg || item.country === filterReg || item.searchTokens.has(filterReg) || item.searchText.includes(filterReg));
                 }
 
-                // 4. Text query match (instantaneous token & substring matching)
-                if (!rawQ) {
-                    c.style.display = '';
-                    visibleCount++;
-                    return;
+                // 4. Text query match
+                if (show && rawQ) {
+                    show = expandedTermsList.every(termVariants => termVariants.some(v => matchesMarketTerm(c, v)));
                 }
 
-                const matchesAll = expandedTermsList.every(termVariants => {
-                    return termVariants.some(v => matchesMarketTerm(c, v));
-                });
-
-                if (matchesAll) {
-                    c.style.display = '';
-                    visibleCount++;
-                } else {
-                    c.style.display = 'none';
+                const nextDisplay = show ? '' : 'none';
+                if (c._lastDisplay !== nextDisplay) {
+                    c.style.display = nextDisplay;
+                    c._lastDisplay = nextDisplay;
                 }
-            });
+                if (show) visibleCount++;
+            }
 
             let emptyEl = document.getElementById('psd-no-results-msg');
             if (visibleCount === 0) {
