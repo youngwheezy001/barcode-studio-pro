@@ -1161,18 +1161,18 @@
             </div>
             
             <div class="overflow-auto min-h-[260px] flex-1 border border-slate-200 rounded-xl">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px]">
+                <table class="w-full text-left text-xs whitespace-nowrap">
+                    <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] sticky top-0 z-10">
                         <tr>
-                            <th class="p-2.5">ID</th>
-                            <th class="p-2.5">Invoice #</th>
-                            <th class="p-2.5">Customer</th>
-                            <th class="p-2.5">Package</th>
-                            <th class="p-2.5">Amount</th>
-                            <th class="p-2.5">Coin / Network</th>
-                            <th class="p-2.5">Tx Hash</th>
-                            <th class="p-2.5">Status</th>
-                            <th class="p-2.5 text-right">Action</th>
+                            <th class="px-2.5 py-2">ID</th>
+                            <th class="px-2.5 py-2">Invoice #</th>
+                            <th class="px-2.5 py-2">Customer</th>
+                            <th class="px-2.5 py-2">Package</th>
+                            <th class="px-2.5 py-2">Amount</th>
+                            <th class="px-2.5 py-2">Coin / Network</th>
+                            <th class="px-2.5 py-2">Tx Hash</th>
+                            <th class="px-2.5 py-2">Status</th>
+                            <th class="px-2.5 py-2 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody id="admin-crypto-table-body" class="divide-y divide-slate-100">
@@ -1256,16 +1256,16 @@
             
             <!-- Clients Table -->
             <div class="overflow-auto min-h-[260px] flex-1 border border-slate-200 rounded-xl">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px]">
+                <table class="w-full text-left text-xs whitespace-nowrap">
+                    <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] sticky top-0 z-10">
                         <tr>
-                            <th class="p-2.5">ID</th>
-                            <th class="p-2.5">Email Address</th>
-                            <th class="p-2.5">Role</th>
-                            <th class="p-2.5">Barcode Sets</th>
-                            <th class="p-2.5">Orders</th>
-                            <th class="p-2.5">Total Spent</th>
-                            <th class="p-2.5 text-right">Quick Token Actions</th>
+                            <th class="px-2.5 py-2">ID</th>
+                            <th class="px-2.5 py-2">Email Address</th>
+                            <th class="px-2.5 py-2">Role</th>
+                            <th class="px-2.5 py-2">Barcode Sets</th>
+                            <th class="px-2.5 py-2">Orders</th>
+                            <th class="px-2.5 py-2">Total Spent</th>
+                            <th class="px-2.5 py-2 text-right">Quick Token Actions</th>
                         </tr>
                     </thead>
                     <tbody id="admin-clients-table-body" class="divide-y divide-slate-100">
@@ -13185,9 +13185,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     : `<span class="font-bold text-slate-900">${c.tokens} Sets</span>`;
 
                 const quickAdjustButtons = c.is_admin ? `
-                    <span class="text-[11px] text-slate-400 italic">Admin (Full Access)</span>
+                    <span class="text-[11px] text-slate-400 italic whitespace-nowrap">Admin (Full Access)</span>
                 ` : `
-                    <div class="flex items-center justify-end gap-1 flex-wrap">
+                    <div class="flex items-center justify-end gap-1 whitespace-nowrap">
                         <button onclick="adjustClientTokens(${c.id}, 1, null)" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[11px] font-bold" title="Add 1 Set">+1</button>
                         <button onclick="adjustClientTokens(${c.id}, 5, null)" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[11px] font-bold" title="Add 5 Sets">+5</button>
                         <button onclick="adjustClientTokens(${c.id}, 10, null)" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[11px] font-bold" title="Add 10 Sets">+10</button>
@@ -13199,15 +13199,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
-                        <td class="p-2.5 font-mono text-slate-500 font-bold">${c.is_admin ? '<span class="text-amber-600 text-xs font-bold">Admin</span>' : ('#' + (c.client_number || c.id))}</td>
-                        <td class="p-2.5 font-medium text-slate-900">
-                            <div>${c.email}</div>
-                        </td>
-                        <td class="p-2.5">${rolePill}</td>
-                        <td class="p-2.5">${tokenDisplay}</td>
-                        <td class="p-2.5 font-medium text-slate-600">${c.order_count || 0}</td>
-                        <td class="p-2.5 font-mono text-slate-700 font-semibold">$${(c.total_spent_usd || 0).toFixed(2)}</td>
-                        <td class="p-2.5 text-right">${quickAdjustButtons}</td>
+                        <td class="px-2.5 py-2 font-mono text-slate-500 font-bold">${c.is_admin ? '<span class="text-amber-600 text-xs font-bold">Admin</span>' : ('#' + (c.client_number || c.id))}</td>
+                        <td class="px-2.5 py-2 font-medium text-slate-900">${c.email}</td>
+                        <td class="px-2.5 py-2">${rolePill}</td>
+                        <td class="px-2.5 py-2">${tokenDisplay}</td>
+                        <td class="px-2.5 py-2 font-medium text-slate-600">${c.order_count || 0}</td>
+                        <td class="px-2.5 py-2 font-mono text-slate-700 font-semibold">$${(c.total_spent_usd || 0).toFixed(2)}</td>
+                        <td class="px-2.5 py-2 text-right">${quickAdjustButtons}</td>
                     </tr>
                 `;
             }).join('');
