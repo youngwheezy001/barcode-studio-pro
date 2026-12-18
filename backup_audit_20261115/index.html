@@ -5363,6 +5363,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             <span class="text-slate-600">&bull;</span>
             <span class="text-slate-400">ISO/IEC 15438 &amp; AAMVA Compliant</span>
         </div>
+        <div class="flex items-center justify-center">
+            <button type="button" id="footer-rate-us-btn" onclick="openRateUsModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 rounded-full px-3 py-0.5 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="Rate Barcode Studio Pro &amp; share suggestions">
+                <span class="text-amber-400">★</span>
+                <span>Rate Us</span>
+            </button>
+        </div>
         <div class="flex items-center gap-4 text-slate-400 font-medium">
             <button type="button" onclick="openPrivacyModal()" class="hover:text-white transition underline-offset-2 hover:underline">Privacy Policy</button>
             <span class="text-slate-600">&bull;</span>
@@ -12559,10 +12565,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             closeTokenModal();
                             buyPsdTemplate(selectedPackage.id, selectedPackage.name, selectedPackage.price);
                             openReceiptModal(orderId);
+                            if (typeof maybePromptRateUsOnce === 'function') maybePromptRateUsOnce();
                         } else {
                             showToast(`🎉 Payment detected on-chain! Added ${data.tokens_added || selectedPackage.tokens} Barcode Sets to your balance.`, 'success');
                             closeTokenModal();
                             openReceiptModal(orderId);
+                            if (typeof maybePromptRateUsOnce === 'function') maybePromptRateUsOnce();
                         }
                     } else if (data.status === 'expired') {
                         stopCryptoPolling();
@@ -20476,6 +20484,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         if (data.status === 'success') {
                             showToast(data.message || 'Payment confirmed!', 'success');
                             if (typeof fetchCurrentUser === 'function') fetchCurrentUser();
+                            if (data.order_id && typeof openReceiptModal === 'function') {
+                                openReceiptModal(data.order_id);
+                            }
+                            if (typeof maybePromptRateUsOnce === 'function') maybePromptRateUsOnce();
                             const cleanUrl = window.location.pathname;
                             window.history.replaceState({}, document.title, cleanUrl);
                             const parts = paystackRef.split('_');
@@ -21587,11 +21599,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         })();
 </script>
 
-<!-- Floating Side "Rate Us" Button & Feedback Modals (Non-intrusive) -->
-<button type="button" id="floating-rate-us-btn" onclick="openRateUsModal()" class="fixed bottom-4 right-4 z-40 bg-slate-900/90 hover:bg-slate-800 text-white border border-amber-400/50 shadow-lg rounded-full px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm transition cursor-pointer" title="Rate Barcode Studio Pro & share suggestions">
-    <span class="text-amber-400">★</span>
-    <span>Rate Us</span>
-</button>
+<!-- Rate Us Feedback & Admin Ratings Modals (Triggered from center footer pill or once after purchase) -->
 
 <div id="rate-us-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-sm p-5 flex flex-col gap-3.5">
@@ -21650,8 +21658,16 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         if (m) m.classList.remove('hidden');
     }
     function closeRateUsModal() {
+        try { localStorage.setItem('bsp_rated_prompted_v1', '1'); } catch (e) {}
         const m = document.getElementById('rate-us-modal');
         if (m) m.classList.add('hidden');
+    }
+    function maybePromptRateUsOnce() {
+        try {
+            if (localStorage.getItem('bsp_rated_prompted_v1')) return;
+            localStorage.setItem('bsp_rated_prompted_v1', '1');
+            setTimeout(() => { openRateUsModal(); }, 2500);
+        } catch (e) {}
     }
     async function submitRateUsFeedback() {
         const btn = document.getElementById('rate-us-submit-btn');
