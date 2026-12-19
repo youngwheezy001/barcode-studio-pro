@@ -10199,6 +10199,7 @@ function runStateCalculation(field, stateSlug) {
     "height": "69",
     "sex": "M",
     "eyes": "BRO",
+    "sample_dl": "5183924",
     "sample_icn": "",
     "sample_dd": "99423549",
     "sample_audit": "08312020_949312_4_672",
@@ -11647,7 +11648,7 @@ function runStateCalculation(field, stateSlug) {
     "endorsements": "NONE",
     "sample_dl": "123456",
     "sample_icn": "",
-    "sample_dd": "",
+    "sample_dd": "80419235",
     "sample_audit": "",
     "has_icn": false,
     "has_dd": false,
@@ -11835,7 +11836,23 @@ function runStateCalculation(field, stateSlug) {
     function getStateDemographicDefaults(slug) {
         if (!slug) return null;
         const s = slug.toUpperCase();
-        const def = STATE_DEMOGRAPHIC_DEFAULTS[s] || STATE_DEMOGRAPHIC_DEFAULTS[s.split('_')[0]] || null;
+        const base = s.split('_')[0];
+        let def = STATE_DEMOGRAPHIC_DEFAULTS[s] || STATE_DEMOGRAPHIC_DEFAULTS[base] || null;
+        const hier = (typeof STATE_HIERARCHY !== 'undefined') ? STATE_HIERARCHY : (typeof window !== 'undefined' ? window.STATE_HIERARCHY : null);
+        if (!def && hier) {
+            for (const grp of Object.values(hier)) {
+                if (!grp || !Array.isArray(grp.revisions)) continue;
+                for (let i = grp.revisions.length - 1; i >= 0; i--) {
+                    const rev = grp.revisions[i];
+                    const revBase = rev.base_code || (rev.slug ? rev.slug.split('_')[0].toUpperCase() : '');
+                    if (revBase === base && STATE_DEMOGRAPHIC_DEFAULTS[rev.slug]) {
+                        def = STATE_DEMOGRAPHIC_DEFAULTS[rev.slug];
+                        break;
+                    }
+                }
+                if (def) break;
+            }
+        }
         if (!def) return null;
         let normalizedSex = "1";
         if (def.sex === "2" || def.sex === "F" || def.sex === "Female") normalizedSex = "2";

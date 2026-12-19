@@ -6066,9 +6066,16 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const dcfInput = document.getElementById('aamva-dcf');
             const ddHint = document.getElementById('dd-format-hint');
 
+            const revDefs = (typeof getStateDemographicDefaults === 'function') ? getStateDemographicDefaults(jKey) : null;
             if (dcfLabel) dcfLabel.textContent = profile.ddLabel || "DD";
             if (dcfTooltip) dcfTooltip.textContent = profile.ddTooltip || "Document Discriminator (DCF)";
-            if (dcfInput && profile.ddPlaceholder) dcfInput.placeholder = profile.ddPlaceholder;
+            if (dcfInput) {
+                if (revDefs && revDefs.sample_dd && revDefs.sample_dd !== 'NONE') {
+                    dcfInput.placeholder = `DD (e.g. ${revDefs.sample_dd})`;
+                } else if (profile.ddPlaceholder) {
+                    dcfInput.placeholder = profile.ddPlaceholder;
+                }
+            }
             if (ddHint) {
                 ddHint.innerHTML = `<span class="text-slate-400 font-mono text-[10px]">${profile.ddHint || ''}</span>`;
             }
@@ -6087,6 +6094,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 if (isUk) {
                     dckInput.placeholder = "FB47506368";
                     if (!dckInput.value) dckInput.value = "FB47506368";
+                } else if (usesIcn && revDefs && revDefs.sample_icn) {
+                    dckInput.placeholder = `ICN (e.g. ${revDefs.sample_icn})`;
                 } else if (profile.icnPlaceholder) {
                     dckInput.placeholder = profile.icnPlaceholder;
                 }
@@ -7116,9 +7125,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const curAudit = (document.getElementById('aamva-audit')?.value || '').trim();
                 const curDck = (document.getElementById('aamva-dck')?.value || '').trim();
                 const curDcf = (document.getElementById('aamva-dcf')?.value || '').trim();
+                const isGenericDck = !curDck || curDck === '1001';
+                const isGenericDcf = !curDcf || curDcf === 'NONE' || curDcf === '24072614422001MVI6';
                 if (!preserveDraft || !curAudit) window.runStateCalculation('audit', slug);
-                if (!preserveDraft || !curDck) window.runStateCalculation('dck', slug);
-                if (!preserveDraft || !curDcf) window.runStateCalculation('dcf', slug);
+                if (!preserveDraft || isGenericDck) window.runStateCalculation('dck', slug);
+                if (!preserveDraft || isGenericDcf) window.runStateCalculation('dcf', slug);
             }
             const curIdVal = idInput ? idInput.value.trim().toUpperCase() : '';
             const idInvalidForState = !!(curIdVal && targetProfile && targetProfile.dlRegex && !targetProfile.dlRegex.test(curIdVal));
