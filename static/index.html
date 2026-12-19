@@ -69,7 +69,7 @@
         // Register Service Worker for fast repeat loads (caches static assets & CDN libs)
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/static/sw.js?v=2.5', { scope: '/' })
+                navigator.serviceWorker.register('/static/sw.js?v=2.6', { scope: '/' })
                     .catch(function() { /* Fail silently if SW not supported */ });
             });
         }
