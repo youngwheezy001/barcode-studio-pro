@@ -8648,7 +8648,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 }
                 dlElements.push(`DAK${dakVal}`);
             }
-            if (fields.dcf && (!revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
+            if (fields.dcf && (countryCode === 'USA' || countryCode === 'CAN' || !revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
             dlElements.push(`DCG${countryCode}`);
             if (fields.audit && (revInfo ? revInfo.has_audit : profile.usesAudit)) dlElements.push(`DCJ${fields.audit}`);
             const allowIcn = (typeof stateUsesIcn === "function") ? stateUsesIcn(jKey) : (!NO_ICN_SET.has(jKey.toUpperCase()) && !NO_ICN_SET.has(baseCode.toUpperCase()));
@@ -16572,22 +16572,42 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
                     const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                     const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
-                    try {
-                        bwipjs.toCanvas(exportCanvas, {
-                            bcid: 'pdf417',
-                            text: payload,
-                            scale: 6,
-                            columns: cols,
-                            eclevel: ecc,
-                            rowheight: ratio,
-                            rowmult: ratio,
-                            paddingwidth: 8,
-                            paddingheight: 6,
-                            barcolor: '000000'
-                        });
-                    } catch (e) {}
-                    const imgData = exportCanvas.toDataURL('image/png');
-                    const svgContent = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${exportCanvas.width}" height="${exportCanvas.height}"><rect width="100%" height="100%" fill="#ffffff"/><image href="${imgData}" width="${exportCanvas.width}" height="${exportCanvas.height}"/></svg>`;
+                    let svgContent = '';
+                    if (typeof bwipjs !== 'undefined' && typeof bwipjs.toSVG === 'function') {
+                        try {
+                            svgContent = bwipjs.toSVG({
+                                bcid: 'pdf417',
+                                text: payload,
+                                scale: 6,
+                                columns: cols,
+                                eclevel: ecc,
+                                rowheight: ratio,
+                                rowmult: ratio,
+                                paddingwidth: 8,
+                                paddingheight: 6,
+                                barcolor: '000000',
+                                backgroundcolor: 'ffffff'
+                            });
+                        } catch (e) {}
+                    }
+                    if (!svgContent) {
+                        try {
+                            bwipjs.toCanvas(exportCanvas, {
+                                bcid: 'pdf417',
+                                text: payload,
+                                scale: 6,
+                                columns: cols,
+                                eclevel: ecc,
+                                rowheight: ratio,
+                                rowmult: ratio,
+                                paddingwidth: 8,
+                                paddingheight: 6,
+                                barcolor: '000000'
+                            });
+                        } catch (e) {}
+                        const imgData = exportCanvas.toDataURL('image/png');
+                        svgContent = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${exportCanvas.width}" height="${exportCanvas.height}"><rect width="100%" height="100%" fill="#ffffff"/><image href="${imgData}" width="${exportCanvas.width}" height="${exportCanvas.height}"/></svg>`;
+                    }
                     const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
                     triggerSafeBlobDownload(blob, getExportFilename('PDF417_Vector', 'svg'));
                 }

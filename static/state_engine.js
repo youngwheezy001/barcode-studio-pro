@@ -11879,6 +11879,17 @@ function runStateCalculation(field, stateSlug) {
             window.KY_2018_calculate_ICN = KY_2012_calculate_ICN;
             window.KY_calculate_ICN = KY_2012_calculate_ICN;
         }
+        if (typeof KY_2012_calculate_documentNumber === 'function') {
+            window.KY_2018_calculate_documentNumber = KY_2012_calculate_documentNumber;
+            window.KY_calculate_documentNumber = KY_2012_calculate_documentNumber;
+        }
+        if (typeof IA_2011_calculate_documentNumber === 'function') {
+            window.IA_2017_calculate_documentNumber = IA_2011_calculate_documentNumber;
+            window.IA_calculate_documentNumber = IA_2011_calculate_documentNumber;
+        }
+        if (typeof IA_2017_calculate_ICN === 'function') {
+            window.IA_calculate_ICN = IA_2017_calculate_ICN;
+        }
 window.TX_calculate_ICN = TX_2020_calculate_ICN;
         window.TX_2020_calculate_ICN = TX_2020_calculate_ICN;
         window.TX_2025_calculate_ICN = TX_2020_calculate_ICN;
