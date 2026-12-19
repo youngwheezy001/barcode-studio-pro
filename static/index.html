@@ -3096,7 +3096,7 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                                     <label class="text-xs font-semibold text-slate-700 flex items-center gap-1 mb-1">
                                         <span>Eye (ANSI D-20)</span>
                                     </label>
-                                    <select id="aamva-eyes" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-accent bg-white" onchange="compileAAMVA()">
+                                    <select id="aamva-eyes" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-accent bg-white" onchange="syncEyeFromD20(); compileAAMVA()">
                                         <option value="BLK">BLK (Black)</option>
                                         <option value="BRO" selected>BRO (Brown)</option>
                                         <option value="BLU">BLU (Blue)</option>
@@ -3139,7 +3139,7 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                                     <label class="text-xs font-semibold text-slate-700 flex items-center gap-1 mb-1">
                                         <span>Hair (ANSI D-20)</span>
                                     </label>
-                                    <select id="aamva-hair" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-accent bg-white" onchange="compileAAMVA()">
+                                    <select id="aamva-hair" class="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-accent bg-white" onchange="syncHairFromD20(); compileAAMVA()">
                                         <option value="">None / Omit (e.g. CT v09)</option>
                                         <option value="BLK">BLK (Black)</option>
                                         <option value="BRO" selected>BRO (Brown)</option>
@@ -7070,9 +7070,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
                 const eyesEl = document.getElementById('aamva-eyes');
                 if (eyesEl && defaults.eyes && (!preserveDraft || !eyesEl.value.trim())) eyesEl.value = defaults.eyes;
+                if (typeof syncEyeFromD20 === 'function') syncEyeFromD20();
 
                 const hairEl = document.getElementById('aamva-hair');
                 if (hairEl && defaults.hair && (!preserveDraft || !hairEl.value.trim())) hairEl.value = defaults.hair;
+                if (typeof syncHairFromD20 === 'function') syncHairFromD20();
 
                 const sexEl = document.getElementById('aamva-sex');
                 if (sexEl && defaults.sex && (!preserveDraft || !sexEl.value.trim())) {
@@ -7413,7 +7415,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             showToast('All fields and barcodes cleared!', 'info');
         }
 
-        // Dual Eye & Hair Sync
+        // Dual Eye & Hair Two-Way Auto-Lock Sync
         function syncEyeD20() {
             const dl = document.getElementById('aamva-eyes-dl').value;
             const map = {
@@ -7421,7 +7423,21 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 'GRY': 'GRY', 'HAZ': 'HAZ', 'AMB': 'AMB', 'MAR': 'MAR',
                 'PNK': 'PNK', 'VIO': 'VIO', 'DIC': 'DIC', 'UNK': 'UNK'
             };
-            document.getElementById('aamva-eyes').value = map[dl] || dl;
+            const d20El = document.getElementById('aamva-eyes');
+            if (d20El) d20El.value = map[dl] || dl;
+        }
+
+        function syncEyeFromD20() {
+            const d20El = document.getElementById('aamva-eyes');
+            const dlEl = document.getElementById('aamva-eyes-dl');
+            if (!d20El || !dlEl) return;
+            const d20 = d20El.value;
+            const revMap = {
+                'BLK': 'BLK', 'BRO': 'BRN', 'BLU': 'BLU', 'GRN': 'GRN',
+                'GRY': 'GRY', 'HAZ': 'HAZ', 'AMB': 'AMB', 'MAR': 'MAR',
+                'PNK': 'PNK', 'VIO': 'VIO', 'DIC': 'DIC', 'UNK': 'UNK'
+            };
+            dlEl.value = revMap[d20] || d20;
         }
 
         function syncHairD20() {
@@ -7430,7 +7446,20 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 'BLK': 'BLK', 'BRN': 'BRO', 'BLN': 'BLN', 'RED': 'RED',
                 'GRY': 'GRY', 'WHI': 'WHI', 'BAL': 'BAL', 'SDY': 'SDY'
             };
-            document.getElementById('aamva-hair').value = map[dl] || dl;
+            const d20El = document.getElementById('aamva-hair');
+            if (d20El) d20El.value = map[dl] || dl;
+        }
+
+        function syncHairFromD20() {
+            const d20El = document.getElementById('aamva-hair');
+            const dlEl = document.getElementById('aamva-hair-dl');
+            if (!d20El || !dlEl) return;
+            const d20 = d20El.value;
+            const revMap = {
+                '': '', 'BLK': 'BLK', 'BRO': 'BRN', 'BLN': 'BLN', 'RED': 'RED',
+                'GRY': 'GRY', 'WHI': 'WHI', 'BAL': 'BAL', 'SDY': 'SDY'
+            };
+            dlEl.value = (d20 in revMap) ? revMap[d20] : d20;
         }
 
         const STATE_CANVAS_CLASSES = {
