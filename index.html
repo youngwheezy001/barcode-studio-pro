@@ -3297,14 +3297,21 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                     </div>
 
                     <!-- State Subfile ZC Settings -->
-                    <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" id="include-zc" class="w-3.5 h-3.5 text-accent cursor-pointer" onchange="compileAAMVA()">
-                            <label for="include-zc" class="cursor-pointer font-medium text-slate-700">Include Extra Audit Track (Subfile ZC)</label>
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-600">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="include-zc" class="w-4 h-4 text-accent rounded cursor-pointer" onchange="compileAAMVA()">
+                                    <label for="include-zc" class="cursor-pointer font-bold text-slate-800">Include Extra Audit Track (Subfile ZC)</label>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Recommended: Unticked</span>
+                            </div>
+                            <div class="text-[11px] text-slate-600 leading-relaxed pl-6 space-y-1">
+                                <p><strong>What it is:</strong> <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">ZC</code> is an <em>optional</em> state-specific extension subfile—separate from the main AAMVA <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">DL</code> data block. It is <strong>not</strong> required by AAMVA CDS standards or scanner compatibility.</p>
+                                <p><strong>Leave UNTICKED (Default — 99% of cards):</strong> Your barcode already includes all mandatory AAMVA <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">DL</code> fields (and Florida's <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">ZF</code> Safe Driver track is added automatically). Leaving <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">ZC</code> unticked prevents strict scanners (Cognex, VeriScan, Persona) from flagging an unexpected subfile on states that do not use one.</p>
+                                <p><strong>Only TICK if:</strong> Your specific state template or imported XML explicitly requires an extra <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">ZC</code> audit track (<code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">ZCA</code> / <code class="font-mono text-slate-700 bg-white px-1 rounded border border-slate-200">ZCB</code>).</p>
+                            </div>
                         </div>
-                        <p class="text-[11px] text-slate-400 leading-snug mt-1 pl-5">
-                            <strong class="text-slate-500">Leave unticked</strong> for normal cards (Florida Safe Driver is already included automatically). Only tick this if your template or imported XML specifically needs an extra <code class="text-slate-500 font-mono">ZC</code> audit code.
-                        </p>
                         <input type="text" id="zc-field-a" value="0002303378" class="hidden">
                         <input type="text" id="zc-field-b" value="000000000" class="hidden">
                         <input type="text" id="aamva-state" value="CT" class="hidden">
