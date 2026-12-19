@@ -8438,11 +8438,18 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const profile = STATE_PROFILES[jKey] || STATE_PROFILES[baseCode] || STATE_PROFILES.GENERIC;
             const defs = (typeof getStateDemographicDefaults === 'function') ? getStateDemographicDefaults(jKey) : null;
 
+            const toAamvaAscii = (s) => String(s || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[\r\n\x00-\x1f\x7f]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
             const getVal = (id, fallback = '') => {
                 const el = document.getElementById(id);
-                if (!el) return fallback;
-                const v = el.value.trim();
-                return v !== '' ? v : fallback;
+                if (!el) return toAamvaAscii(fallback);
+                const v = toAamvaAscii(el.value);
+                return v !== '' ? v : toAamvaAscii(fallback);
             };
 
             const defFirst = (defs && defs.first) || (profile && profile.defaultFirst) || 'JOHN';
@@ -8568,17 +8575,28 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const zcFieldA = getVal('zc-field-a', (selectedVersion === '09' || selectedVersion === '10') ? '0002303378' : '000000000');
             const zcFieldB = getVal('zc-field-b', '000000000');
 
+            const CANADA_COUNTRY_CODES = new Set(['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT']);
+            const countryCode = (profile && profile.country) ? profile.country : (CANADA_COUNTRY_CODES.has(baseState) ? 'CAN' : 'USA');
+
+            const formatAamvaDate = (rawDate, ctry) => {
+                const digits = String(rawDate || '').replace(/\D/g, '');
+                if (digits.length !== 8) return digits;
+                const isYyyyFirst = /^(19|20)\d{2}/.test(digits);
+                if (ctry === 'CAN') {
+                    return isYyyyFirst ? digits : `${digits.slice(4, 8)}${digits.slice(0, 4)}`;
+                }
+                return isYyyyFirst ? `${digits.slice(4, 8)}${digits.slice(0, 4)}` : digits;
+            };
+
             // 1. Primary Subfile: DL (Driver License Standard Elements)
-            // Conditional Filtering: Omit tags completely when values are empty!
+            // Conditional Filtering: Omit optional tags when empty; always emit mandatory AAMVA CDS tags
             let dlElements = [];
             if (fields.id) dlElements.push(`DAQ${fields.id}`);
             if (fields.last) dlElements.push(`DCS${fields.last}`);
             dlElements.push(`DDE${fields.last.length > 20 ? 'T' : 'N'}`);
             if (fields.first) dlElements.push(`DAC${fields.first}`);
             dlElements.push(`DDF${fields.first.length > 20 ? 'T' : 'N'}`);
-            if (fields.mid) {
-                dlElements.push(`DAD${fields.mid}`);
-            }
+            dlElements.push(`DAD${fields.mid || 'NONE'}`);
             dlElements.push(`DDG${fields.mid.length > 20 ? 'T' : 'N'}`);
             if (fields.suffix && fields.suffix !== 'NONE' && (revInfo ? revInfo.has_suffix : false)) {
                 dlElements.push(`DCU${fields.suffix}`);
@@ -8587,9 +8605,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             dlElements.push(`DCA${cleanClass}`);
             dlElements.push(`DCB${fields.restrictions || 'NONE'}`);
             dlElements.push(`DCD${fields.endorsements || 'NONE'}`);
-            if (fields.issued) dlElements.push(`DBD${fields.issued}`);
-            if (fields.dob) dlElements.push(`DBB${fields.dob}`);
-            if (fields.exp) dlElements.push(`DBA${fields.exp}`);
+            if (fields.issued) dlElements.push(`DBD${formatAamvaDate(fields.issued, countryCode)}`);
+            if (fields.dob) dlElements.push(`DBB${formatAamvaDate(fields.dob, countryCode)}`);
+            if (fields.exp) dlElements.push(`DBA${formatAamvaDate(fields.exp, countryCode)}`);
             dlElements.push(`DBC${fields.sex}`);
             if (fields.height) {
                 let ht = fields.height.trim();
@@ -8601,8 +8619,6 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
             if (fields.eyes) dlElements.push(`DAY${fields.eyes}`);
             if (fields.hair) dlElements.push(`DAZ${fields.hair}`);
-            const CANADA_COUNTRY_CODES = new Set(['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT']);
-            const countryCode = (profile && profile.country) ? profile.country : (CANADA_COUNTRY_CODES.has(baseState) ? 'CAN' : 'USA');
             if (fields.weight && baseState !== 'DC' && (!revInfo || revInfo.has_weight !== false)) {
                 const cleanW = String(fields.weight).replace(/[^\d]/g, '');
                 if (cleanW) {
@@ -8621,8 +8637,16 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (fields.city) dlElements.push(`DAI${fields.city}`);
             if (fields.state) dlElements.push(`DAJ${fields.state}`);
             if (fields.zip) {
-                const cleanZip = fields.zip.trim();
-                dlElements.push(`DAK${cleanZip.length < 11 ? cleanZip.padEnd(11, ' ') : cleanZip}`);
+                const rawZip = fields.zip.trim().toUpperCase();
+                let dakVal = rawZip;
+                if (countryCode === 'USA') {
+                    const zipDigits = rawZip.replace(/[^0-9]/g, '').slice(0, 9);
+                    dakVal = (zipDigits || rawZip.replace(/[\s-]/g, '')).padEnd(11, ' ').slice(0, 11);
+                } else {
+                    const canPostal = rawZip.replace(/[^A-Z0-9]/g, '').slice(0, 6);
+                    dakVal = (canPostal || rawZip).padEnd(11, ' ').slice(0, 11);
+                }
+                dlElements.push(`DAK${dakVal}`);
             }
             if (fields.dcf && (!revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
             dlElements.push(`DCG${countryCode}`);
@@ -8634,7 +8658,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const defaultDdb = (typeof getStateRevisionDefaultDate === 'function')
                 ? getStateRevisionDefaultDate(jurKey)
                 : '02102017';
-            dlElements.push(`DDB${revDateVal || defaultDdb}`);
+            dlElements.push(`DDB${formatAamvaDate(revDateVal || defaultDdb, countryCode)}`);
             if (fields.donor === '1') {
                 dlElements.push('DDK1');
             }
@@ -11557,9 +11581,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 raw = '@\n\x1e\r' + raw.substring(4);
             }
             
-            // Protect DL subfile termination before ZC (if ZC exists)
+            // Protect DL subfile termination before ZF (Florida) or ZC (if present)
+            const zfIdx = raw.lastIndexOf('ZFZF');
+            if (zfIdx > 0 && raw[zfIdx - 1] === '\n') {
+                raw = raw.substring(0, zfIdx - 1) + '\r' + raw.substring(zfIdx);
+            }
             const zcIdx = raw.lastIndexOf('ZCZC');
-            if (zcIdx !== -1 && raw[zcIdx - 1] === '\n') {
+            if (zcIdx > 0 && raw[zcIdx - 1] === '\n') {
                 raw = raw.substring(0, zcIdx - 1) + '\r' + raw.substring(zcIdx);
             }
             
@@ -17442,14 +17470,18 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 checks.details.push({ name: "ZC Subfile (Jurisdiction Specific)", pass: true, desc: `Jurisdiction extension subfile ZC present (length ${statedLength} bytes)` });
             }
 
-            // 5. Mandatory Demographic Fields Check (AAMVA DL/ID CDS-2020)
+            // 5. Mandatory Demographic Fields Check (AAMVA DL/ID CDS-2020 — Cognex & VeriScan Parity)
             const MANDATORY_TAGS = [
                 { code: 'DCA', label: 'Vehicle Class' },
                 { code: 'DCB', label: 'Restriction Codes' },
                 { code: 'DCD', label: 'Endorsement Codes' },
                 { code: 'DBA', label: 'Expiration Date' },
                 { code: 'DCS', label: 'Family Name' },
+                { code: 'DDE', label: 'Family Name Truncation' },
                 { code: 'DAC', label: 'First Name' },
+                { code: 'DDF', label: 'First Name Truncation' },
+                { code: 'DAD', label: 'Middle Name(s)' },
+                { code: 'DDG', label: 'Middle Name Truncation' },
                 { code: 'DBD', label: 'Issue Date' },
                 { code: 'DBB', label: 'Date of Birth' },
                 { code: 'DBC', label: 'Gender' },
@@ -17459,7 +17491,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 { code: 'DAI', label: 'City' },
                 { code: 'DAJ', label: 'State' },
                 { code: 'DAK', label: 'Postal Code' },
-                { code: 'DAQ', label: 'Customer ID' }
+                { code: 'DAQ', label: 'Customer ID' },
+                { code: 'DCG', label: 'Country Identification' },
+                { code: 'DDA', label: 'Compliance Type' },
+                { code: 'DDB', label: 'Card Revision Date' }
             ];
 
             let foundMandatory = 0;
@@ -17474,9 +17509,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             checks.mandatoryCount = foundMandatory;
 
             if (foundMandatory === MANDATORY_TAGS.length) {
-                checks.details.push({ name: "Mandatory AAMVA Data Elements", pass: true, desc: `All 16 certified mandatory AAMVA data tags verified present (${foundMandatory}/${MANDATORY_TAGS.length})` });
+                checks.details.push({ name: "Mandatory AAMVA Data Elements", pass: true, desc: `All ${MANDATORY_TAGS.length} certified mandatory AAMVA data tags verified present (${foundMandatory}/${MANDATORY_TAGS.length})` });
             } else {
-                checks.details.push({ name: "Mandatory AAMVA Data Elements", pass: foundMandatory >= 14, desc: `Verified ${foundMandatory}/${MANDATORY_TAGS.length} elements (Missing: ${checks.missingMandatory.join(', ') || 'None'})` });
+                checks.details.push({ name: "Mandatory AAMVA Data Elements", pass: foundMandatory >= (MANDATORY_TAGS.length - 2), desc: `Verified ${foundMandatory}/${MANDATORY_TAGS.length} elements (Missing: ${checks.missingMandatory.join(', ') || 'None'})` });
             }
 
             // Compute Overall Score (0-100)
