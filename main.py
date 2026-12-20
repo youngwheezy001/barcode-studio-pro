@@ -6747,7 +6747,7 @@ def get_autonomous_market_products(force_refresh: bool = False):
     now = time.time()
 
     with _R2_CACHE_LOCK:
-        if not force_refresh and (now - _R2_PRODUCTS_CACHE["timestamp"] < 3600.0) and _R2_PRODUCTS_CACHE["products"]:
+        if not force_refresh and (now - _R2_PRODUCTS_CACHE["timestamp"] < 1800.0) and _R2_PRODUCTS_CACHE["products"]:
             return _R2_PRODUCTS_CACHE["products"], _R2_PRODUCTS_CACHE["is_live_r2"], _R2_PRODUCTS_CACHE["error"]
 
     bucket = (os.getenv("R2_BUCKET_NAME") or os.getenv("AWS_BUCKET_NAME") or os.getenv("R2_BUCKET") or "").strip()
@@ -6871,7 +6871,7 @@ def get_autonomous_market_products(force_refresh: bool = False):
                     merged_preview_url = client.generate_presigned_url(
                         "get_object",
                         Params={"Bucket": bucket, "Key": m_prev_key},
-                        ExpiresIn=3600
+                        ExpiresIn=86400
                     )
                 except Exception:
                     merged_preview_url = ""
@@ -7017,7 +7017,7 @@ def get_autonomous_market_products(force_refresh: bool = False):
                     preview_url = client.generate_presigned_url(
                         "get_object",
                         Params={"Bucket": bucket, "Key": matched_preview_key},
-                        ExpiresIn=3600
+                        ExpiresIn=86400
                     )
                 except Exception:
                     preview_url = ""
