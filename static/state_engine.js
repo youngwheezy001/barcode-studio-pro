@@ -10075,8 +10075,8 @@ function runStateCalculation(field, stateSlug) {
   },
   "CA": {
     "street": "516 Anson Ct",
-    "city": "Ronhert Park",
-    "zip": "875420000",
+    "city": "Rohnert Park",
+    "zip": "94928",
     "class": "C",
     "restrictions": "NONE",
     "endorsements": "NONE",
@@ -10094,8 +10094,8 @@ function runStateCalculation(field, stateSlug) {
   },
   "CA_2024": {
     "street": "516 Anson Ct",
-    "city": "Ronhert Park",
-    "zip": "875420000",
+    "city": "Rohnert Park",
+    "zip": "94928",
     "class": "C",
     "restrictions": "NONE",
     "endorsements": "NONE",

@@ -8028,9 +8028,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             document.getElementById('aamva-last').value = 'Harrison';
             document.getElementById('aamva-mid').value = 'William';
             document.getElementById('aamva-street').value = '516 Anson Ct';
-            document.getElementById('aamva-city').value = 'Ronhert Park';
+            document.getElementById('aamva-city').value = 'Rohnert Park';
             document.getElementById('aamva-state').value = 'CA';
-            document.getElementById('aamva-zip').value = '875420000';
+            document.getElementById('aamva-zip').value = '94928';
             document.getElementById('aamva-class').value = 'C';
             document.getElementById('aamva-sex').value = '1';
             document.getElementById('aamva-donor').value = '2';
@@ -18474,7 +18474,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 calcField('dck', true);
                 calcField('audit', true);
 
-                // Randomize Address
+                // Randomize Address + Authentic State-Matched City & ZIP
                 const streetNums = [102, 145, 230, 314, 428, 519, 642, 780, 855, 920, 1045, 1250, 1420, 2105, 3410];
                 const streetNames = ['MAIN ST', 'OAK AVE', 'MAPLE BLVD', 'WASHINGTON WAY', 'CEDAR LN', 'ELM ST', 'PINE RD', 'LAKEVIEW DR', 'PARK AVE', 'HIGHLAND CT', 'FOREST DR', 'VALLEY VIEW RD', 'SPRING ST'];
                 const randStreet = `${streetNums[Math.floor(Math.random() * streetNums.length)]} ${streetNames[Math.floor(Math.random() * streetNames.length)]}`;
@@ -18483,6 +18483,38 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     streetEl.value = randStreet;
                     streetEl.dispatchEvent(new Event('input', { bubbles: true }));
                 }
+
+                const curJur = document.getElementById('aamva-jurisdiction')?.value || 'CT';
+                const curRev = (typeof getRevisionInfo === 'function') ? getRevisionInfo(curJur) : null;
+                const curBase = curRev ? curRev.base_code : curJur.split('_')[0].toUpperCase();
+                const REAL_CITY_ZIP_POOL = {
+                    CA: [['Hayward', '94544'], ['Rohnert Park', '94928'], ['Los Angeles', '90001'], ['San Diego', '92101'], ['Sacramento', '95814'], ['San Jose', '95112']],
+                    TX: [['Austin', '78701'], ['Dallas', '75201'], ['Houston', '77002'], ['San Antonio', '78205']],
+                    FL: [['Miami', '33130'], ['Orlando', '32801'], ['Tampa', '33602'], ['Jacksonville', '32202']],
+                    NY: [['New York', '10019'], ['Brooklyn', '11201'], ['Buffalo', '14202'], ['Albany', '12207']],
+                    IA: [['Des Moines', '50309'], ['Ames', '50010'], ['Cedar Rapids', '52401'], ['West Des Moines', '50266']],
+                    IL: [['Chicago', '60601'], ['Springfield', '62701'], ['Naperville', '60540']],
+                    CT: [['New Britain', '06051'], ['Hartford', '06103'], ['New Haven', '06510']],
+                    WA: [['Seattle', '98101'], ['Spokane', '99201'], ['Tacoma', '98402']],
+                    GA: [['Atlanta', '30303'], ['Savannah', '31401'], ['Augusta', '30901']],
+                    PA: [['Philadelphia', '19102'], ['Pittsburgh', '15222'], ['Harrisburg', '17101']],
+                    OH: [['Columbus', '43215'], ['Cleveland', '44114'], ['Cincinnati', '45202']],
+                    NJ: [['Newark', '07102'], ['Trenton', '08608'], ['Jersey City', '07302']],
+                    AZ: [['Phoenix', '85004'], ['Tucson', '85701'], ['Mesa', '85201']],
+                    CO: [['Denver', '80202'], ['Colorado Springs', '80903'], ['Aurora', '80012']],
+                    OR: [['Portland', '97204'], ['Salem', '97301'], ['Eugene', '97401']]
+                };
+                const stDefs = (typeof getStateDemographicDefaults === 'function') ? getStateDemographicDefaults(curJur) : null;
+                const pool = REAL_CITY_ZIP_POOL[curBase];
+                const chosenPair = pool
+                    ? pool[Math.floor(Math.random() * pool.length)]
+                    : [stDefs?.city || 'Des Moines', stDefs?.zip || '50309'];
+                const cityEl = document.getElementById('aamva-city');
+                const stateEl = document.getElementById('aamva-state');
+                const zipEl = document.getElementById('aamva-zip');
+                if (cityEl && chosenPair[0]) cityEl.value = chosenPair[0];
+                if (stateEl && curBase !== 'GENERIC') stateEl.value = curBase;
+                if (zipEl && chosenPair[1]) zipEl.value = chosenPair[1];
 
                 // Randomize Physical Metrics
                 const randHeight = Math.floor(62 + Math.random() * 14); // 62 to 75 inches (5'2" to 6'3")
