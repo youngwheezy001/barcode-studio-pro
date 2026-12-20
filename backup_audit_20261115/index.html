@@ -4411,7 +4411,7 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                                 <span class="text-[9px] bg-slate-800 text-emerald-400 border border-slate-700 px-1.5 py-0.2 rounded font-mono font-medium">Standard AAMVA Active</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[10px] text-slate-400 font-mono" id="adv-summary-badge">Cols: 12 &bull; ECC: 5 &bull; 3:1</span>
+                                <span class="text-[10px] text-slate-400 font-mono" id="adv-summary-badge">Cols: 13 &bull; ECC: 5 &bull; 3:1</span>
                                 <svg id="adv-chevron" class="w-3.5 h-3.5 transition-transform duration-200 transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </div>
                         </button>
@@ -4422,9 +4422,9 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                                 <div>
                                     <div class="flex justify-between text-[11px] font-medium mb-1">
                                         <span class="text-slate-400">Columns</span>
-                                        <span id="col-val" class="code-font text-white font-bold">12</span>
+                                        <span id="col-val" class="code-font text-white font-bold">13</span>
                                     </div>
-                                    <input type="range" id="tune-cols" min="6" max="18" value="12" class="w-full cursor-pointer accent-accent" oninput="updateTuningUI(); renderPDF417()">
+                                    <input type="range" id="tune-cols" min="6" max="18" value="13" class="w-full cursor-pointer accent-accent" oninput="updateTuningUI(); renderPDF417()">
                                 </div>
                                 <div>
                                     <div class="flex justify-between text-[11px] font-medium mb-1">
@@ -8053,7 +8053,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             document.getElementById('zc-field-a').value = '000000000';
             document.getElementById('zc-field-b').value = '0002303378';
 
-            document.getElementById('tune-cols').value = 12;
+            document.getElementById('tune-cols').value = 13;
             document.getElementById('tune-ecc').value = 5;
             document.getElementById('tune-scale').value = 2.0;
             document.getElementById('tune-ratio').value = 3;
@@ -8100,7 +8100,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             document.getElementById('zc-field-a').value = '';
             document.getElementById('zc-field-b').value = '0002303378';
 
-            document.getElementById('tune-cols').value = 12;
+            document.getElementById('tune-cols').value = 13;
             document.getElementById('tune-ecc').value = 5;
             document.getElementById('tune-scale').value = 2.0;
             document.getElementById('tune-ratio').value = 3;
@@ -8147,7 +8147,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             document.getElementById('zc-field-a').value = '000000000';
             document.getElementById('zc-field-b').value = '000000000';
 
-            document.getElementById('tune-cols').value = 12;
+            document.getElementById('tune-cols').value = 13;
             document.getElementById('tune-ecc').value = 5;
             document.getElementById('tune-scale').value = 2.0;
             document.getElementById('tune-ratio').value = 3;
@@ -8194,7 +8194,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             document.getElementById('zc-field-a').value = '0002303378';
             document.getElementById('zc-field-b').value = '000000000';
 
-            document.getElementById('tune-cols').value = 12;
+            document.getElementById('tune-cols').value = 13;
             document.getElementById('tune-ecc').value = 5;
             document.getElementById('tune-scale').value = 2.0;
             document.getElementById('tune-ratio').value = 3;
@@ -8243,7 +8243,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             setVal('zc-field-a', '000000000');
             setVal('zc-field-b', '0002303378');
 
-            setVal('tune-cols', 12);
+            setVal('tune-cols', 13);
             setVal('tune-ecc', 5);
             setVal('tune-scale', 2.0);
             setVal('tune-ratio', 3);
@@ -8292,7 +8292,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             setVal('zc-field-a', '000000000');
             setVal('zc-field-b', '000000000');
 
-            setVal('tune-cols', 12);
+            setVal('tune-cols', 13);
             setVal('tune-ecc', 5);
             setVal('tune-scale', 2.0);
             setVal('tune-ratio', 3);
@@ -8402,7 +8402,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
 
         // Reset to Standard Certified AAMVA Dimensions
         function resetToStandardDimensions() {
-            document.getElementById('tune-cols').value = 12;
+            document.getElementById('tune-cols').value = 13;
             document.getElementById('tune-ecc').value = 5;
             document.getElementById('tune-scale').value = 2.0;
             document.getElementById('tune-ratio').value = 3;
@@ -11671,7 +11671,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
         function renderPDF417() {
             const canvas = document.getElementById('output-pdf417');
             const payload = getAamvaPayload();
-            const cols = parseInt(document.getElementById('tune-cols')?.value, 10) || 12;
+            const cols = parseInt(document.getElementById('tune-cols')?.value, 10) || 13;
             const ecc = parseInt(document.getElementById('tune-ecc')?.value, 10) || 5;
             const scale = parseFloat(document.getElementById('tune-scale')?.value) || 2.0;
             const ratio = parseInt(document.getElementById('tune-ratio')?.value, 10) || 3;
@@ -11826,8 +11826,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             eclevel: ecc,       // Standard ECC 5
                             rowheight: ratio,   // Standard 3:1 aspect ratio
                             rowmult: ratio,     // BWIPP row height multiplier
-                            paddingwidth: 12,   // Discrete ISO quiet zone
-                            paddingheight: 8,
+                            paddingwidth: 4,   // Discrete ISO quiet zone
+                            paddingheight: 4,
                             backgroundcolor: 'ffffff'
                         });
                     }
@@ -11840,7 +11840,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                                 sc.className = STATE_CANVAS_CLASSES[activeCanvasId];
                             }
                             const stateScale = (stateCode === 'AR') ? 2 : 2;
-                            const stateCols = (stateCode === 'AR' && (!cols || cols === 12)) ? 16 : cols;
+                            const stateCols = (stateCode === 'AR' && (!cols || cols === 13)) ? 16 : cols;
                             try {
                                 bwipjs.toCanvas(sc, {
                                     bcid: 'pdf417',
@@ -11850,7 +11850,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                                     eclevel: ecc,
                                     rowheight: ratio,
                                     rowmult: ratio,
-                                    paddingwidth: 8,
+                                    paddingwidth: 4,
                                     paddingheight: 4,
                                     backgroundcolor: 'ffffff'
                                 });
@@ -13858,7 +13858,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const prefix = `${safeHolder}_${jur}_${safeDoc}`;
 
                 const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jur) : null;
-                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
                 const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                 const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
 
@@ -13871,8 +13871,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     eclevel: ecc,
                     rowheight: ratio,
                     rowmult: ratio,
-                    paddingwidth: 8,
-                    paddingheight: 6,
+                    paddingwidth: 4,
+                    paddingheight: 4,
                     barcolor: '000000',
                     backgroundcolor: 'ffffff'
                 });
@@ -13885,7 +13885,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     scale: 6,
                     height: 20,
                     includetext: false,
-                    paddingwidth: 8,
+                    paddingwidth: 4,
                     paddingheight: 4,
                     barcolor: '000000',
                     backgroundcolor: 'ffffff'
@@ -16432,7 +16432,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     textxalign: 'center',
                     textsize: 11,
                     textyoffset: 3,
-                    paddingwidth: 8,
+                    paddingwidth: 4,
                     paddingheight: 4,
                     barcolor: '000000',
                     textcolor: '000000',
@@ -16457,8 +16457,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             bcid: 'qrcode',
                             text: vcard,
                             scale: scale,
-                            paddingwidth: 8,
-                            paddingheight: 8,
+                            paddingwidth: 4,
+                            paddingheight: 4,
                             backgroundcolor: 'ffffff'
                         });
                     } catch (e) {
@@ -16469,7 +16469,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
                     const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
                     const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                     const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     try {
@@ -16481,8 +16481,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 8,
-                            paddingheight: 6,
+                            paddingwidth: 4,
+                            paddingheight: 4,
                             barcolor: '000000',
                             backgroundcolor: 'ffffff'
                         });
@@ -16530,7 +16530,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     textxalign: 'center',
                     textsize: 11,
                     textyoffset: 3,
-                    paddingwidth: 8,
+                    paddingwidth: 4,
                     paddingheight: 4,
                     barcolor: '000000',
                     textcolor: '000000',
@@ -16555,8 +16555,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             bcid: 'qrcode',
                             text: vcard,
                             scale: 4,
-                            paddingwidth: 8,
-                            paddingheight: 8,
+                            paddingwidth: 4,
+                            paddingheight: 4,
                             backgroundcolor: 'ffffff'
                         });
                     } catch (e) {
@@ -16567,7 +16567,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
                     const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
                     const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                     const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     try {
@@ -16579,8 +16579,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 8,
-                            paddingheight: 6,
+                            paddingwidth: 4,
+                            paddingheight: 4,
                             barcolor: '000000',
                             backgroundcolor: 'ffffff'
                         });
@@ -16638,7 +16638,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
                     const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
                     const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                     const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     let svgContent = '';
@@ -16652,8 +16652,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                                 eclevel: ecc,
                                 rowheight: ratio,
                                 rowmult: ratio,
-                                paddingwidth: 8,
-                                paddingheight: 6,
+                                paddingwidth: 4,
+                                paddingheight: 4,
                                 barcolor: '000000',
                                 backgroundcolor: 'ffffff'
                             });
@@ -16669,8 +16669,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                                 eclevel: ecc,
                                 rowheight: ratio,
                                 rowmult: ratio,
-                                paddingwidth: 8,
-                                paddingheight: 6,
+                                paddingwidth: 4,
+                                paddingheight: 4,
                                 barcolor: '000000'
                             });
                         } catch (e) {}
@@ -16711,7 +16711,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     textxalign: 'center',
                     textsize: 11,
                     textyoffset: 3,
-                    paddingwidth: 8,
+                    paddingwidth: 4,
                     paddingheight: 4,
                     barcolor: '000000',
                     textcolor: '000000',
@@ -16735,8 +16735,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             bcid: 'qrcode',
                             text: vcard,
                             scale: 4,
-                            paddingwidth: 8,
-                            paddingheight: 8,
+                            paddingwidth: 4,
+                            paddingheight: 4,
                             backgroundcolor: 'ffffff'
                         });
                     } catch (e) {
@@ -16760,7 +16760,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
                     const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
                     const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                     const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     try {
@@ -16772,8 +16772,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             eclevel: ecc,
                             rowheight: ratio,
                             rowmult: ratio,
-                            paddingwidth: 8,
-                            paddingheight: 6,
+                            paddingwidth: 4,
+                            paddingheight: 4,
                             barcolor: '000000',
                             backgroundcolor: 'ffffff'
                         });
@@ -17098,7 +17098,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             } else {
                 const payload = getAamvaPayload();
                 const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
                 const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
                 const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                 try {
@@ -17110,8 +17110,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         eclevel: ecc,
                         rowheight: ratio,
                         rowmult: ratio,
-                        paddingwidth: 12,
-                        paddingheight: 8,
+                        paddingwidth: 4,
+                        paddingheight: 4,
                         backgroundcolor: 'ffffff'
                     });
                     is2DRendered = true;
@@ -17282,7 +17282,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
 
             const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(rawJur) : null;
-            const cols = (revInfo && revInfo.cols) ? revInfo.cols : 12;
+            const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
             const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
             const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
 
@@ -17296,8 +17296,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 eclevel: ecc,
                 rowheight: ratio,
                 rowmult: ratio,
-                paddingwidth: 8,
-                paddingheight: 6,
+                paddingwidth: 4,
+                paddingheight: 4,
                 barcolor: '000000',
                 backgroundcolor: 'ffffff'
             });
@@ -17334,7 +17334,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 scale: 6,
                 height: 20,
                 includetext: false,
-                paddingwidth: 8,
+                paddingwidth: 4,
                 paddingheight: 4,
                 barcolor: '000000',
                 backgroundcolor: 'ffffff'
@@ -18153,7 +18153,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const packJurEl = document.getElementById('aamva-jurisdiction');
                 const packJurKey = packJurEl ? packJurEl.value : 'CT';
                 const packRevInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(packJurKey) : null;
-                const packCols = (packRevInfo && packRevInfo.cols) ? packRevInfo.cols : 12;
+                const packCols = (packRevInfo && packRevInfo.cols) ? packRevInfo.cols : 13;
                 const packEcc = (packRevInfo && packRevInfo.ecc) ? packRevInfo.ecc : 5;
                 const packRatio = (packRevInfo && packRevInfo.ratio) ? packRevInfo.ratio : 3;
 
@@ -18166,8 +18166,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     eclevel: packEcc,
                     rowheight: packRatio,
                     rowmult: packRatio,
-                    paddingwidth: 8,
-                    paddingheight: 6,
+                    paddingwidth: 4,
+                    paddingheight: 4,
                     barcolor: '000000'
                 });
                 zip.file(`${prefix}_01_PDF417_600DPI_Transparent.png`, cTrans.toDataURL('image/png').split(',')[1], { base64: true });
@@ -18182,8 +18182,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     eclevel: packEcc,
                     rowheight: packRatio,
                     rowmult: packRatio,
-                    paddingwidth: 8,
-                    paddingheight: 6,
+                    paddingwidth: 4,
+                    paddingheight: 4,
                     barcolor: '000000',
                     backgroundcolor: 'ffffff'
                 });
@@ -18203,7 +18203,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         scale: 6,
                         height: 20,
                         includetext: false,
-                        paddingwidth: 8,
+                        paddingwidth: 4,
                         paddingheight: 4,
                         barcolor: '000000',
                         backgroundcolor: 'ffffff'
