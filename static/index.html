@@ -5420,8 +5420,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             AK: { name: "Alaska", iin: "636059", version: "08", format: "16", jurver: "00", stateName: "Alaska", v9_effective_year: 2022, uses_offsets: false, drop_empty_tags: false, dlDesc: "7 digits", dlRegex: /^[0-9]{7}$/, genDL: () => String(Math.floor(1000000 + Math.random() * 9000000)) },
             AZ: { name: "Arizona", iin: "636026", version: "08", format: "16", jurver: "00", stateName: "Arizona", revHeader: "Rev. 03/01/2014", v9_effective_year: 2021, uses_offsets: false, drop_empty_tags: false, dlDesc: "1 letter + 8 digits or 9 digits", dlRegex: /^([A-Z][0-9]{8}|[0-9]{9})$/, genDL: () => "D" + Math.floor(10000000 + Math.random() * 90000000) },
             AR: { name: "Arkansas", iin: "636021", version: "08", format: "16", jurver: "00", stateName: "Arkansas", v9_effective_year: 2021, uses_offsets: false, drop_empty_tags: false, dlDesc: "9 digits (starts with 9)", dlRegex: /^[0-9]{9}$/, genDL: () => "9" + Math.floor(10000000 + Math.random() * 90000000) },
-            CA: { name: "California", iin: "636014", version: "08", format: "16", jurver: "00", stateName: "California", v9_effective_year: null, uses_offsets: false, drop_empty_tags: false, dlDesc: "1 letter + 7 digits", dlRegex: /^[A-Z][0-9]{7}$/, genDL: () => "Y" + Math.floor(1000000 + Math.random() * 9000000) },
-            CA_2024: { name: "California (2024)", iin: "636014", version: "08", format: "16", jurver: "00", stateName: "California", revHeader: "Rev. 01/02/2024 (1001)", v9_effective_year: null, uses_offsets: false, drop_empty_tags: false, dlDesc: "1 letter + 7 digits", dlRegex: /^[A-Z][0-9]{7}$/, genDL: () => "Y" + Math.floor(1000000 + Math.random() * 9000000) },
+            CA: { name: "California", iin: "636014", version: "09", format: "11", jurver: "01", stateName: "California", v9_effective_year: 2017, uses_offsets: true, drop_empty_tags: true, dlDesc: "1 letter + 7 digits", dlRegex: /^[A-Z][0-9]{7}$/, genDL: () => "Y" + Math.floor(1000000 + Math.random() * 9000000) },
+            CA_2024: { name: "California (2024)", iin: "636014", version: "09", format: "11", jurver: "01", stateName: "California", revHeader: "Rev. 01/02/2024 (1001)", v9_effective_year: 2017, uses_offsets: true, drop_empty_tags: true, dlDesc: "1 letter + 7 digits", dlRegex: /^[A-Z][0-9]{7}$/, genDL: () => "Y" + Math.floor(1000000 + Math.random() * 9000000) },
             CO: { name: "Colorado", iin: "636020", version: "08", format: "16", jurver: "00", stateName: "Colorado", v9_effective_year: 2021, uses_offsets: false, drop_empty_tags: false, usesIcn: false, usesDd: true, usesAudit: true, dlDesc: "9 digits or 1 letter + 6 digits", dlRegex: /^([0-9]{9}|[A-Z][0-9]{6})$/, genDL: () => String(Math.floor(100000000 + Math.random() * 900000000)) },
             CT: { name: "Connecticut", iin: "636006", version: "09", format: "11", jurver: "00", stateName: "Connecticut", v9_effective_year: 2020, uses_offsets: true, drop_empty_tags: true, dlDesc: "9 digits", dlRegex: /^[0-9]{9}$/, genDL: () => String(Math.floor(100000000 + Math.random() * 900000000)) },
             DE: { name: "Delaware", iin: "636011", version: "08", format: "16", jurver: "00", stateName: "Delaware", v9_effective_year: 2022, uses_offsets: false, drop_empty_tags: false, dlDesc: "7 digits (1-7 digits)", dlRegex: /^[0-9]{1,7}$/, genDL: () => String(Math.floor(1000000 + Math.random() * 9000000)) },
@@ -8680,20 +8680,6 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 dlElements.push(`DAU${ht}`);
             }
             if (fields.eyes) dlElements.push(`DAY${fields.eyes}`);
-            if (fields.hair) dlElements.push(`DAZ${fields.hair}`);
-            if (fields.weight && baseState !== 'DC' && (!revInfo || revInfo.has_weight !== false)) {
-                const cleanW = String(fields.weight).replace(/[^\d]/g, '');
-                if (cleanW) {
-                    if (revInfo && revInfo.has_weight_range) {
-                        dlElements.push(`DCE${cleanW}`);
-                    } else {
-                        dlElements.push(`DAW${cleanW.padStart(3, '0')}`);
-                    }
-                }
-            }
-            if (fields.race && revInfo && revInfo.has_race) {
-                dlElements.push(`DCL${fields.race}`);
-            }
             if (fields.street) dlElements.push(`DAG${fields.street}`);
             if (fields.street2 && (revInfo ? revInfo.has_address2 : false)) dlElements.push(`DAH${fields.street2}`);
             if (fields.city) dlElements.push(`DAI${fields.city}`);
@@ -8713,6 +8699,20 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
             if (fields.dcf && (countryCode === 'USA' || countryCode === 'CAN' || !revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
             dlElements.push(`DCG${countryCode}`);
+            if (fields.weight && baseState !== 'DC' && (!revInfo || revInfo.has_weight !== false)) {
+                const cleanW = String(fields.weight).replace(/[^\d]/g, '');
+                if (cleanW) {
+                    if (revInfo && revInfo.has_weight_range) {
+                        dlElements.push(`DCE${cleanW}`);
+                    } else {
+                        dlElements.push(`DAW${cleanW.padStart(3, '0')}`);
+                    }
+                }
+            }
+            if (fields.hair) dlElements.push(`DAZ${fields.hair}`);
+            if (fields.race && revInfo && revInfo.has_race) {
+                dlElements.push(`DCL${fields.race}`);
+            }
             if (fields.audit && (revInfo ? revInfo.has_audit : profile.usesAudit)) dlElements.push(`DCJ${fields.audit}`);
             const allowIcn = (typeof stateUsesIcn === "function") ? stateUsesIcn(jKey) : (!NO_ICN_SET.has(jKey.toUpperCase()) && !NO_ICN_SET.has(baseCode.toUpperCase()));
             if (fields.dck && allowIcn) dlElements.push(`DCK${fields.dck}`);
