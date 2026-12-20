@@ -2721,7 +2721,20 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                                             <label id="label-class-text" class="text-xs font-semibold text-slate-700">Class</label>
                                             <button type="button" onclick="calcField('class')" id="btn-calc-class" class="calc-btn text-xs text-slate-400 hover:text-accent font-mono" title="Calculate authentic UK Entitlement Categories">🧮</button>
                                         </div>
-                                        <input type="text" id="aamva-class" list="uk-category-presets" placeholder="D" class="aamva-field w-full border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-accent bg-white" oninput="compileAAMVA()">
+                                        <input type="text" id="aamva-class" list="us-class-presets" placeholder="D" class="aamva-field w-full border border-slate-300 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-accent bg-white" oninput="compileAAMVA()">
+                                        <datalist id="us-class-presets">
+                                            <option value="C">Class C (Standard Non-Commercial)</option>
+                                            <option value="D">Class D (Standard Passenger)</option>
+                                            <option value="A">Class A (Commercial Combination)</option>
+                                            <option value="B">Class B (Commercial Heavy)</option>
+                                            <option value="E">Class E (Standard / For-Hire)</option>
+                                            <option value="O">Class O (Operator — NE)</option>
+                                            <option value="M">Class M (Motorcycle)</option>
+                                            <option value="CM">Class CM (Car + Motorcycle)</option>
+                                            <option value="DM">Class DM (Car + Motorcycle)</option>
+                                            <option value="5">Class 5 (Canada Standard)</option>
+                                            <option value="G">Class G (Ontario Standard)</option>
+                                        </datalist>
                                         <datalist id="uk-category-presets">
                                             <option value="AM / B / fkq">Standard UK Car (AM / B / fkq)</option>
                                             <option value="AM/A2/B1/C1/D1/BE/CE/DE/f/k/q">Full UK Entitlement</option>
@@ -6048,6 +6061,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         physPill.title = 'Not applicable for UK photocard driving licences (ISO/IEC 7810 ID-1)';
                     }
                     if (classLabel) classLabel.textContent = 'Categories (Field 9)';
+                    if (classInput && typeof classInput.setAttribute === 'function') classInput.setAttribute('list', 'uk-category-presets');
                     if (classInput && (!classInput.value || classInput.value === 'D' || classInput.value === 'C')) {
                         classInput.placeholder = 'AM/A2/B1/C1/D1/BE/CE/DE/f/k/q';
                         classInput.value = 'AM/A2/B1/C1/D1/BE/CE/DE/f/k/q';
@@ -6060,6 +6074,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                         physPill.title = '';
                     }
                     if (classLabel) classLabel.textContent = 'Class';
+                    if (classInput && typeof classInput.setAttribute === 'function') classInput.setAttribute('list', 'us-class-presets');
                     if (classInput && classInput.value.includes('/')) {
                         classInput.placeholder = 'D';
                         classInput.value = 'D';
