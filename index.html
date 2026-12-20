@@ -8687,7 +8687,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const rawZip = fields.zip.trim().toUpperCase();
                 let dakVal = rawZip;
                 if (countryCode === 'USA') {
-                    const zipDigits = rawZip.replace(/[^0-9]/g, '').slice(0, 9);
+                    let zipDigits = rawZip.replace(/[^0-9]/g, '').slice(0, 9);
+                    if (zipDigits.length === 5) zipDigits = zipDigits + '0000';
                     dakVal = (zipDigits || rawZip.replace(/[\s-]/g, '')).padEnd(11, ' ').slice(0, 11);
                 } else {
                     const canPostal = rawZip.replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -8709,14 +8710,15 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             if (fields.donor === '1') {
                 dlElements.push('DDK1');
             }
-            if (fields.veteran === 'Yes') {
+            const allowVeteran = revInfo ? (revInfo.has_veteran === true) : (jurKey === 'WA_2025');
+            if (allowVeteran && fields.veteran === 'Yes') {
                 dlElements.push('DDL1');
             }
 
             // Join with LF (\n) and terminate with CR (\r)
             let dlSubfile = 'DL' + dlElements.join('\n') + '\r';
 
-            // 2. Build ordered AAMVA subfiles (DL + optional FL ZF + optional ZC)
+            // 2. Build ordered AAMVA subfiles (DL + optional CA ZC / FL ZF / manual ZC)
             const subfiles = [{ designator: 'DL', content: dlSubfile }];
             if (baseState === 'FL') {
                 const safeDriverEl = document.getElementById('aamva-safe-driver');
@@ -8724,7 +8726,12 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const zfSubfile = `ZFZFA\nZFB\nZFC${safeDriverTxt}\nZFD\nZFE\nZFF\nZFG\nZFH\nZFI\nZFJ\nZFK\r`;
                 subfiles.push({ designator: 'ZF', content: zfSubfile });
             }
-            if (includeZC) {
+            if (baseState === 'CA') {
+                const faceEye = (document.getElementById('aamva-eyes-dl')?.value || fields.eyes || 'BRN').trim().toUpperCase();
+                const faceHair = (document.getElementById('aamva-hair-dl')?.value || fields.hair || 'BRN').trim().toUpperCase();
+                const caZcSubfile = `ZCZCA${faceEye}\nZCB${faceHair}\nZCC\nZCD\r`;
+                subfiles.push({ designator: 'ZC', content: caZcSubfile });
+            } else if (includeZC) {
                 const zcVal = (zcFieldA && zcFieldA !== '000000000') ? zcFieldA : 'NONE';
                 const zcSubfile = (selectedVersion === '09' || selectedVersion === '10')
                     ? `ZCZCA${zcVal}\r`
