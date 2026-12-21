@@ -3718,9 +3718,16 @@ function AL_2024_calculate_ICN() {
 
 function FL_calculate_documentNumber() {
     var docEl = getTargetElement("inputDocumentNumber");
-    if (docEl) {
+    if (!docEl) return;
+    var lastName = (getTargetElement("inputLastName") && getTargetElement("inputLastName").value || "").trim();
+    var firstName = (getTargetElement("inputFirstName") && getTargetElement("inputFirstName").value || "").trim();
+    var middleName = (getTargetElement("inputMiddleName") && getTargetElement("inputMiddleName").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    if (!lastName || !firstName || birthDate.length != 8 || typeof CalculateDL !== 'function') {
         docEl.value = getRandomLetter() + getRandomNumericString(12);
+        return;
     }
+    docEl.value = CalculateDL(lastName, middleName, firstName, birthDate, "FL");
 }
 
 function FL_calculate_ICN() {
@@ -3797,13 +3804,22 @@ function TX_2020_calculate_ICN() {
 }
 
 function IL_calculate_documentNumber() {
-    var lastName = getTargetElement("inputLastName").value;
-    if (lastName == '') {
-        showInputDataAlert("Document number calculation error. Last Name is not specified!")
+    var lastEl = getTargetElement("inputLastName");
+    var lastName = lastEl ? lastEl.value.trim() : "";
+    if (!lastName) {
+        showInputDataAlert("Document number calculation error. Last Name is not specified!");
         return;
     }
-    
-    getTargetElement('inputDocumentNumber').value = lastName[0].toUpperCase() + getRandomNumericString(11);
+    var firstName = (getTargetElement("inputFirstName") && getTargetElement("inputFirstName").value || "").trim();
+    var middleName = (getTargetElement("inputMiddleName") && getTargetElement("inputMiddleName").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    var docEl = getTargetElement('inputDocumentNumber');
+    if (!docEl) return;
+    if (!firstName || birthDate.length != 8 || typeof CalculateDL !== 'function') {
+        docEl.value = lastName[0].toUpperCase() + getRandomNumericString(11);
+        return;
+    }
+    docEl.value = CalculateDL(lastName, middleName, firstName, birthDate, "IL");
 }
 
 
@@ -4353,7 +4369,17 @@ $$   $ $$$$$$ $$  $$ $$  $$ $$$$$  $$$$   $$$$    $$   $$  $$
 
 
 function MN_calculate_documentNumber() {
-    getTargetElement('inputDocumentNumber').value = getRandomLetter() + getRandomNumericString(12);
+    var docEl = getTargetElement('inputDocumentNumber');
+    if (!docEl) return;
+    var lastName = (getTargetElement("inputLastName") && getTargetElement("inputLastName").value || "").trim();
+    var firstName = (getTargetElement("inputFirstName") && getTargetElement("inputFirstName").value || "").trim();
+    var middleName = (getTargetElement("inputMiddleName") && getTargetElement("inputMiddleName").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    if (!lastName || !firstName || birthDate.length != 8 || typeof CalculateDL !== 'function') {
+        docEl.value = getRandomLetter() + getRandomNumericString(12);
+        return;
+    }
+    docEl.value = CalculateDL(lastName, middleName, firstName, birthDate, "MN");
 }
 
 
@@ -4738,13 +4764,18 @@ $$  $$ $$$$$  $$ $$     $$$$  $$$$$ $$  $$  $$$$  $$$$$   $$
 
 
 function NJ_2020_calculate_documentNumber() {
-    var lastEl = getTargetElement("inputLastName");
-    var lastName = lastEl ? lastEl.value.trim() : "";
-    var initial = lastName ? lastName[0].toUpperCase() : "D";
     var docEl = getTargetElement("inputDocumentNumber");
-    if (docEl) {
+    if (!docEl) return;
+    var lastName = (getTargetElement("inputLastName") && getTargetElement("inputLastName").value || "").trim();
+    var firstName = (getTargetElement("inputFirstName") && getTargetElement("inputFirstName").value || "").trim();
+    var middleName = (getTargetElement("inputMiddleName") && getTargetElement("inputMiddleName").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    if (!lastName || !firstName || birthDate.length != 8 || typeof CalculateDL !== 'function') {
+        var initial = lastName ? lastName[0].toUpperCase() : "D";
         docEl.value = initial + getRandomNumericString(14);
+        return;
     }
+    docEl.value = CalculateDL(lastName, middleName, firstName, birthDate, "NJ");
 }
 
 function NJ_2020_calculate_ICN() {
@@ -5804,7 +5835,47 @@ function SK_calculate_DD() {
 
 
 function ON_calculate_documentNumber() {
-    getTargetElement('inputDocumentNumber').value = getRandomLetter() + getRandomNumericString(4) + "-" + getRandomNumericString(5) + "-" + getRandomNumericString(5)
+    var docEl = getTargetElement('inputDocumentNumber');
+    if (!docEl) return;
+    var lastName = (getTargetElement("inputLastName") && getTargetElement("inputLastName").value || "").trim();
+    var firstName = (getTargetElement("inputFirstName") && getTargetElement("inputFirstName").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    if (!lastName || !firstName || birthDate.length != 8 || typeof amerSoundex !== 'function') {
+        docEl.value = getRandomLetter() + getRandomNumericString(4) + "-" + getRandomNumericString(5) + "-" + getRandomNumericString(5);
+        return;
+    }
+    var lastCode = amerSoundex(lastName.toLowerCase(), true) || (lastName[0].toUpperCase() + "000");
+    var lastDigit = String(lastName.length % 10);
+    var fnLow = firstName.toLowerCase();
+    var firstCode = 0;
+    var foundFn = false;
+    for (var i = 0; i < firstName_FL_IL_WI.length; i++) {
+        if (firstName_FL_IL_WI[i][0].toLowerCase() == fnLow) {
+            firstCode = firstName_FL_IL_WI[i][1];
+            foundFn = true;
+            break;
+        }
+    }
+    if (!foundFn) {
+        var fInit = fnLow.charAt(0);
+        for (var j = 0; j < firstInitial_FL_IL_WI.length; j++) {
+            if (firstInitial_FL_IL_WI[j][0].toLowerCase() == fInit) {
+                firstCode = firstInitial_FL_IL_WI[j][1];
+                break;
+            }
+        }
+    }
+    var firstStr = ("000" + String(firstCode)).slice(-3);
+    var yy = birthDate.slice(-2);
+    var mm = parseInt(birthDate.slice(0, 2), 10) || 1;
+    var sexEl = getTargetElement("inputSex");
+    var sexVal = sexEl ? String(sexEl.value || "").trim().toUpperCase() : "";
+    if (sexVal === "2" || sexVal === "F" || sexVal === "FEMALE") {
+        mm += 50;
+    }
+    var mmStr = ("0" + mm).slice(-2);
+    var dd = birthDate.slice(2, 4);
+    docEl.value = lastCode + lastDigit + "-" + firstStr + yy + "-" + mmStr + dd + "0";
 }
 
 
@@ -5882,8 +5953,27 @@ function YT_calculate_DD() {
 
 
 function QC_calculate_documentNumber() {
-    getTargetElement('inputDocumentNumber').value = getRandomLetter() + getRandomNumericString(4) + "-" 
-    + getRandomNumericString(6) + "-" + getRandomNumericString(2);
+    var docEl = getTargetElement('inputDocumentNumber');
+    if (!docEl) return;
+    var lastName = (getTargetElement("inputLastName") && getTargetElement("inputLastName").value || "").trim();
+    var firstName = (getTargetElement("inputFirstName") && getTargetElement("inputFirstName").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    if (!lastName || !firstName || birthDate.length != 8 || typeof amerSoundex !== 'function') {
+        docEl.value = getRandomLetter() + getRandomNumericString(4) + "-" + getRandomNumericString(6) + "-" + getRandomNumericString(2);
+        return;
+    }
+    var lastCode = amerSoundex(lastName.toLowerCase(), true) || (lastName[0].toUpperCase() + "000");
+    var fnDigit = String(Math.abs(firstName.toUpperCase().charCodeAt(0) - 65) % 10);
+    var dd = birthDate.slice(2, 4);
+    var mm = parseInt(birthDate.slice(0, 2), 10) || 1;
+    var sexEl = getTargetElement("inputSex");
+    var sexVal = sexEl ? String(sexEl.value || "").trim().toUpperCase() : "";
+    if (sexVal === "2" || sexVal === "F" || sexVal === "FEMALE") {
+        mm += 50;
+    }
+    var mmStr = ("0" + mm).slice(-2);
+    var yy = birthDate.slice(-2);
+    docEl.value = lastCode + fnDigit + "-" + dd + mmStr + yy + "-01";
 }
 
 
@@ -8385,14 +8475,17 @@ function CalculateDL(lastname, middlename, firstname, dob, state) {
 
       var multiplier = 0;
       var genderCode = 0;
+      var sexEl = getTargetElement("inputSex");
+      var sexVal = sexEl ? String(sexEl.value || "").trim().toUpperCase() : "";
+      var isFemale = (sexVal === "2" || sexVal === "F" || sexVal === "FEMALE");
       if (state == "FL" || state == "WI") {
         multiplier = 40;
-        if (getTargetElement("inputSex") == "F") {
+        if (isFemale) {
           genderCode = 500;
         }
       } else if (state == "IL") {
         multiplier = 31;
-        if (getTargetElement("inputSex") == "F") {
+        if (isFemale) {
           genderCode = 600;
         }
       }
@@ -8404,11 +8497,9 @@ function CalculateDL(lastname, middlename, firstname, dob, state) {
       // format the license
 
       if (state == "FL") {
-        getTargetElement('license').innerHTML =
-          lastCode + "-" + firstCode + "-" + yearCode + "-" + dobCode + "-?";
+        return lastCode + firstCode + yearCode + dobCode + "0";
       } else if (state == "IL") {
-        getTargetElement('license').innerHTML =
-          lastCode + "-" + firstCode + yearCode.charAt(0) + "-" + yearCode.charAt(1) + dobCode;
+        return lastCode + firstCode + yearCode + dobCode;
       } else if (state == "WI") {
           return lastCode + "-" + firstCode + yearCode.charAt(0) + "-" + yearCode.charAt(1) + dobCode + "-00";
       }
@@ -8506,62 +8597,70 @@ function CalculateDL(lastname, middlename, firstname, dob, state) {
 
     } else if (state == "NJ") {
 
-      if (lastName == "") {
-        lastCode = "?????";
-      } else {
-        lastCode = lastName.charAt(0).toUpperCase() + "????";
-      }
+      var njLastCode = lastName ? ((amerSoundex(lastName, true) || (lastName.charAt(0).toUpperCase() + "000")) + "0") : "D0000";
 
       if (firstName.length == 0) {
-        firstCode = "???";
+        firstCode = "000";
       } else {
         var found = false;
         for (var i=0; i<firstName_NJ.length; i++) {
           if (firstName_NJ[i][0].toLowerCase() == firstName) {
-            firstCode = firstName_NJ[i][1];
+            firstCode = String(firstName_NJ[i][1]);
             found = true;
             break;
           }
         }
-        if (!found) { // exact name was not found
-          firstCode = "???";
+        if (!found) {
+          for (var i=0; i<firstName_FL_IL_WI.length; i++) {
+            if (firstName_FL_IL_WI[i][0].toLowerCase() == firstName) {
+              firstCode = String(firstName_FL_IL_WI[i][1]);
+              found = true;
+              break;
+            }
+          }
         }
+        if (!found) {
+          var fInitNJ = firstName.charAt(0).toLowerCase();
+          for (var i=0; i<firstInitial_FL_IL_WI.length; i++) {
+            if (firstInitial_FL_IL_WI[i][0].toLowerCase() == fInitNJ) {
+              firstCode = String(firstInitial_FL_IL_WI[i][1]);
+              found = true;
+              break;
+            }
+          }
+        }
+        if (!found) firstCode = "000";
+        while (firstCode.length < 3) firstCode = "0" + firstCode;
       }
 
       var middleInitial = "";
       if (middleName != "") {
         middleInitial = middleName.charAt(0).toUpperCase();
       }
-      var middleInitialCode = "";
+      var middleInitialCode = "00";
       for (var i=0; i<middleInitial_NJ.length; i++) {
         if (middleInitial_NJ[i][0] == middleInitial) {
           middleInitialCode = middleInitial_NJ[i][1];
           break;
         }
       }
-      var monthCode = month;
-      if (getTargetElement("inputSex") == "F") {
-        monthCode = String(50 + Number(monthCode));
+      var sexElNJ = getTargetElement("inputSex");
+      var sexValNJ = sexElNJ ? String(sexElNJ.value || "").trim().toUpperCase() : "";
+      var monthCode = ("0" + (Number(month) || 1)).slice(-2);
+      if (sexValNJ === "2" || sexValNJ === "F" || sexValNJ === "FEMALE") {
+        monthCode = String(50 + (Number(month) || 1));
       }
       var yearCode = dob.slice(-2);
-      var eyeColor = getTargetElement("inputEyeColorCode").value;
-      console.log("EYE COLOR:")
-      console.log(eyeColor)
-      var eyeColorCode = "??";
-      for (var i=0; i<eyeColor_NJ.length; i++) {
-        if (eyeColor_NJ_ANSI[i][0] == eyeColor) {
+      var eyeEl = getTargetElement("inputEyeColorCode");
+      var eyeColor = eyeEl ? String(eyeEl.value || "").trim().toUpperCase() : "";
+      var eyeColorCode = "2";
+      for (var i=0; i<eyeColor_NJ_ANSI.length; i++) {
+        if (eyeColor_NJ_ANSI[i][0] == eyeColor && eyeColor_NJ_ANSI[i][1] !== "0" && eyeColor_NJ_ANSI[i][1] !== "8") {
           eyeColorCode = eyeColor_NJ_ANSI[i][1];
           break;
         }
       }
-
-      console.log("eyeColorCode",eyeColorCode)
-      console.log("yearCode",yearCode)
-      console.log("monthCode",monthCode)
-      console.log("middleInitialCode",middleInitialCode)
-      console.log("firstCode",firstCode)
-      
-      return lastCode + " " + firstCode + middleInitialCode + " " + monthCode + yearCode + eyeColorCode;
+      return njLastCode + firstCode + middleInitialCode + monthCode + yearCode + eyeColorCode;
 
     } else {
       alert("invalid state 2");
