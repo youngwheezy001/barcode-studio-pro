@@ -7026,7 +7026,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             // Populate state-specific default class, restrictions, and endorsements
             if (profile.defaultClass) {
                 const classEl = document.getElementById('aamva-class');
-                if (classEl && (!classEl.value || classEl.value === 'D' || classEl.value === 'NONE')) {
+                if (classEl) {
                     classEl.value = profile.defaultClass;
                 }
             }
@@ -7878,9 +7878,21 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const termYears = (revInfo && revInfo.term_years) ? revInfo.term_years : 5;
                 const defRevDate = (typeof getStateRevisionDefaultDate === 'function') ? getStateRevisionDefaultDate(jKey) : '01012017';
                 const revYr = parseInt(String(defRevDate).slice(-4), 10) || 2017;
+                let maxYr = curYear;
+                if (revInfo && revInfo.parent_name && window.STATE_HIERARCHY && window.STATE_HIERARCHY[revInfo.parent_name]) {
+                    const revs = window.STATE_HIERARCHY[revInfo.parent_name].revisions || [];
+                    const idx = revs.findIndex(r => r.slug === jKey);
+                    if (idx >= 0 && idx + 1 < revs.length) {
+                        const nextRevDate = (typeof getStateRevisionDefaultDate === 'function') ? getStateRevisionDefaultDate(revs[idx + 1].slug) : '';
+                        const nextRevYr = parseInt(String(nextRevDate).slice(-4), 10);
+                        if (nextRevYr && nextRevYr > revYr) {
+                            maxYr = Math.min(curYear, nextRevYr - 1);
+                        }
+                    }
+                }
                 const minActiveIssueYr = Math.max(revYr, curYear - Math.max(1, termYears - 2));
-                const minYr = Math.min(minActiveIssueYr, curYear);
-                const year = minYr + Math.floor(Math.random() * (curYear - minYr + 1));
+                const minYr = Math.min(minActiveIssueYr, maxYr);
+                const year = minYr + Math.floor(Math.random() * (maxYr - minYr + 1));
                 const month = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
                 const day = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
                 document.getElementById('aamva-issued').value = `${month}${day}${year}`;
@@ -8713,7 +8725,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
             if (fields.dcf && (countryCode === 'USA' || countryCode === 'CAN' || !revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
             dlElements.push(`DCG${countryCode}`);
-            if (fields.weight && baseState !== 'DC' && baseState !== 'CT' && (!revInfo || revInfo.has_weight !== false)) {
+            if (fields.weight && baseState !== 'DC' && baseState !== 'CT' && baseState !== 'TX' && baseState !== 'FL' && (!revInfo || revInfo.has_weight !== false)) {
                 const cleanW = String(fields.weight).replace(/[^\d]/g, '');
                 if (cleanW) {
                     if (revInfo && revInfo.has_weight_range) {
@@ -8723,7 +8735,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     }
                 }
             }
-            if (fields.hair && baseState !== 'CT') dlElements.push(`DAZ${fields.hair}`);
+            if (fields.hair && baseState !== 'CT' && baseState !== 'TX' && baseState !== 'FL') dlElements.push(`DAZ${fields.hair}`);
             if (fields.race && revInfo && revInfo.has_race) {
                 dlElements.push(`DCL${fields.race}`);
             }
@@ -18580,6 +18592,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 if (cityEl && chosenPair[0]) cityEl.value = chosenPair[0];
                 if (stateEl && curBase !== 'GENERIC') stateEl.value = curBase;
                 if (zipEl && chosenPair[1]) zipEl.value = chosenPair[1];
+                const curProf = STATE_PROFILES[curJur] || STATE_PROFILES[curBase];
+                const randClassEl = document.getElementById('aamva-class');
+                const authenticClass = (stDefs && stDefs.class) || (curProf && curProf.defaultClass);
+                if (randClassEl && authenticClass) randClassEl.value = authenticClass;
 
                 // Randomize Physical Metrics
                 const randHeight = Math.floor(62 + Math.random() * 14); // 62 to 75 inches (5'2" to 6'3")
