@@ -6196,6 +6196,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const usesOff = (ver === '09' || ver === '10');
                 return {
                     aamva_version: ver,
+                    jurver: (profile && profile.jurver) ? profile.jurver : '00',
                     data_format: formatMap[ver] || (ver === '10' ? '10' : (ver === '09' ? '11' : '16')),
                     uses_offsets: usesOff,
                     drop_empty_tags: usesOff,
@@ -6203,10 +6204,31 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 };
             }
 
-            // Explicit AAMVA v10 revision profiles keep v10 / Format 10
+            // 1. Authoritative Revision-Aware Resolution from rev_header "(VVJJ)" when VV is 01..10
+            const revHeader = revInfo ? (revInfo.rev_header || '') : '';
+            const codeMatch = revHeader.match(/\((\d{2})(\d{2})\)/);
+            if (codeMatch) {
+                const v = codeMatch[1];
+                const jv = codeMatch[2];
+                const vNum = parseInt(v, 10);
+                if (vNum >= 1 && vNum <= 10) {
+                    const usesOff = (vNum >= 9);
+                    return {
+                        aamva_version: v,
+                        jurver: jv,
+                        data_format: formatMap[v] || (v === '10' ? '10' : (v === '09' ? '11' : '16')),
+                        uses_offsets: usesOff,
+                        drop_empty_tags: usesOff,
+                        resolved_by: 'state_revision_spec'
+                    };
+                }
+            }
+
+            // 2. Explicit AAMVA v10 revision profiles keep v10 / Format 10
             if (profile && profile.version === '10') {
                 return {
                     aamva_version: '10',
+                    jurver: profile.jurver || '00',
                     data_format: '10',
                     uses_offsets: true,
                     drop_empty_tags: true,
@@ -6214,39 +6236,17 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 };
             }
 
-            // If the state never adopted v09 (e.g. CA, WA, KY), strictly enforce v08
+            // 3. If the state never adopted v09, enforce its profile version
             if (profile && profile.v9_effective_year === null) {
                 const v = profile.version || '08';
                 return {
                     aamva_version: v,
+                    jurver: profile.jurver || '00',
                     data_format: profile.format || '16',
                     uses_offsets: false,
                     drop_empty_tags: false,
                     resolved_by: 'state_legacy_v08'
                 };
-            }
-
-            // 1. Revision-Aware Resolution matching the state revision year and header code
-            const revHeader = revInfo ? (revInfo.rev_header || '') : '';
-            const codeMatch = revHeader.match(/\((\d{2})\d{2}\)/);
-            if (codeMatch) {
-                const c = codeMatch[1];
-                let v = null;
-                if (c === '07') v = '07';
-                else if (c === '08') v = '08';
-                else if (c === '09') v = '09';
-                else if (c === '10') v = '10';
-                
-                if (v) {
-                    const usesOff = (v === '09' || v === '10');
-                    return {
-                        aamva_version: v,
-                        data_format: formatMap[v] || (v === '10' ? '10' : (v === '09' ? '11' : '16')),
-                        uses_offsets: usesOff,
-                        drop_empty_tags: usesOff,
-                        resolved_by: 'state_revision_spec'
-                    };
-                }
             }
 
             // 2. Year from revision slug or label
@@ -8774,7 +8774,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 bodyStream += sf.content;
             }
 
-            const header = `@\n\x1e\rANSI ${profile.iin}${selectedVersion}${profile.jurver}${String(numEntries).padStart(2, '0')}${directoryEntries}`;
+            const resolvedJurVer = resolvedConfig.jurver || profile.jurver || '00';
+            const header = `@\n\x1e\rANSI ${profile.iin}${selectedVersion}${resolvedJurVer}${String(numEntries).padStart(2, '0')}${directoryEntries}`;
             const fullStream = header + bodyStream;
             window.CURRENT_AAMVA_RAW_PAYLOAD = fullStream;
 
