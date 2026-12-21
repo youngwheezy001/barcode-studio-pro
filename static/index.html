@@ -65,6 +65,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" onerror="var s=document.createElement('script');s.src='/static/zxing.min.js';document.head.appendChild(s);"></script>
     <!-- Certified Multi-Revision State & Calculator Engine -->
     <script src="/static/state_engine.js?v=20261202_3"></script>
+    <!-- Exact Microblink-Verified PDF417 Encoder (vendor / classicBinary / fixed-row compaction) -->
+    <script src="/static/pdf417exact.js?v=20261221_1"></script>
     <script>
         // Register Service Worker for fast repeat loads (caches static assets & CDN libs)
         if ('serviceWorker' in navigator) {
@@ -4424,7 +4426,7 @@ Y4509481,SEAN,HARRISON,19700812,20300812,456 MARKET ST,SAN FRANCISCO,CA,94105,08
                                         <span class="text-slate-400">Columns</span>
                                         <span id="col-val" class="code-font text-white font-bold">13</span>
                                     </div>
-                                    <input type="range" id="tune-cols" min="6" max="18" value="13" class="w-full cursor-pointer accent-accent" oninput="updateTuningUI(); renderPDF417()">
+                                    <input type="range" id="tune-cols" min="6" max="20" value="13" class="w-full cursor-pointer accent-accent" oninput="updateTuningUI(); renderPDF417()">
                                 </div>
                                 <div>
                                     <div class="flex justify-between text-[11px] font-medium mb-1">
@@ -7046,6 +7048,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             const verEl = document.getElementById('aamva-version');
             if (verEl && verEl.value !== 'AUTO' && profile.version) {
                 verEl.value = profile.version;
+            }
+            if (typeof getMicroblinkSymbolProfile === 'function') {
+                const symProf = getMicroblinkSymbolProfile(slug);
+                const tCols = document.getElementById('tune-cols');
+                const tEcc = document.getElementById('tune-ecc');
+                if (tCols) tCols.value = symProf.col;
+                if (tEcc) tEcc.value = symProf.ec;
+                if (typeof updateTuningUI === 'function') updateTuningUI();
             }
 
             // 5. Populate Authentic Reference Demographics & Defaults (AAMVA verified)
@@ -11694,15 +11704,140 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             return raw;
         }
 
+        // --- MICROBLINK-VERIFIED PER-STATE PDF417 SYMBOL PROFILE & EXACT DISPATCH ---
+        function getMicroblinkSymbolProfile(jurKey) {
+            const jUpper = String(jurKey || 'CT').trim().toUpperCase();
+            const base = jUpper.split('_')[0];
+            const o = { col: 13, ec: 5, row: 0, rm: 3, scale: 3, pad: 4, producer: 'bwip', compaction: 'classic' };
+            const colMap = {
+                CA: 13, TX: 12, FL: 15, PA: 13, OK: 13, NC: 13, LA: 13, GA: 13, IL: 13,
+                NY: 20, IA: 13, CO: 13, KS: 13, AZ: 17, CT: 13, ID: 13, MI: 12, IN: 13,
+                OH: 16, ME: 13, SC: 10, OR: 19, AL: 14, TN: 13
+            };
+            if (colMap[base]) o.col = colMap[base];
+            if (base === 'OH') { o.scale = 4; o.pad = 0; o.ec = 4; o.row = 20; o.producer = 'exact'; o.compaction = 'classic'; }
+            else if (base === 'WA' || base === 'IN' || base === 'NC') { o.col = 13; o.ec = 3; o.scale = 4; o.pad = 0; }
+            else if (base === 'MN') { o.col = 16; o.ec = 3; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'MA') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'WI') { o.col = 20; o.row = 20; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'classicBinary'; }
+            else if (base === 'VA') { o.col = 17; o.row = 21; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'AL') { o.col = 14; o.row = 32; o.ec = 5; o.scale = 3; o.pad = 10; o.producer = 'exact'; o.compaction = 'classic'; }
+            else if (base === 'VT') { o.col = 15; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (base === 'NH') { o.col = 12; o.ec = 2; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'DE') { o.col = 12; o.ec = (jUpper === 'DE_ID' ? 5 : 4); o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'NE' || base === 'RI') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (base === 'AR') { o.col = 12; o.ec = 5; o.scale = 3; o.pad = 10; o.producer = 'exact'; o.compaction = 'classic'; }
+            else if (base === 'AK') { o.col = 13; o.ec = 4; o.row = 28; o.scale = 3; o.pad = 10; o.producer = 'exact'; o.compaction = 'classic'; }
+            else if (base === 'MO') { o.col = 15; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'NV') { o.col = 13; o.row = 31; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'NJ') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (jUpper === 'MD_2021') { o.col = 12; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (base === 'MT') { o.col = 13; }
+            else if (jUpper === 'KY_2012') { o.col = 14; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (jUpper === 'ND') { o.col = 12; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (jUpper === 'MS') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (jUpper === 'SD_ID') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; }
+            else if (base === 'UT' && jUpper !== 'UT_2021') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
+            else if (base === 'ID') { o.col = 13; o.ec = 4; o.scale = 3; o.pad = 12; o.producer = 'exact'; o.compaction = 'vendor'; }
+            return o;
+        }
+
+        function renderAamvaPdf417ToCanvas(targetCanvas, payload, jurKey, opts) {
+            if (!targetCanvas || !payload) return;
+            opts = opts || {};
+            const prof = getMicroblinkSymbolProfile(jurKey);
+            const cols = opts.columns != null ? opts.columns : prof.col;
+            const ec = opts.eclevel != null ? opts.eclevel : prof.ec;
+            const rows = opts.rows != null ? opts.rows : prof.row;
+            const rm = opts.rm != null ? opts.rm : prof.rm;
+            const scale = opts.scale != null ? opts.scale : prof.scale;
+            const pad = opts.pad != null ? opts.pad : prof.pad;
+            const bgColor = opts.transparent ? 'transparent' : '#ffffff';
+            if (prof.producer === 'exact' && typeof window.pdf417exact !== 'undefined') {
+                const bytes = [];
+                for (let i = 0; i < payload.length; i++) bytes.push(payload.charCodeAt(i) & 255);
+                const code = window.pdf417exact.encode(bytes, {
+                    columns: cols,
+                    rows: rows || 0,
+                    securityLevel: ec,
+                    compaction: prof.compaction || 'classic'
+                });
+                const X = Math.max(1, Math.round(scale));
+                const Y = X * rm;
+                const qx = (opts.pad != null) ? opts.pad : prof.pad;
+                const qy = (opts.pad != null) ? opts.pad : prof.pad;
+                window.pdf417exact.draw(targetCanvas, code, X, Y, qx, qy, '#000000', bgColor);
+                return;
+            }
+            const bwipOpts = {
+                bcid: 'pdf417',
+                text: payload,
+                scale: scale,
+                columns: cols,
+                eclevel: ec,
+                rowheight: rm,
+                rowmult: rm,
+                paddingwidth: pad,
+                paddingheight: pad,
+                barcolor: '000000'
+            };
+            if (!opts.transparent) bwipOpts.backgroundcolor = 'ffffff';
+            if (rows > 0) bwipOpts.rows = rows;
+            bwipjs.toCanvas(targetCanvas, bwipOpts);
+        }
+
+        function renderAamvaPdf417ToSVG(payload, jurKey, opts) {
+            opts = opts || {};
+            const prof = getMicroblinkSymbolProfile(jurKey);
+            const cols = opts.columns != null ? opts.columns : prof.col;
+            const ec = opts.eclevel != null ? opts.eclevel : prof.ec;
+            const rows = opts.rows != null ? opts.rows : prof.row;
+            const rm = opts.rm != null ? opts.rm : prof.rm;
+            const scale = opts.scale != null ? opts.scale : prof.scale;
+            const pad = opts.pad != null ? opts.pad : prof.pad;
+            if (prof.producer === 'exact' && typeof window.pdf417exact !== 'undefined') {
+                const bytes = [];
+                for (let i = 0; i < payload.length; i++) bytes.push(payload.charCodeAt(i) & 255);
+                const code = window.pdf417exact.encode(bytes, {
+                    columns: cols,
+                    rows: rows || 0,
+                    securityLevel: ec,
+                    compaction: prof.compaction || 'classic'
+                });
+                const X = Math.max(1, Math.round(scale));
+                return window.pdf417exact.toSVG(code, X, X * rm, pad, pad, '#000000', '#ffffff');
+            }
+            if (typeof bwipjs !== 'undefined' && typeof bwipjs.toSVG === 'function') {
+                const bwipOpts = {
+                    bcid: 'pdf417',
+                    text: payload,
+                    scale: scale,
+                    columns: cols,
+                    eclevel: ec,
+                    rowheight: rm,
+                    rowmult: rm,
+                    paddingwidth: pad,
+                    paddingheight: pad,
+                    barcolor: '000000',
+                    backgroundcolor: 'ffffff'
+                };
+                if (rows > 0) bwipOpts.rows = rows;
+                return bwipjs.toSVG(bwipOpts);
+            }
+            return '';
+        }
+
         // --- UNBLURRED, 100% SCANNABLE RENDERING ENGINE (AUTHENTIC AAMVA STANDARDS) ---
         function renderPDF417() {
             const canvas = document.getElementById('output-pdf417');
             const payload = getAamvaPayload();
-            const cols = parseInt(document.getElementById('tune-cols')?.value, 10) || 13;
-            const ecc = parseInt(document.getElementById('tune-ecc')?.value, 10) || 5;
-            const scale = parseFloat(document.getElementById('tune-scale')?.value) || 2.0;
-            const ratio = parseInt(document.getElementById('tune-ratio')?.value, 10) || 3;
             const jurEl = document.getElementById('aamva-jurisdiction');
+            const jurKey = jurEl ? jurEl.value : 'CT';
+            const prof = getMicroblinkSymbolProfile(jurKey);
+            const cols = parseInt(document.getElementById('tune-cols')?.value, 10) || prof.col;
+            const ecc = parseInt(document.getElementById('tune-ecc')?.value, 10) ?? prof.ec;
+            const scale = parseFloat(document.getElementById('tune-scale')?.value) || prof.scale;
+            const ratio = parseInt(document.getElementById('tune-ratio')?.value, 10) || prof.rm;
             const stateEl = document.getElementById('aamva-state');
 
             // If payload is empty, blank out all barcode canvases
@@ -11845,17 +11980,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     // Authentic Standard PDF417 Driver License Dimensions:
                     // 12 columns, ECC 5, 3:1 ratio, standard ISO/IEC 15438 quiet zones
                     if (canvas) {
-                        bwipjs.toCanvas(canvas, {
-                            bcid: 'pdf417',
-                            text: payload,
-                            scale: scale,
-                            columns: cols,       // Standard 12-column rectangular aspect
-                            eclevel: ecc,       // Standard ECC 5
-                            rowheight: ratio,   // Standard 3:1 aspect ratio
-                            rowmult: ratio,     // BWIPP row height multiplier
-                            paddingwidth: 4,   // Discrete ISO quiet zone
-                            paddingheight: 4,
-                            backgroundcolor: 'ffffff'
+                        renderAamvaPdf417ToCanvas(canvas, payload, jurKey, {
+                            columns: cols,
+                            eclevel: ecc,
+                            rm: ratio,
+                            scale: prof.producer === 'exact' ? prof.scale : scale
                         });
                     }
 
@@ -11869,17 +11998,11 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                             const stateScale = (stateCode === 'AR') ? 2 : 2;
                             const stateCols = (stateCode === 'AR' && (!cols || cols === 13)) ? 16 : cols;
                             try {
-                                bwipjs.toCanvas(sc, {
-                                    bcid: 'pdf417',
-                                    text: payload,
-                                    scale: stateScale,
+                                renderAamvaPdf417ToCanvas(sc, payload, jurKey, {
                                     columns: stateCols,
                                     eclevel: ecc,
-                                    rowheight: ratio,
-                                    rowmult: ratio,
-                                    paddingwidth: 4,
-                                    paddingheight: 4,
-                                    backgroundcolor: 'ffffff'
+                                    rm: ratio,
+                                    scale: stateScale
                                 });
                             } catch (errSc) {
                                 console.error('PDF417 render error for ' + stateCode, errSc);
@@ -13884,25 +14007,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const safeDoc = String(item.doc_number || item.id).replace(/[^A-Za-z0-9]+/g, '_') || String(item.id);
                 const prefix = `${safeHolder}_${jur}_${safeDoc}`;
 
-                const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jur) : null;
-                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-                const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-                const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
-
                 const pdfCanvas = document.createElement('canvas');
-                bwipjs.toCanvas(pdfCanvas, {
-                    bcid: 'pdf417',
-                    text: resolvedPdf417Payload,
-                    scale: 6,
-                    columns: cols,
-                    eclevel: ecc,
-                    rowheight: ratio,
-                    rowmult: ratio,
-                    paddingwidth: 4,
-                    paddingheight: 4,
-                    barcolor: '000000',
-                    backgroundcolor: 'ffffff'
-                });
+                renderAamvaPdf417ToCanvas(pdfCanvas, resolvedPdf417Payload, jur, { scale: 6 });
 
                 const code128Val = String(item.code128_payload || item.doc_number || '00000000').trim();
                 const c128Canvas = document.createElement('canvas');
@@ -16495,23 +16601,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const payload = getAamvaPayload();
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
-                    const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-                    const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-                    const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     try {
-                        bwipjs.toCanvas(exportCanvas, {
-                            bcid: 'pdf417',
-                            text: payload,
-                            scale: scale,
-                            columns: cols,
-                            eclevel: ecc,
-                            rowheight: ratio,
-                            rowmult: ratio,
-                            paddingwidth: 4,
-                            paddingheight: 4,
-                            barcolor: '000000',
-                            backgroundcolor: 'ffffff'
+                        renderAamvaPdf417ToCanvas(exportCanvas, payload, jurKey, {
+                            scale: Math.max(3, Math.round(scale))
                         });
                     } catch (e) {
                         console.error('PNG PDF417 export error:', e);
@@ -16593,24 +16685,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const payload = getAamvaPayload();
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
-                    const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-                    const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-                    const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     try {
-                        bwipjs.toCanvas(exportCanvas, {
-                            bcid: 'pdf417',
-                            text: payload,
-                            scale: 4,
-                            columns: cols,
-                            eclevel: ecc,
-                            rowheight: ratio,
-                            rowmult: ratio,
-                            paddingwidth: 4,
-                            paddingheight: 4,
-                            barcolor: '000000',
-                            backgroundcolor: 'ffffff'
-                        });
+                        renderAamvaPdf417ToCanvas(exportCanvas, payload, jurKey, { scale: 4 });
                     } catch (e) {
                         console.error('JPEG PDF417 export error:', e);
                     }
@@ -16664,42 +16740,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const payload = getAamvaPayload();
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
-                    const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-                    const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-                    const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     let svgContent = '';
-                    if (typeof bwipjs !== 'undefined' && typeof bwipjs.toSVG === 'function') {
-                        try {
-                            svgContent = bwipjs.toSVG({
-                                bcid: 'pdf417',
-                                text: payload,
-                                scale: 6,
-                                columns: cols,
-                                eclevel: ecc,
-                                rowheight: ratio,
-                                rowmult: ratio,
-                                paddingwidth: 4,
-                                paddingheight: 4,
-                                barcolor: '000000',
-                                backgroundcolor: 'ffffff'
-                            });
-                        } catch (e) {}
-                    }
+                    try {
+                        svgContent = renderAamvaPdf417ToSVG(payload, jurKey, { scale: 6 });
+                    } catch (e) {}
                     if (!svgContent) {
                         try {
-                            bwipjs.toCanvas(exportCanvas, {
-                                bcid: 'pdf417',
-                                text: payload,
-                                scale: 6,
-                                columns: cols,
-                                eclevel: ecc,
-                                rowheight: ratio,
-                                rowmult: ratio,
-                                paddingwidth: 4,
-                                paddingheight: 4,
-                                barcolor: '000000'
-                            });
+                            renderAamvaPdf417ToCanvas(exportCanvas, payload, jurKey, { scale: 6 });
                         } catch (e) {}
                         const imgData = exportCanvas.toDataURL('image/png');
                         svgContent = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${exportCanvas.width}" height="${exportCanvas.height}"><rect width="100%" height="100%" fill="#ffffff"/><image href="${imgData}" width="${exportCanvas.width}" height="${exportCanvas.height}"/></svg>`;
@@ -16786,24 +16833,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     const payload = getAamvaPayload();
                     const jurEl = document.getElementById('aamva-jurisdiction');
                     const jurKey = jurEl ? jurEl.value : 'CT';
-                    const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                    const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-                    const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-                    const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                     try {
-                        bwipjs.toCanvas(exportCanvas, {
-                            bcid: 'pdf417',
-                            text: payload,
-                            scale: 6,
-                            columns: cols,
-                            eclevel: ecc,
-                            rowheight: ratio,
-                            rowmult: ratio,
-                            paddingwidth: 4,
-                            paddingheight: 4,
-                            barcolor: '000000',
-                            backgroundcolor: 'ffffff'
-                        });
+                        renderAamvaPdf417ToCanvas(exportCanvas, payload, jurKey, { scale: 6 });
                     } catch (e) {
                         console.error('PDF PDF417 export error:', e);
                     }
@@ -17124,23 +17155,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 } catch(e) {}
             } else {
                 const payload = getAamvaPayload();
-                const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(jurKey) : null;
-                const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-                const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-                const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
                 try {
-                    bwipjs.toCanvas(offscreen2D, {
-                        bcid: 'pdf417',
-                        text: payload,
-                        scale: 3,
-                        columns: cols,
-                        eclevel: ecc,
-                        rowheight: ratio,
-                        rowmult: ratio,
-                        paddingwidth: 4,
-                        paddingheight: 4,
-                        backgroundcolor: 'ffffff'
-                    });
+                    renderAamvaPdf417ToCanvas(offscreen2D, payload, jurKey, { scale: 3 });
                     is2DRendered = true;
                 } catch(e) {}
             }
@@ -17308,26 +17324,9 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 throw new Error('Companion Code 128 value is empty.');
             }
 
-            const revInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(rawJur) : null;
-            const cols = (revInfo && revInfo.cols) ? revInfo.cols : 13;
-            const ecc = (revInfo && revInfo.ecc) ? revInfo.ecc : 5;
-            const ratio = (revInfo && revInfo.ratio) ? revInfo.ratio : 3;
-
             // 1. PDF417_600DPI.png
             const pdf600Canvas = document.createElement('canvas');
-            bwipjs.toCanvas(pdf600Canvas, {
-                bcid: 'pdf417',
-                text: payload,
-                scale: 6,
-                columns: cols,
-                eclevel: ecc,
-                rowheight: ratio,
-                rowmult: ratio,
-                paddingwidth: 4,
-                paddingheight: 4,
-                barcolor: '000000',
-                backgroundcolor: 'ffffff'
-            });
+            renderAamvaPdf417ToCanvas(pdf600Canvas, payload, rawJur, { scale: 6 });
             const pdf600Blob = await canvasToBlobAsync(pdf600Canvas, 'image/png');
             if (!pdf600Blob || pdf600Blob.size < 200) {
                 throw new Error('Failed to render PDF417 600 DPI PNG.');
@@ -18175,45 +18174,17 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const meta = await fetchOrBuildCertificateMeta('aamva');
 
                 // 1. 01_AAMVA_PDF417_HighRes_600DPI_Transparent.png
-                const srcPdf = document.getElementById('output-pdf417');
                 const packPayload = getAamvaPayload();
                 const packJurEl = document.getElementById('aamva-jurisdiction');
                 const packJurKey = packJurEl ? packJurEl.value : 'CT';
-                const packRevInfo = (typeof getRevisionInfo === 'function') ? getRevisionInfo(packJurKey) : null;
-                const packCols = (packRevInfo && packRevInfo.cols) ? packRevInfo.cols : 13;
-                const packEcc = (packRevInfo && packRevInfo.ecc) ? packRevInfo.ecc : 5;
-                const packRatio = (packRevInfo && packRevInfo.ratio) ? packRevInfo.ratio : 3;
 
                 const cTrans = document.createElement('canvas');
-                bwipjs.toCanvas(cTrans, {
-                    bcid: 'pdf417',
-                    text: packPayload,
-                    scale: 6,
-                    columns: packCols,
-                    eclevel: packEcc,
-                    rowheight: packRatio,
-                    rowmult: packRatio,
-                    paddingwidth: 4,
-                    paddingheight: 4,
-                    barcolor: '000000'
-                });
+                renderAamvaPdf417ToCanvas(cTrans, packPayload, packJurKey, { scale: 6, transparent: true });
                 zip.file(`${prefix}_01_PDF417_600DPI_Transparent.png`, cTrans.toDataURL('image/png').split(',')[1], { base64: true });
 
                 // 2. 02_AAMVA_PDF417_HighRes_600DPI_WhiteBacking.png
                 const cWhite = document.createElement('canvas');
-                bwipjs.toCanvas(cWhite, {
-                    bcid: 'pdf417',
-                    text: packPayload,
-                    scale: 6,
-                    columns: packCols,
-                    eclevel: packEcc,
-                    rowheight: packRatio,
-                    rowmult: packRatio,
-                    paddingwidth: 4,
-                    paddingheight: 4,
-                    barcolor: '000000',
-                    backgroundcolor: 'ffffff'
-                });
+                renderAamvaPdf417ToCanvas(cWhite, packPayload, packJurKey, { scale: 6 });
                 zip.file(`${prefix}_02_PDF417_600DPI_WhiteBacking.png`, cWhite.toDataURL('image/png').split(',')[1], { base64: true });
 
                 // 3. 03_Companion_1D_Code128_600DPI.png
