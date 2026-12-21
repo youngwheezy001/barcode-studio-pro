@@ -7875,12 +7875,17 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 if (!isBatch) showToast('Calculated new Birth Date!', 'info');
             } else if (field === 'issued') {
                 const curYear = new Date().getFullYear();
-                const year = curYear - Math.floor(Math.random() * 4);
+                const termYears = (revInfo && revInfo.term_years) ? revInfo.term_years : 5;
+                const defRevDate = (typeof getStateRevisionDefaultDate === 'function') ? getStateRevisionDefaultDate(jKey) : '01012017';
+                const revYr = parseInt(String(defRevDate).slice(-4), 10) || 2017;
+                const minActiveIssueYr = Math.max(revYr, curYear - Math.max(1, termYears - 2));
+                const minYr = Math.min(minActiveIssueYr, curYear);
+                const year = minYr + Math.floor(Math.random() * (curYear - minYr + 1));
                 const month = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
                 const day = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
                 document.getElementById('aamva-issued').value = `${month}${day}${year}`;
                 autoSyncExpiryDate();
-                if (!isBatch) showToast('Calculated new Issue Date (Expiry synced)!', 'info');
+                if (!isBatch) showToast('Calculated new active Issue Date (Expiry synced)!', 'info');
             } else if (field === 'exp') {
                 autoSyncExpiryDate();
                 const expEl = document.getElementById('aamva-exp');
@@ -8653,7 +8658,10 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             // 1. Primary Subfile: DL (Driver License Standard Elements)
             // Conditional Filtering: Omit optional tags when empty; always emit mandatory AAMVA CDS tags
             let dlElements = [];
-            if (fields.id) dlElements.push(`DAQ${fields.id}`);
+            if (fields.id) {
+                const barcodeDaq = (baseState === 'IN') ? fields.id.replace(/-/g, '') : fields.id;
+                dlElements.push(`DAQ${barcodeDaq}`);
+            }
             if (fields.last) dlElements.push(`DCS${fields.last}`);
             dlElements.push(`DDE${fields.last.length > 20 ? 'T' : 'N'}`);
             if (fields.first) dlElements.push(`DAC${fields.first}`);
@@ -8675,7 +8683,13 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 let ht = fields.height.trim();
                 const htDigits = ht.replace(/[^\d]/g, '');
                 if (htDigits) {
-                    ht = /cm$/i.test(ht) ? `${htDigits.padStart(3, '0')} cm` : `${htDigits.padStart(3, '0')} IN`;
+                    if (countryCode === 'CAN') {
+                        const rawNum = parseInt(htDigits, 10);
+                        const cmVal = (/cm$/i.test(ht) || rawNum >= 100) ? rawNum : Math.round(rawNum * 2.54);
+                        ht = `${String(cmVal).padStart(3, '0')} cm`;
+                    } else {
+                        ht = /cm$/i.test(ht) ? `${htDigits.padStart(3, '0')} cm` : `${htDigits.padStart(3, '0')} IN`;
+                    }
                 }
                 dlElements.push(`DAU${ht}`);
             }
@@ -8699,7 +8713,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
             if (fields.dcf && (countryCode === 'USA' || countryCode === 'CAN' || !revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
             dlElements.push(`DCG${countryCode}`);
-            if (fields.weight && baseState !== 'DC' && (!revInfo || revInfo.has_weight !== false)) {
+            if (fields.weight && baseState !== 'DC' && baseState !== 'CT' && (!revInfo || revInfo.has_weight !== false)) {
                 const cleanW = String(fields.weight).replace(/[^\d]/g, '');
                 if (cleanW) {
                     if (revInfo && revInfo.has_weight_range) {
@@ -8709,7 +8723,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     }
                 }
             }
-            if (fields.hair) dlElements.push(`DAZ${fields.hair}`);
+            if (fields.hair && baseState !== 'CT') dlElements.push(`DAZ${fields.hair}`);
             if (fields.race && revInfo && revInfo.has_race) {
                 dlElements.push(`DCL${fields.race}`);
             }
@@ -18489,21 +18503,71 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const curRev = (typeof getRevisionInfo === 'function') ? getRevisionInfo(curJur) : null;
                 const curBase = curRev ? curRev.base_code : curJur.split('_')[0].toUpperCase();
                 const REAL_CITY_ZIP_POOL = {
-                    CA: [['Hayward', '94544'], ['Rohnert Park', '94928'], ['Los Angeles', '90001'], ['San Diego', '92101'], ['Sacramento', '95814'], ['San Jose', '95112']],
-                    TX: [['Austin', '78701'], ['Dallas', '75201'], ['Houston', '77002'], ['San Antonio', '78205']],
-                    FL: [['Miami', '33130'], ['Orlando', '32801'], ['Tampa', '33602'], ['Jacksonville', '32202']],
-                    NY: [['New York', '10019'], ['Brooklyn', '11201'], ['Buffalo', '14202'], ['Albany', '12207']],
-                    IA: [['Des Moines', '50309'], ['Ames', '50010'], ['Cedar Rapids', '52401'], ['West Des Moines', '50266']],
-                    IL: [['Chicago', '60601'], ['Springfield', '62701'], ['Naperville', '60540']],
-                    CT: [['New Britain', '06051'], ['Hartford', '06103'], ['New Haven', '06510']],
-                    WA: [['Seattle', '98101'], ['Spokane', '99201'], ['Tacoma', '98402']],
-                    GA: [['Atlanta', '30303'], ['Savannah', '31401'], ['Augusta', '30901']],
-                    PA: [['Philadelphia', '19102'], ['Pittsburgh', '15222'], ['Harrisburg', '17101']],
-                    OH: [['Columbus', '43215'], ['Cleveland', '44114'], ['Cincinnati', '45202']],
-                    NJ: [['Newark', '07102'], ['Trenton', '08608'], ['Jersey City', '07302']],
+                    AL: [['Birmingham', '35203'], ['Montgomery', '36104'], ['Mobile', '36602']],
+                    AK: [['Anchorage', '99501'], ['Fairbanks', '99701'], ['Juneau', '99801']],
                     AZ: [['Phoenix', '85004'], ['Tucson', '85701'], ['Mesa', '85201']],
+                    AR: [['Little Rock', '72201'], ['Fayetteville', '72701'], ['Fort Smith', '72901']],
+                    CA: [['Hayward', '94544'], ['Rohnert Park', '94928'], ['Los Angeles', '90001'], ['San Diego', '92101'], ['Sacramento', '95814'], ['San Jose', '95112']],
                     CO: [['Denver', '80202'], ['Colorado Springs', '80903'], ['Aurora', '80012']],
-                    OR: [['Portland', '97204'], ['Salem', '97301'], ['Eugene', '97401']]
+                    CT: [['New Britain', '06051'], ['Hartford', '06103'], ['New Haven', '06510']],
+                    DE: [['Wilmington', '19801'], ['Dover', '19901'], ['Newark', '19711']],
+                    DC: [['Washington', '20001'], ['Washington', '20024']],
+                    FL: [['Miami', '33130'], ['Orlando', '32801'], ['Tampa', '33602'], ['Jacksonville', '32202']],
+                    GA: [['Atlanta', '30303'], ['Savannah', '31401'], ['Augusta', '30901']],
+                    HI: [['Honolulu', '96813'], ['Hilo', '96720'], ['Kailua', '96734']],
+                    ID: [['Boise', '83702'], ['Meridian', '83642'], ['Idaho Falls', '83402']],
+                    IL: [['Chicago', '60601'], ['Springfield', '62701'], ['Naperville', '60540']],
+                    IN: [['Indianapolis', '46204'], ['Fort Wayne', '46802'], ['Evansville', '47708']],
+                    IA: [['Des Moines', '50309'], ['Ames', '50010'], ['Cedar Rapids', '52401'], ['West Des Moines', '50266']],
+                    KS: [['Wichita', '67202'], ['Topeka', '66603'], ['Overland Park', '66212']],
+                    KY: [['Louisville', '40202'], ['Lexington', '40507'], ['Frankfort', '40601']],
+                    LA: [['New Orleans', '70112'], ['Baton Rouge', '70801'], ['Shreveport', '71101']],
+                    ME: [['Portland', '04101'], ['Augusta', '04330'], ['Bangor', '04401']],
+                    MD: [['Baltimore', '21201'], ['Annapolis', '21401'], ['Rockville', '20850']],
+                    MA: [['Boston', '02108'], ['Worcester', '01608'], ['Springfield', '01103']],
+                    MI: [['Detroit', '48226'], ['Grand Rapids', '49503'], ['Lansing', '48933']],
+                    MN: [['Minneapolis', '55401'], ['Saint Paul', '55101'], ['Rochester', '55901']],
+                    MS: [['Jackson', '39201'], ['Gulfport', '39501'], ['Biloxi', '39530']],
+                    MO: [['Kansas City', '64106'], ['Saint Louis', '63101'], ['Springfield', '65806']],
+                    MT: [['Billings', '59101'], ['Helena', '59601'], ['Missoula', '59801']],
+                    NE: [['Omaha', '68102'], ['Lincoln', '68508'], ['Bellevue', '68005']],
+                    NV: [['Las Vegas', '89101'], ['Reno', '89501'], ['Carson City', '89701']],
+                    NH: [['Manchester', '03101'], ['Concord', '03301'], ['Nashua', '03060']],
+                    NJ: [['Newark', '07102'], ['Trenton', '08608'], ['Jersey City', '07302']],
+                    NM: [['Albuquerque', '87102'], ['Santa Fe', '87501'], ['Las Cruces', '88001']],
+                    NY: [['New York', '10019'], ['Brooklyn', '11201'], ['Buffalo', '14202'], ['Albany', '12207']],
+                    NC: [['Charlotte', '28202'], ['Raleigh', '27601'], ['Durham', '27701']],
+                    ND: [['Fargo', '58102'], ['Bismarck', '58501'], ['Grand Forks', '58201']],
+                    OH: [['Columbus', '43215'], ['Cleveland', '44114'], ['Cincinnati', '45202']],
+                    OK: [['Oklahoma City', '73102'], ['Tulsa', '74103'], ['Norman', '73069']],
+                    OR: [['Portland', '97204'], ['Salem', '97301'], ['Eugene', '97401']],
+                    PA: [['Philadelphia', '19102'], ['Pittsburgh', '15222'], ['Harrisburg', '17101']],
+                    RI: [['Providence', '02903'], ['Warwick', '02886'], ['Cranston', '02910']],
+                    SC: [['Columbia', '29201'], ['Charleston', '29401'], ['Greenville', '29601']],
+                    SD: [['Sioux Falls', '57104'], ['Pierre', '57501'], ['Rapid City', '57701']],
+                    TN: [['Nashville', '37219'], ['Memphis', '38103'], ['Knoxville', '37902']],
+                    TX: [['Austin', '78701'], ['Dallas', '75201'], ['Houston', '77002'], ['San Antonio', '78205']],
+                    UT: [['Salt Lake City', '84111'], ['Provo', '84601'], ['Ogden', '84401']],
+                    VT: [['Burlington', '05401'], ['Montpelier', '05602'], ['Rutland', '05701']],
+                    VA: [['Richmond', '23219'], ['Virginia Beach', '23451'], ['Norfolk', '23510']],
+                    WA: [['Seattle', '98101'], ['Spokane', '99201'], ['Tacoma', '98402']],
+                    WV: [['Charleston', '25301'], ['Huntington', '25701'], ['Morgantown', '26505']],
+                    WI: [['Milwaukee', '53202'], ['Madison', '53703'], ['Green Bay', '54301']],
+                    WY: [['Cheyenne', '82001'], ['Casper', '82601'], ['Laramie', '82070']],
+                    AB: [['Calgary', 'T2P 1J9'], ['Edmonton', 'T5J 0N3']],
+                    BC: [['Vancouver', 'V6B 1A1'], ['Victoria', 'V8W 1P6']],
+                    MB: [['Winnipeg', 'R3C 0V8']],
+                    NB: [['Fredericton', 'E3B 1B5'], ['Moncton', 'E1C 1E8']],
+                    NL: [['St. John\'s', 'A1C 5M2']],
+                    NT: [['Yellowknife', 'X1A 2L9']],
+                    NS: [['Halifax', 'B3J 1S9']],
+                    NU: [['Iqaluit', 'X0A 0H0']],
+                    ON: [['Toronto', 'M5V 2T6'], ['Ottawa', 'K1P 1J1']],
+                    PE: [['Charlottetown', 'C1A 4A4']],
+                    QC: [['Montreal', 'H3B 2Y5'], ['Quebec City', 'G1R 4P5']],
+                    SK: [['Regina', 'S4P 3C8'], ['Saskatoon', 'S7K 1J5']],
+                    YT: [['Whitehorse', 'Y1A 2B5']],
+                    UK: [['London', 'SW1A 2AA'], ['Manchester', 'M1 1AE']]
                 };
                 const stDefs = (typeof getStateDemographicDefaults === 'function') ? getStateDemographicDefaults(curJur) : null;
                 const pool = REAL_CITY_ZIP_POOL[curBase];
