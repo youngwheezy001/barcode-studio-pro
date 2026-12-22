@@ -8745,7 +8745,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     }
                 }
             }
-            if (fields.hair && baseState !== 'CT' && baseState !== 'TX' && baseState !== 'FL' && baseState !== 'AR' && baseState !== 'DE' && baseState !== 'KS') dlElements.push(`DAZ${fields.hair}`);
+            if (fields.hair && baseState !== 'CT' && baseState !== 'TX' && baseState !== 'FL' && baseState !== 'AR' && baseState !== 'DE' && baseState !== 'KS' && baseState !== 'GA') dlElements.push(`DAZ${fields.hair}`);
             if (fields.race && revInfo && revInfo.has_race) {
                 dlElements.push(`DCL${fields.race}`);
             }
@@ -8823,6 +8823,14 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                 const zfjDigits = String(fields.id || '0230554936').replace(/\D/g, '').padStart(10, '0').slice(-10);
                 const zfSubfile = `ZFZFA\nZFB\nZFC${safeDriverTxt}\nZFD\nZFE\nZFF\nZFG\nZFH\nZFI\nZFJ${zfjDigits}\nZFK\r`;
                 subfiles.push({ designator: 'ZF', content: zfSubfile });
+            }
+            if (baseState === 'GA') {
+                const gaDcf = String(fields.dcf || '417131625490010451').replace(/\D/g, '').padStart(11, '0').slice(0, 11);
+                const gaZgg = String(fields.id || '050895577').replace(/\D/g, '').padStart(9, '0').slice(-9) + '8621';
+                subfiles.push({
+                    designator: 'ZG',
+                    content: `ZGZGAN\nZGBN\nZGDNONE\nZGEY\nZGF${gaDcf}\nZGG${gaZgg}\nZGHINT\nZGI3780 OLD NORCROSS RD STE 103\nZGJDULUTH\nZGKGA\nZGL30096-1762 \nZGMN\r`
+                });
             }
             if (baseState === 'AR') {
                 subfiles.push({ designator: 'ZA', content: `ZAZAANONE\nZAB\nZAC\nZAD\r` });

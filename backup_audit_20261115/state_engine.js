@@ -478,7 +478,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "GA_2019",
         "label": "Georgia (2019)",
-        "rev_header": "(Rev. 01/02/2019)",
+        "rev_header": "Rev. 01/02/2019 (0901)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1497,10 +1497,10 @@ const STATE_HIERARCHY = {
         "verified": true,
         "term_years": 8,
         "has_icn": true,
-        "has_dd": false,
+        "has_dd": true,
         "has_weight_range": false,
         "has_audit": false,
-        "default_dd": "",
+        "default_dd": "2019082300014512",
         "has_real_id": false,
         "has_address2": false,
         "has_race": false,
@@ -10569,10 +10569,10 @@ function runStateCalculation(field, stateSlug) {
     "eyes": "BRO",
     "sample_dl": "036408091",
     "sample_icn": "03640809101",
-    "sample_dd": "",
+    "sample_dd": "2019082300014512",
     "sample_audit": "",
     "has_icn": true,
-    "has_dd": false,
+    "has_dd": true,
     "has_audit": false
   },
   "NC_2024": {
