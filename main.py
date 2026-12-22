@@ -1089,6 +1089,17 @@ def init_db_schema_and_seeds():
     try:
         Base.metadata.create_all(bind=engine)
         ensure_db_schema()
+        if engine.dialect.name == "postgresql":
+            try:
+                with engine.begin() as rls_conn:
+                    rls_rows = rls_conn.execute(text(
+                        "SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public'"
+                    )).fetchall()
+                    for tbl_name, rls_enabled in rls_rows:
+                        if not rls_enabled:
+                            rls_conn.execute(text(f'ALTER TABLE public."{tbl_name}" ENABLE ROW LEVEL SECURITY;'))
+            except Exception as rls_err:
+                print(f"[DB RLS NOTICE] {rls_err}")
         seed_admin_users()
         db = SessionLocal()
         try:

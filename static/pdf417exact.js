@@ -33,7 +33,7 @@ function compactBytes(bytes){
   while(i<n){ out.push(bytes[i]); i++; }
   return out;
 }
-function compactText(data){
+function compactText(data, noSingleShift){
   var mode='UPPER', vals=[];
   for(var i=0;i<data.length;i++){
     var b=data[i], m=CHARS[b];
@@ -43,7 +43,7 @@ function compactText(data){
     var chosen=null;
     for(var p=0;p<PREF.length;p++){ if(m[PREF[p]]!=null){ chosen=PREF[p]; break; } }
     if(!chosen) continue;
-    var sing=(SINGLE_SW[mode]||{})[chosen];
+    var sing=noSingleShift ? null : (SINGLE_SW[mode]||{})[chosen];
     if(sing!=null && (!nxt || nxt[mode]!=null)){
       vals.push(sing, m[chosen]);
     } else {
@@ -60,7 +60,7 @@ function compactText(data){
   }
   return res;
 }
-function compact(bytes){
+function compact(bytes, noSingleShift){
   var chunks=[], i=0, n=bytes.length;
   function opt(x){ if(x>=48&&x<=57) return 1; if(x===9||x===10||x===13||(x>=32&&x<=126)) return 0; return 2; }
   while(i<n){ var fn=opt(bytes[i]), j=i+1; while(j<n&&opt(bytes[j])===fn) j++; chunks.push({fn:fn,data:bytes.slice(i,j)}); i=j; }
@@ -80,7 +80,7 @@ function compact(bytes){
   var out=[], first=true;
   for(var u=0;u<merged.length;u++){
     var c=merged[u];
-    if(c.fn===0){ if(!first) out.push(900); var tw=compactText(c.data); for(var t=0;t<tw.length;t++) out.push(tw[t]); first=false; }
+    if(c.fn===0){ if(!first) out.push(900); var tw=compactText(c.data, noSingleShift); for(var t=0;t<tw.length;t++) out.push(tw[t]); first=false; }
     else if(c.fn===1){ out.push(902); for(var off=0;off<c.data.length;off+=44){ var cw=compactNumbers(c.data.slice(off,off+44)); for(var q=0;q<cw.length;q++) out.push(cw[q]); } first=false; }
     else { var B=c.data, L=(B.length%6===0)?924:901; out.push(L); var bw=compactBytes(B); for(var b2=0;b2<bw.length;b2++) out.push(bw[b2]); first=false; }
   }
@@ -213,7 +213,7 @@ function leftCW(r,R,C,E){ var t=r%3,x; if(t===0)x=Math.floor((R-1)/3); else if(t
 function rightCW(r,R,C,E){ var t=r%3,x; if(t===0)x=C-1; else if(t===1)x=Math.floor((R-1)/3); else x=E*3+((R-1)%3); return 30*Math.floor(r/3)+x; }
 function encode(bytes,opts){
   opts=opts||{};
-  var data=(opts.compaction==='vendor')?compactVendor(bytes,opts.numMin||8):(opts.compaction==='classicBinary'?compactClassicBinary(bytes,opts.binaryBytes):compact(bytes));
+  var data=(opts.compaction==='vendor')?compactVendor(bytes,opts.numMin||8):(opts.compaction==='classicBinary'?compactClassicBinary(bytes,opts.binaryBytes):compact(bytes, opts.compaction==='classicNoShift'));
   return encodeWords(data,opts);
 }
 function encodeWords(data,opts){
