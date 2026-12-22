@@ -238,7 +238,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "CO_2015",
         "label": "Colorado (2015)",
-        "rev_header": "Rev. 10/30/2015 (0800)",
+        "rev_header": "Rev. 10/30/2015 (0901)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -3679,7 +3679,10 @@ function AL_calculate_documentNumber() {
 
 
 function AL_calculate_ICN() {
-    getTargetElement("inputICN").value = "0000000000" + getRandomNumericString(7) + "401";
+    var docEl = getTargetElement("inputDocumentNumber");
+    var docNum = docEl ? String(docEl.value || "").replace(/\D/g, "") : "";
+    var dl7 = (docNum.length === 7) ? docNum : getRandomNumericString(7);
+    getTargetElement("inputICN").value = "0000000000" + dl7 + "401";
 }
 
 
