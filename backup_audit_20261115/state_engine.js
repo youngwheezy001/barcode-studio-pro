@@ -621,7 +621,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "IL",
         "label": "Illinois",
-        "rev_header": "Rev. 09/17/2015 (0800)",
+        "rev_header": "Rev. 09/17/2015 (0901)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1179,7 +1179,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "MO_2012",
         "label": "Missouri (2012)",
-        "rev_header": "(Rev. 12/10/2012)",
+        "rev_header": "Rev. 12/10/2012 (0501)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1943,7 +1943,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "SC",
         "label": "South Carolina",
-        "rev_header": "(Rev. 01/01/2018)",
+        "rev_header": "Rev. 01/01/2018 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",
@@ -1974,7 +1974,7 @@ const STATE_HIERARCHY = {
       {
         "slug": "SD",
         "label": "South Dakota",
-        "rev_header": "(Rev. 06/29/2017)",
+        "rev_header": "Rev. 06/29/2017 (0900)",
         "scanners": [
           "Scandit",
           "Show-Me ID",

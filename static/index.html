@@ -8681,8 +8681,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             // Conditional Filtering: Omit optional tags when empty; always emit mandatory AAMVA CDS tags
             let dlElements = [];
             if (fields.id) {
-                const barcodeDaq = (baseState === 'IN') ? fields.id.replace(/-/g, '') : fields.id;
-                dlElements.push(`DAQ${barcodeDaq}`);
+                dlElements.push(`DAQ${fields.id}`);
             }
             if (fields.last) dlElements.push(`DCS${fields.last}`);
             dlElements.push(`DDE${fields.last.length > 20 ? 'T' : 'N'}`);
@@ -8735,7 +8734,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             }
             if (fields.dcf && (countryCode === 'USA' || countryCode === 'CAN' || !revInfo || revInfo.has_dd !== false)) dlElements.push(`DCF${fields.dcf}`);
             dlElements.push(`DCG${countryCode}`);
-            if (fields.weight && baseState !== 'DC' && baseState !== 'CT' && baseState !== 'TX' && baseState !== 'FL' && baseState !== 'AR' && (!revInfo || revInfo.has_weight !== false)) {
+            if (fields.weight && !new Set(['DC','CT','TX','FL','AR','MA','MS','NC','TN']).has(baseState) && (!revInfo || revInfo.has_weight !== false)) {
                 const cleanW = String(fields.weight).replace(/[^\d]/g, '');
                 if (cleanW) {
                     if (revInfo && revInfo.has_weight_range) {
@@ -8745,7 +8744,7 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
                     }
                 }
             }
-            if (fields.hair && baseState !== 'CT' && baseState !== 'TX' && baseState !== 'FL' && baseState !== 'AR' && baseState !== 'DE' && baseState !== 'KS' && baseState !== 'GA') dlElements.push(`DAZ${fields.hair}`);
+            if (fields.hair && !new Set(['CT','TX','FL','AR','DE','KS','GA','IL','MA','MO','MS','OK','SC','SD','TN','WA']).has(baseState)) dlElements.push(`DAZ${fields.hair}`);
             if (fields.race && revInfo && revInfo.has_race) {
                 dlElements.push(`DCL${fields.race}`);
             }
@@ -8845,6 +8844,36 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             } else if (baseState === 'CT') {
                 const zcDigits = String(zcFieldA || '0002095074').replace(/\D/g, '').padStart(10, '0').slice(-10);
                 subfiles.push({ designator: 'ZC', content: `ZCZCA\nZCB${zcDigits}\r` });
+            } else if (baseState === 'IL') {
+                subfiles.push({ designator: 'ZI', content: `ZIZIAORG\nZIB\nZIC\nZID\r` });
+            } else if (baseState === 'IN') {
+                subfiles.push({ designator: 'ZI', content: `ZIZIA\nZIB\nZIC531\nZID\nZIE\nZIFOP\nZIG\nZIH\r` });
+            } else if (baseState === 'MA') {
+                const maIss = formatAamvaDate(fields.issued, countryCode);
+                subfiles.push({ designator: 'ZM', content: `ZMZMA507\nZMB${maIss}\nZMC\nZMD\nZME\r` });
+            } else if (baseState === 'ME') {
+                subfiles.push({ designator: 'ZM', content: `ZMZMA\r` });
+            } else if (baseState === 'MO') {
+                subfiles.push({ designator: 'ZM', content: `ZMZMAN\nZMBN\nZMCN\nZMD\nZMEN\nZMFBOON\nZMG-N\nZMH0\nZMI0\nZMJ0\r` });
+            } else if (baseState === 'MS') {
+                const msZip = String(fields.zip || '390590000').replace(/[^0-9]/g, '').slice(0, 9).padEnd(9, '0');
+                subfiles.push({ designator: 'ZM', content: `ZMZMAN\nZMBN\nZMCN\nZMD${fields.street}\nZME${fields.city}\nZMFMS\nZMG${msZip}\r` });
+            } else if (baseState === 'NC') {
+                subfiles.push({ designator: 'ZN', content: `ZNZNA\nZNB\nZNC0\r` });
+            } else if (baseState === 'NE') {
+                const neFull = [fields.first, fields.mid, fields.last].filter(Boolean).join(' ');
+                subfiles.push({ designator: 'ZN', content: `ZNZNANONE\nZNB${neFull}\nZNC506\r` });
+            } else if (baseState === 'OH') {
+                const ohExp = formatAamvaDate(fields.exp, countryCode);
+                subfiles.push({ designator: 'ZO', content: `ZOZOAN\nZOBN\nZOE${ohExp}\nZOC\nZOD\nZOF\nZOG\nZOH\nZOI\nZOK\nZOL\r` });
+            } else if (baseState === 'OK') {
+                subfiles.push({ designator: 'ZO', content: `ZOZOAN\nZOBN\nZOCOriginal\nZOD\nZOE8815\nZOF55\nZOG42.50\nZOH\nZOIN\nZOJN\r` });
+            } else if (baseState === 'SD') {
+                subfiles.push({ designator: 'ZS', content: `ZSZSA\nZSB\nZSC\r` });
+            } else if (baseState === 'TN') {
+                subfiles.push({ designator: 'ZT', content: `ZTZTAN\nZTBN\nZTC\nZTDY\nZTE1\nZTFN\nZTG00\r` });
+            } else if (baseState === 'UT') {
+                subfiles.push({ designator: 'ZU', content: `ZUZUA\nZUB${cleanClass}\r` });
             } else if (baseState === 'CA') {
                 const faceEye = (document.getElementById('aamva-eyes-dl')?.value || fields.eyes || 'BRN').trim().toUpperCase();
                 const faceHair = (document.getElementById('aamva-hair-dl')?.value || fields.hair || 'BRN').trim().toUpperCase();
@@ -11801,6 +11830,8 @@ AC183937&lt;8CAN9902288F3106191&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&
             else if (base === 'NJ') { o.col = 13; o.ec = 5; o.scale = 4; o.pad = 0; o.producer = 'exact'; o.compaction = 'vendor'; }
             else if (jUpper === 'MD_2021') { o.col = 12; o.ec = 5; o.scale = 4; o.pad = 0; }
             else if (base === 'MT') { o.col = 13; }
+            else if (base === 'IL') { o.col = 13; o.ec = 4; }
+            else if (base === 'TN') { o.col = 13; o.ec = 3; }
             else if (base === 'CO') { o.col = 13; o.ec = 4; o.scale = 3; o.pad = 4; o.producer = 'exact'; o.compaction = 'vendor'; }
             else if (jUpper === 'KY_2012') { o.col = 14; o.ec = 5; o.scale = 4; o.pad = 0; }
             else if (jUpper === 'ND') { o.col = 12; o.ec = 5; o.scale = 4; o.pad = 0; }
