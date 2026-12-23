@@ -3493,15 +3493,22 @@ function showInputDataAlert(msg) {
 }
 
 function makeRandomDOE_AL() {
-    var date = "";
-    var dateOfIssue = getTargetElement("inputIssueDate").value;
-    if (dateOfIssue.length == 8) {
-        date += dateOfIssue.slice(0, 2); // same month
-        date += ("0" + (parseInt(dateOfIssue.slice(2, 4)) - 1)).slice(-2); // previos day
-        date += parseInt(dateOfIssue.slice(-4)) + 4;  // year += 4
+    var dateOfIssue = (getTargetElement("inputIssueDate") && getTargetElement("inputIssueDate").value || "").trim();
+    var birthDate = (getTargetElement("inputBrithDate") && getTargetElement("inputBrithDate").value || "").trim();
+    if (dateOfIssue.length === 8 && birthDate.length === 8) {
+        var issMM = parseInt(dateOfIssue.slice(0, 2), 10);
+        var issDD = parseInt(dateOfIssue.slice(2, 4), 10);
+        var issYY = parseInt(dateOfIssue.slice(-4), 10);
+        var dobMM = parseInt(birthDate.slice(0, 2), 10);
+        var dobDD = parseInt(birthDate.slice(2, 4), 10);
+        var expYY = (issMM > dobMM || (issMM === dobMM && issDD >= dobDD)) ? (issYY + 5) : (issYY + 4);
+        getTargetElement("inputExpiryDate").value = birthDate.slice(0, 4) + String(expYY);
+        return;
     }
-
-    getTargetElement("inputExpiryDate").value = date
+    if (dateOfIssue.length === 8) {
+        var expYear = parseInt(dateOfIssue.slice(-4), 10) + 4;
+        getTargetElement("inputExpiryDate").value = dateOfIssue.slice(0, 4) + String(expYear);
+    }
 }
 
 
@@ -3686,6 +3693,11 @@ function AL_calculate_ICN() {
 }
 
 
+
+function AL_calculate_DD() {
+    var ddEl = getTargetElement("inputDD");
+    if (ddEl) ddEl.value = getRandomNumericString(9);
+}
 
 function AL_2024_calculate_documentNumber() {
     getTargetElement('inputDocumentNumber').value = getRandomNumericString(8);
@@ -6160,6 +6172,7 @@ function UK_NIR_calculate_ICN() { return UK_calculate_ICN(); }
     try { if (typeof AK_calculate_documentNumber === 'function') window.AK_calculate_documentNumber = AK_calculate_documentNumber; } catch(e) {}
     try { if (typeof AL_2024_calculate_ICN === 'function') window.AL_2024_calculate_ICN = AL_2024_calculate_ICN; } catch(e) {}
     try { if (typeof AL_2024_calculate_documentNumber === 'function') window.AL_2024_calculate_documentNumber = AL_2024_calculate_documentNumber; } catch(e) {}
+    try { if (typeof AL_calculate_DD === 'function') window.AL_calculate_DD = AL_calculate_DD; } catch(e) {}
     try { if (typeof AL_calculate_ICN === 'function') window.AL_calculate_ICN = AL_calculate_ICN; } catch(e) {}
     try { if (typeof AL_calculate_documentNumber === 'function') window.AL_calculate_documentNumber = AL_calculate_documentNumber; } catch(e) {}
     try { if (typeof AR_calculate_DD === 'function') window.AR_calculate_DD = AR_calculate_DD; } catch(e) {}
@@ -6388,6 +6401,7 @@ function UK_NIR_calculate_ICN() { return UK_calculate_ICN(); }
 
     // Specific Version Aliases
     try {
+        if (typeof AL_calculate_DD === 'function') window.AL_2022_calculate_DD = AL_calculate_DD;
         if (typeof AL_2024_calculate_ICN === 'function') window.AL_2022_calculate_ICN = AL_2024_calculate_ICN;
         if (typeof AL_2024_calculate_documentNumber === 'function') window.AL_2022_calculate_documentNumber = AL_2024_calculate_documentNumber;
         if (typeof AZ_calculate_documentNumber === 'function') window.AZ_2023_calculate_documentNumber = AZ_calculate_documentNumber;
