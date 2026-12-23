@@ -9344,7 +9344,8 @@ function runStateCalculation(field, stateSlug) {
                 }
             } else if (slugClean === 'AL') {
                 if (typeof window.makeRandomDOI === 'function') {
-                    window.makeRandomDOI(2019);
+                    var curYrAL = new Date().getFullYear();
+                    window.makeRandomDOI(curYrAL - 3, curYrAL - 1);
                     if (typeof window.makeRandomDOE_AL === 'function') {
                         window.makeRandomDOE_AL();
                     }
